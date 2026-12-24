@@ -18,8 +18,12 @@ export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElemen
   return <div className={cn("card__header", className)} {...props} />;
 }
 
-export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn("card__title", className)} {...props} />;
+export function CardTitle({
+  as: Component = "h3",
+  className,
+  ...props
+}: HTMLAttributes<HTMLHeadingElement> & { as?: "h3" | "h4" }) {
+  return <Component className={cn("card__title", className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {

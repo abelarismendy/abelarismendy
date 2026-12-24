@@ -1,0 +1,114 @@
+// Revisa el sitio ya compilado. Uso: yarn build && yarn test  (OUT=otra/carpeta para probar otra compilación)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const OUT = process.env.OUT ?? "out";
+const SITE = "https://abel.arismendy.co";
+const read = (file) => readFileSync(join(OUT, file), "utf8");
+const cases = readdirSync(join(OUT, "work"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+const pages = [
+  { path: "/", html: read("index.html") },
+  ...cases.map((slug) => ({ path: `/work/${slug}/`, html: read(`work/${slug}/index.html`) }))
+];
+const css = readdirSync(join(OUT, "_next/static"), { recursive: true })
+  .filter((file) => file.endsWith(".css"))
+  .map((file) => read(join("_next/static", file)))
+  .join("\n");
+const meta = (html, key) =>
+  html.match(new RegExp(`<meta (?:name|property)="${key}" content="([^"]*)"`))?.[1];
+const isLocalFile = (url) => url.startsWith("/") && !url.startsWith("//");
+const exists = (url) => {
+  const path = decodeURI(url.split(/[?#]/)[0]);
+  return existsSync(join(OUT, path.endsWith("/") ? `${path}index.html` : path));
+};
+
+test("ningún enlace, imagen o fondo local apunta a un archivo que no existe", () => {
+  const missing = new Set();
+  for (const { path, html } of pages) {
+    for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      if (isLocalFile(url) && !exists(url)) missing.add(`${path} -> ${url}`);
+    }
+  }
+  for (const [, url] of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+    if (isLocalFile(url) && !exists(url)) missing.add(`css -> ${url}`);
+  }
+  assert.deepEqual([...missing], []);
+});
+
+test("las anclas internas existen en su página", () => {
+  const missing = [];
+  for (const { path, html } of pages) {
+    for (const [, target, id] of html.matchAll(/href="(\/?)#([^"]+)"/g)) {
+      const source = target ? pages[0].html : html;
+      if (!source.includes(`id="${id}"`)) missing.push(`${path} -> #${id}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test("cada página tiene su propia vista al compartir, de 1200x630", () => {
+  for (const { path, html } of pages) {
+    const image = meta(html, "og:image");
+    assert.ok(image, `${path} sin og:image`);
+    assert.equal(meta(html, "twitter:image"), image, `${path}: twitter:image distinto`);
+    assert.equal(meta(html, "twitter:title"), meta(html, "og:title"), `${path}: twitter:title distinto`);
+    const png = readFileSync(join(OUT, image.replace(SITE, "")));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], path);
+  }
+  const images = pages.map(({ html }) => meta(html, "og:image"));
+  assert.equal(new Set(images).size, pages.length, "hay páginas con la misma imagen");
+});
+
+test("el mapa del sitio lista solo lo que se puede indexar", () => {
+  const listed = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url).sort();
+  const indexable = pages
+    .filter(({ html }) => !/noindex/.test(meta(html, "robots") ?? ""))
+    .map(({ path }) => SITE + path)
+    .sort();
+  assert.deepEqual(listed, indexable);
+});
+
+test("solo salen los casos aprobados para publicar", () => {
+  assert.deepEqual(cases, ["chamo"]);
+});
+
+test("ningún PDF sale con el sitio", () => {
+  const pdfs = readdirSync(OUT, { recursive: true }).filter((file) => /\.pdf$/i.test(file));
+  assert.deepEqual(pdfs, []);
+});
+
+test("un enlace externo no lleva el atributo download", () => {
+  for (const { path, html } of pages) {
+    for (const [tag] of html.matchAll(/<a [^>]*href="https?:[^>]*>/g)) {
+      assert.doesNotMatch(tag, /\sdownload/, `${path}: ${tag}`);
+    }
+  }
+});
+
+test("los textos secundarios cumplen el contraste AA", () => {
+  const token = (name) => css.match(new RegExp(`--${name}:\\s*#([0-9a-f]{3,6})`, "i"))[1];
+  const luminance = (hex) => {
+    const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
+    const [r, g, b] = [0, 2, 4]
+      .map((i) => parseInt(full.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  for (const text of ["muted", "faint"]) {
+    for (const surface of ["ink", "ink-soft", "surface"]) {
+      const [a, b] = [luminance(token(text)), luminance(token(surface))].sort((x, y) => y - x);
+      const ratio = (a + 0.05) / (b + 0.05);
+      assert.ok(ratio >= 4.5, `--${text} sobre --${surface}: ${ratio.toFixed(2)}`);
+    }
+  }
+});
+
+test("no se publica ninguna referencia a pull requests", () => {
+  for (const { path, html } of pages) {
+    assert.doesNotMatch(html, /PRs? #\d+|github\.com\/[^"\/]+\/[^"\/]+\/pull/i, path);
+  }
+});

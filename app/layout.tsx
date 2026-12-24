@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import { siteConfig } from "@/lib/profile";
+import { shareMetadata } from "@/lib/share";
 import { LanguageProvider } from "@/components/i18n/language-provider";
 import "./globals.css";
 
@@ -15,40 +16,12 @@ export const metadata: Metadata = {
   applicationName: siteConfig.name,
   authors: [{ name: siteConfig.name, url: siteConfig.url }],
   creator: siteConfig.name,
-  keywords: [
-    "Abel Arismendy",
-    "Software Developer",
-    "Frontend Developer",
-    "Python Developer",
-    "Visual Designer",
-    "Mixed Reality",
-    "Bogota Colombia"
-  ],
-  alternates: {
-    canonical: "/"
-  },
-  openGraph: {
+  ...shareMetadata({
     title: `${siteConfig.name} | ${siteConfig.role}`,
     description: siteConfig.description,
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    locale: "en_US",
-    type: "website",
-    images: [
-      {
-        url: "/img/header.png",
-        width: 1000,
-        height: 300,
-        alt: `${siteConfig.name} profile header`
-      }
-    ]
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.name} | ${siteConfig.role}`,
-    description: siteConfig.description,
-    images: ["/img/header.png"]
-  }
+    path: "/",
+    image: "home"
+  })
 };
 
 export const viewport: Viewport = {

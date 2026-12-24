@@ -25,7 +25,7 @@ const personJsonLd = {
   jobTitle: siteConfig.role,
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Bogota",
+    addressLocality: "Bogotá",
     addressCountry: "CO"
   },
   sameAs: siteConfig.social
@@ -45,10 +45,10 @@ export default function HomePage() {
         <SiteHeader />
         <main id="main">
           <Hero />
+          <ProjectsSection />
           <AboutSection />
           <ExperienceSection />
           <EducationSection />
-          <ProjectsSection />
           <ResearchSection />
           <SkillsSection />
           <ContactSection />

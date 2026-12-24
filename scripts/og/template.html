@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Share image</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&display=block">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; display: grid; grid-template-columns: 1fr 500px; gap: 48px; align-items: center; padding: 64px 0 64px 64px; background: radial-gradient(820px 520px at 84% -10%, rgba(245,196,81,.14), transparent 62%), #08090f; color: #fff; font-family: Inter, sans-serif; letter-spacing: -.02em; }
+  .text { display: flex; flex-direction: column; height: 100%; }
+  .logo { width: 250px; }
+  h1 { margin-block: auto 18px; font-size: 54px; line-height: 1.08; font-weight: 800; text-wrap: balance; }
+  p { margin-bottom: auto; color: #f5c451; font-size: 27px; font-weight: 600; line-height: 1.3; }
+  .media { height: 440px; border: 1px solid rgba(255,255,255,.14); border-right: 0; border-radius: 22px 0 0 22px; background: #111320 center / cover no-repeat; overflow: hidden; }
+  .home { grid-template-columns: 1fr; padding-right: 64px; }
+  .home .media { display: none; }
+  .home h1 { font-size: 96px; line-height: 1; }
+  .home p { font-size: 38px; }
+</style>
+<div class="text"><img class="logo" src="../../public/img/isologo.png" alt=""><h1></h1><p></p></div>
+<div class="media"></div>
+<script>
+  const pages = {
+    home: ["Abel Arismendy", "Product Engineer — Design & Frontend"],
+    chamo: ["When a finance app should act, and when it should ask", "Chamo · Case study", "chamo-review-en"]
+  };
+  const slug = location.hash.slice(1) || "home";
+  const [title, subtitle, image] = pages[slug];
+  document.body.className = slug;
+  document.querySelector("h1").textContent = title;
+  document.querySelector("p").textContent = subtitle;
+  if (image) document.querySelector(".media").style.backgroundImage = `url(../../public/work/${image}.webp)`;
+</script>
+</html>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Mail } from "lucide-react";
+import { ArrowRight, ExternalLink, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -15,7 +15,8 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { siteConfig } from "@/lib/profile";
 import { SectionHeading } from "@/components/site/section-heading";
 import { BehanceIcon, GitHubIcon, VimeoIcon } from "@/components/site/brand-icons";
-import { useDict } from "@/components/i18n/language-provider";
+import { useLanguage, useDict } from "@/components/i18n/language-provider";
+import { getCaseStudy } from "@/lib/case-studies";
 
 const brandIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   GitHub: GitHubIcon,
@@ -30,12 +31,18 @@ export function AboutSection() {
     <section className="section-shell section-block" id="about" aria-labelledby="about-title">
       <SectionHeading id="about-title" eyebrow={dict.about.eyebrow} title={dict.about.title} />
 
-      <div className="about-grid">
-        <div className="about-photo" role="img" aria-label={dict.about.photoAlt} data-reveal>
-          <span className="about-photo__fallback" aria-hidden="true">
-            AA
-          </span>
-        </div>
+      <div className={siteConfig.photo ? "about-grid" : undefined}>
+        {siteConfig.photo ? (
+          <img
+            className="about-photo"
+            src={siteConfig.photo}
+            alt={dict.about.photoAlt}
+            width={800}
+            height={800}
+            loading="lazy"
+            data-reveal
+          />
+        ) : null}
 
         <div className="about-copy" data-reveal>
           {dict.about.paragraphs.map((paragraph) => (
@@ -112,7 +119,7 @@ export function ExperienceSection() {
 }
 
 export function ProjectsSection() {
-  const dict = useDict();
+  const { locale, dict } = useLanguage();
 
   return (
     <section className="section-shell section-block" id="projects" aria-labelledby="projects-title">
@@ -125,8 +132,11 @@ export function ProjectsSection() {
       </SectionHeading>
 
       <div className="projects-grid">
-        {dict.projects.items.map((project) => (
-          <Card key={project.name} as="article" className="project-card" data-reveal>
+        {dict.projects.cases.map((project) => (
+          <Card key={project.slug} as="article" className="project-card case-card" data-reveal>
+            <div className="case-card__cover">
+              <img src={project.cover.src} alt={project.cover.alt} width={1120} height={700} loading="lazy" />
+            </div>
             <CardHeader>
               <CardTitle>{project.name}</CardTitle>
               <CardDescription>{project.description}</CardDescription>
@@ -140,7 +150,40 @@ export function ProjectsSection() {
             </CardContent>
             <CardFooter>
               <ButtonLink
+                href={`/work/${project.slug}/`}
+                aria-label={`${dict.actions.readCase}: ${project.name}`}
+                variant="secondary"
+                icon={<ArrowRight aria-hidden="true" />}
+                iconPosition="end"
+              >
+                {dict.actions.readCase}
+              </ButtonLink>
+            </CardFooter>
+          </Card>
+        ))}
+      </div>
+
+      <h3 className="projects-more" data-reveal>
+        {dict.projects.moreTitle}
+      </h3>
+      <div className="projects-grid projects-grid--more">
+        {dict.projects.items.map((project) => (
+          <Card key={project.name} as="article" className="project-card" data-reveal>
+            <CardHeader>
+              <CardTitle as="h4">{project.name}</CardTitle>
+              <CardDescription>{project.description}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="badge-row">
+                {project.tags.map((tag) => (
+                  <Badge key={tag}>{tag}</Badge>
+                ))}
+              </div>
+            </CardContent>
+            <CardFooter>
+              <ButtonLink
                 href={project.href}
+                aria-label={`${dict.actions.openProject}: ${project.name}`}
                 target="_blank"
                 rel="noreferrer"
                 variant="quiet"

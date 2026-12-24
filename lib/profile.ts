@@ -2,13 +2,16 @@ import { AtSign, GitBranch, Link, Palette, Play } from "lucide-react";
 
 export const siteConfig = {
   name: "Abel Arismendy",
-  role: "Fullstack Developer & Product Engineer",
+  role: "Product Engineer — Design & Frontend",
   url: "https://abel.arismendy.co",
   email: "abel@arismendy.co",
-  location: "Bogota, Colombia",
-  cvPath: "/files/abel-arismendy-CV.pdf",
+  location: "Bogotá, Colombia",
+  /** Link to the CV. While it is null, the CV links are not shown. */
+  cvPath: null as string | null,
+  /** Square portrait in public/img, for example "/img/abel.jpg". While it is null, the block is not shown. */
+  photo: null as string | null,
   description:
-    "Fullstack developer and product engineer from Bogota, Colombia, focused on React, Next.js, TypeScript, NestJS, React Native, XR, and design-forward digital products.",
+    "Product engineer in Bogotá who designs interfaces and ships them. Case study: Chamo, a personal finance app that knows when to ask.",
   analyticsId: "G-4MHXGWPL5S",
   linkedin: "https://www.linkedin.com/in/abelarismendy/",
   social: [
@@ -41,10 +44,10 @@ export const siteConfig = {
 } as const;
 
 export const navItems = [
+  { key: "projects", href: "#projects" },
   { key: "about", href: "#about" },
   { key: "experience", href: "#experience" },
   { key: "education", href: "#education" },
-  { key: "projects", href: "#projects" },
   { key: "research", href: "#research" },
   { key: "skills", href: "#skills" },
   { key: "contact", href: "#contact" }
