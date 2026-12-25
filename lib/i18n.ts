@@ -137,7 +137,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       items: [
         {
           period: "May 2025 - Present",
-          title: "Software Developer",
+          title: "Senior Software Engineer",
           company: "Creditop",
           summary:
             "Rebuilt Creditop's web frontend from scratch on a more scalable stack, and added observability and product analytics so the team ships with confidence. I also work across the backend, taking features from idea to production."
@@ -354,7 +354,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       items: [
         {
           period: "May 2025 - Actualidad",
-          title: "Desarrollador de software",
+          title: "Ingeniero de software sénior",
           company: "Creditop",
           summary:
             "Reconstruí el frontend web de Creditop desde cero con un stack más escalable, y sumé observabilidad y analítica de producto para que el equipo entregue con confianza. También trabajo en el backend, llevando funcionalidades de la idea a producción."
