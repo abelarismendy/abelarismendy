@@ -638,7 +638,7 @@ function Creditop3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},
       gl.shaderSource(sh,s);gl.compileShader(sh);gl.attachShader(p,sh);gl.deleteShader(sh);
     }
     gl.linkProgram(p);
-    do await descanso();while(paralelo&&!gl.getProgramParameter(p,paralelo.COMPLETION_STATUS_KHR));
+    do await descanso();while(paralelo&&gl.getProgramParameter(p,paralelo.COMPLETION_STATUS_KHR)===false);
     if(!gl.getProgramParameter(p,gl.LINK_STATUS))
       throw Error(gl.getProgramInfoLog(p)+gl.getAttachedShaders(p).map(s=>gl.getShaderInfoLog(s)).join('\n'));
     return {p,u:Object.fromEntries(nombres.map(n=>[n,gl.getUniformLocation(p,n)]))};
@@ -647,7 +647,7 @@ function Creditop3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},
     if(fijo)return;
     fijo=true;activo=false;resuelve?.(false);alRespaldo();
   }
-  canvas.addEventListener('webglcontextlost',respaldo);
+  canvas.addEventListener('webglcontextlost',respaldo,{once:true});
   async function iniciar(){
     const cam=['q','mira','lente','centro'];
     P1=await programa(solidoV,solidoF,[...cam,'ojo','luz','fuerza']);

@@ -502,7 +502,7 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
       gl.compileShader(s);gl.attachShader(p,s);gl.deleteShader(s);
     }
     gl.linkProgram(p);
-    do{await descanso()}while(ext&&!gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR));
+    do{await descanso()}while(ext&&gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR)===false);
     if(!gl.getProgramParameter(p,gl.LINK_STATUS)){
       const e=gl.getAttachedShaders(p).map(s=>gl.getShaderInfoLog(s)).join('\n');throw Error(gl.getProgramInfoLog(p)+e);
     }

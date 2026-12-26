@@ -284,7 +284,7 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
 </style>
 <script>(function (r) { r.classList.add('js'); try { var c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return; var x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); r.classList.add('gl'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('anima'); } catch (e) {} })(document.documentElement);
 (function (d, r) {
-  var CLAVE = 'abel-locale', PUNTO = 'abel-punto', l = null, GUION = {"en":"/inicio/pagina.en.js?v=69b1460186","es":"/inicio/pagina.es.js?v=7fba950e75"};
+  var CLAVE = 'abel-locale', PUNTO = 'abel-punto', l = null, GUION = {"en":"/inicio/pagina.en.js?v=9c5dcc704e","es":"/inicio/pagina.es.js?v=c29abcc8f9"};
   try { l = localStorage.getItem(CLAVE); } catch (e) {}
   if (l !== 'en' && l !== 'es') l = /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
   r.lang = l; if (l !== 'en') r.classList.add('otro');
@@ -315,7 +315,11 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
       try { localStorage.setItem(CLAVE, b.dataset.a); sessionStorage.setItem(PUNTO, guarda()); } catch (x) {}
       location.reload();
     });
-    var s = d.createElement('script'); s.src = GUION[l]; d.body.appendChild(s);
+    (function pon(n) {
+      var s = d.createElement('script'), r, vino = false;
+      function mal() { if (vino) return; vino = true; clearTimeout(r); s.remove(); if (n < 7) setTimeout(pon, Math.min(30000, 1000 << n), n + 1); else addEventListener('online', function ya() { removeEventListener('online', ya); pon(1); }); }
+      s.src = GUION[l] + (n ? '&otra=' + n : ''); s.onerror = mal; s.onload = function () { vino = true; clearTimeout(r); }; r = setTimeout(mal, 30000); d.body.appendChild(s);
+    })(0);
     addEventListener('load', function () {
       vuelve(); setTimeout(vuelve, 400); setTimeout(vuelve, 1500);
       window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', 'G-4MHXGWPL5S');
@@ -325,8 +329,8 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', arranca); else arranca();
 })(document, document.documentElement);
 (function (d, r) {
-  function pre(u, como) { var l = d.createElement('link'); l.rel = 'preload'; l.as = como; l.href = u; if (como === 'font') { l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; } d.head.appendChild(l); }
-  pre({"en":"/inicio/pagina.en.js?v=69b1460186","es":"/inicio/pagina.es.js?v=7fba950e75"}[r.lang], 'script'); if (r.classList.contains('anima')) pre("/inicio/simbolo3d.js?v=ae8304d38a", 'script');
+  function pre(u, como) { var l = d.createElement('link'); l.rel = 'preload'; l.as = como; l.href = u; if (como === 'font') l.type = 'font/woff2'; if (como !== 'script') l.crossOrigin = 'anonymous'; d.head.appendChild(l); }
+  pre({"en":"/inicio/pagina.en.js?v=9c5dcc704e","es":"/inicio/pagina.es.js?v=c29abcc8f9"}[r.lang], 'script'); if (r.classList.contains('anima')) pre("/inicio/simbolo3d.js?v=dde515d414", 'fetch');
   if (!/Mac|iP(hone|ad|od)/.test(navigator.platform || '')) pre("/inicio/inter-latin-opsz.woff2?v=bedb874fcb", 'font');
 })(document, document.documentElement);
 </script>

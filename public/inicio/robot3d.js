@@ -73,7 +73,7 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
       gl.compileShader(sh);gl.attachShader(p,sh);gl.deleteShader(sh);
     }
     gl.linkProgram(p);
-    do{await descanso()}while(ext&&!gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR));
+    do{await descanso()}while(ext&&gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR)===false);
     if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
     mapa.set(clave,p);
     return p;
