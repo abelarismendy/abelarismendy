@@ -24,6 +24,7 @@ const CSS = `
 .al-quieta { padding: clamp(56px, 12vh, 140px) clamp(22px, 6.6vw, 96px); }
 .al-q-frase { margin: 0 0 clamp(36px, 7vh, 72px); max-width: 24em; font-size: clamp(24px, 3vw, 44px); line-height: 1.16; font-weight: 600; letter-spacing: -.025em; color: #787886; }
 .al-q-frase b { font-weight: inherit; color: #fff; }
+.al-q-frase span { display: block; }
 .al-q-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin: 0; padding: 0; list-style: none; }
 .al-q-fila p { margin: 16px 0 0; max-width: 18em; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.3; font-weight: 600; letter-spacing: -.015em; color: #a1a1ae; }
 .al-quieta .al-icono { position: static; visibility: visible; display: block; width: clamp(64px, 7vw, 96px); height: auto; }
@@ -33,7 +34,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const img = i => `<img class="al-icono" src="${esc(opciones && opciones.ruta ? opciones.ruta(ARCHIVOS[i]) : RECURSOS + ARCHIVOS[i])}" alt="${esc(TEXTOS.alt[i])}" width="100" height="100">`;
 function quieta() {
   const lineas = [TEXTOS.finanzas.que, TEXTOS.agentes.resumen, TEXTOS.codigo.que];
-  return `<style>${CSS}</style><h2 class="al-q-frase">${esc(TEXTOS.frase).replace(/\*([^*]+)\*/g, '<b>$1</b>')}</h2><ul class="al-q-fila">${lineas.map((l, i) => `<li>${img(i)}<p>${esc(l)}</p></li>`).join('')}</ul>`;
+  return `<style>${CSS}</style><h2 class="al-q-frase">${esc(TEXTOS.frase).replace(/ ((?:and|y) )?\*([^*]+)\*([.,;]?)/g, ' <span>$1<b>$2$3</b></span>')}</h2><ul class="al-q-fila">${lineas.map((l, i) => `<li>${img(i)}<p>${esc(l)}</p></li>`).join('')}</ul>`;
 }
 function prepara() {
   const reducido = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, prueba = document.createElement('canvas');
@@ -55,13 +56,19 @@ function pareja(s, tam, max, peso = 600) {
   let R = parte(s, tam, max, peso); if (R.length < 2) return R; let lo = max / R.length, hi = max;
   for (let i = 0; i < 9; i++) { const md = (lo + hi) / 2, Q = parte(s, tam, md, peso); if (Q.length > R.length) lo = md; else { hi = md; R = Q; } } return R;
 }
+function porApp(s, tam, max) {
+  const P = [...s.matchAll(/([^*]*)\*([^*]+)\*/g)], fin = s.slice(s.lastIndexOf('*') + 1).trim(), entra = P[0][1], apps = P.map((m, i) => ((i ? m[1].trim() + ' ' : '') + m[2] + (i === P.length - 1 ? fin : '')).trim());
+  const R = parte(entra.trim(), tam, max); apps.forEach((a, i) => parte(a, tam, max).forEach(l => R.push(l.map(w => ({ ...w, c: i + 1 }))))); return R;
+}
 function mide(origenes) {
   if (!api.viva) return; if (origenes) origen = origenes; W = fija.clientWidth; H = fija.clientHeight; if (!W || !H) return;
   const ancha = W >= 900 && W / H > 1.15, pad = Math.max(22, Math.min(W * .066, 96));
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const fTam = ancha ? Math.max(22, Math.min(W * .0195, 30)) : 20, frase = parte(TEXTOS.frase, fTam, Math.min(W - 2 * pad, ancha ? W * .46 : 520));
+  const fMax = W - 2 * pad, fT0 = ancha ? Math.max(22, Math.min(W * .0195, 30)) : 20; let fTam = fT0;
+  for (let i = 0; i < 6; i++) { const an = Math.max(...porApp(TEXTOS.frase, fTam, 1e5).map(l => l[l.length - 1].x + l[l.length - 1].w)); if (an <= fMax || fTam <= 15.5) break; fTam = Math.max(15.5, fTam * fMax / (an + 1)); }
+  const frase = porApp(TEXTOS.frase, fTam, fMax);
   const fAlto = frase.length * fTam * 1.2, arriba = (ancha ? Math.max(36, H * .06) : 20), pTam = Math.max(16, fTam * .8), pie = [TEXTOS.finanzas.que, null, TEXTOS.codigo.que].map(s => s ? pareja(s, pTam, W - 2 * pad) : []), nP = Math.max(...pie.map(l => l.length));
-  const techo = arriba + fAlto + fTam * .75 + pTam * (1.2 * nP - .45) + (ancha ? H * .04 : 18);
+  const techo = arriba + fAlto + fTam * 1.1 + pTam * (1.2 * nP - .45) + (ancha ? H * .04 : 18);
   const ds = ancha ? Math.max(40, Math.min(H * .055, 52)) : 34, piso = H - ds * 1.7, z = { cx: W / 2, cy: techo + (piso - techo) * .5, w: W - 2 * pad, h: (piso - techo) * .94 };
   const dock = [-1, 0, 1].map(i => [W / 2 + i * ds * 1.75, H - ds * .95]), Sf = ancha ? Math.min(W * .11, H * .2, 160) : Math.min(W * .22, 96), fila = [-1, 0, 1].map(i => [W / 2 + i * Sf * 1.5, H * .5]);
   const alta = W < H, des = (origen || [-1, 0, 1].map(i => alta ? { x: W / 2, y: H * (2 / 3 + i * .155), r: W * .137 } : { x: W * (2 / 3 + i * .16), y: H / 2, r: Math.min(W, 1.6 * H) * .072 })).map(l => Array.isArray(l) ? [l[0], l[1], Math.min(W, 1.6 * H) * .072] : [l.x, l.y, l.r]);
@@ -80,6 +87,8 @@ function mide(origenes) {
   const k = y.pregunta.indexOf(':'), quien = k < 0 ? '' : y.pregunta.slice(0, k).trim(), qué = (k < 0 ? y.pregunta : y.pregunta.slice(k + 1)).replace(/\*/g, '').trim();
   const qL = pareja(qué, qTam, cw - 2 * bordeC), bTam = Math.max(18, qTam * .72), bh = bTam * 2.3, chAlto = bordeC * 1.1 + qTam * 1.3 + qL.length * qTam * 1.16 + bordeC * .7 + bh + bordeC;
   const A = { cols, nA, fw, fh, px0, py0, seg, sEm, ins, hue, sep, rTam, unaLinea, cw, qTam, bordeC, quien, qL, bTam, bh, chAlto, rsTam: Math.max(17, qTam * .62), rsL: pareja(y.resultado, Math.max(17, qTam * .62), cw - Math.max(17, qTam * .62) * 2.2) };
+  { const eS = unaLinea ? .62 : .7, rA = (unaLinea ? 1 : 1 + 1.25 * (seg.length - 1)) * rTam * eS, rsA = A.rsTam * (1.2 * A.rsL.length + 1.3), aire = Math.max(30, rTam * eS * 1.15) + cw * .012, alto = rA + aire + chAlto + rsA, eQ = Math.min(1, z.h * 1.03 / alto), y0 = -alto * eQ / 2;
+    Object.assign(A, { eS, eQ, aire, yRes: y0 + rA * eQ / 2, yCh: y0 + (rA + aire + chAlto / 2) * eQ }); }
   const c = TEXTOS.codigo, w0 = Math.min(z.w * (ancha ? .3 : .62), z.h * .52, 380), h0 = w0 * 1.16, Wm = Math.min(z.w, ancha ? 880 : 560);
   const pMin = ancha ? 18 : 14; let px = Math.max(pMin, Math.min(Wm / 31, 28)); const chF = Math.min(z.w / 3.3, 220) * .3, hLs = t => c.hallazgo.map(s => pareja(s, t, Wm - t * (ancha ? 5.6 : 7.2))), nR = Math.max(...hLs(px).map(l => l.length));
   const paso = Math.min(px * (1.16 * nR + 1.3), (z.h - chF * 1.7 - px * 1.6) / 8), Hm = 8 * paso; px = Math.max(pMin, Math.min(px, paso / (1.16 * nR + (ancha ? .5 : .95)))); const hL = hLs(px);
@@ -170,17 +179,19 @@ function hoja(L, x, y, w, h, r, col, o = 1, fondo = .34) {
   g.addColorStop(0, `rgba(170,165,255,${.2 * o})`); g.addColorStop(.42, `rgba(170,165,255,${.04 * o})`); g.addColorStop(.43, `rgba(170,165,255,${.09 * o})`); g.addColorStop(1, 'rgba(170,165,255,0)');
   ctx.fillStyle = g; ctx.fill(); raya(.85 * o, 1.4, col);
 }
-function frase(cual, o = 1, hechas = 0) {
-  const { frase: F, fTam, pad, arriba } = G; renglones(PLANO, F, pad, arriba + fTam * .6, fTam, w => w.c && (w.c === cual + 1 || cual === 3) ? '255,255,255' : w.c && w.c <= hechas ? '200,200,212' : '120,120,134', o, 1.2);
+const APAGADO = [112, 112, 126];
+function frase(t, o = 1) {
+  const { frase: F, fTam, pad, arriba } = G, todas = sm(.972, .992, t), col = [0, 1, 2, 3].map(c => { const k = !c ? 0 : Math.max(todas, sm(V[c - 1][0] - .004, V[c - 1][0] + .016, t) * (1 - sm(V[c - 1][1] - .004, V[c - 1][1] + .016, t))); return APAGADO.map(a => Math.round(mix(a, 255, k))).join(','); });
+  renglones(PLANO, F, pad, arriba + fTam * .6, fTam, w => col[w.c], o, 1.2);
 }
 const hora = n => { const h = (23 + n * 8) % 24, m = n >= 1 ? 0 : Math.floor((h % 1) * 6) * 10; return String(Math.floor(h)).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
 function agentes(u, z) {
-  const { ancha } = G, { cols, nA, fw, fh, px0, py0, seg, sEm, ins, hue, sep, rTam, unaLinea, cw, qTam, bordeC, quien, qL, bTam, bh, chAlto, rsTam, rsL } = G.A, y = TEXTOS.agentes;
+  const { ancha } = G, { cols, nA, fw, fh, px0, py0, seg, sEm, ins, hue, sep, rTam, unaLinea, cw, qTam, bordeC, quien, qL, bTam, bh, chAlto, rsTam, rsL, eS: eR, eQ, yRes, yCh } = G.A, y = TEXTOS.agentes;
   const n = sm(.03, .4, u), alba = sm(.28, .5, u), k = sm(.44, .56, u), dice = sm(.52, .6, u), q = sm(.66, .76, u), resp = sm(.84, .88, u), anda = sm(.88, .96, u);
   const L = mk(z.cx, z.cy, 1, ancha ? -.1 : -.05, .02, 0), ESPERA = ancha ? 6 : 4, FALLA = ancha ? 9 : 7, filas = Math.ceil(nA / cols);
   if (alba > 0) { const g = ctx.createRadialGradient(W / 2, H * 1.12, 0, W / 2, H * 1.12, H * .95); g.addColorStop(0, `rgba(190,160,255,${.2 * alba * (1 - .45 * q)})`); g.addColorStop(.5, `rgba(150,130,250,${.06 * alba * (1 - .45 * q)})`); g.addColorStop(1, 'rgba(150,130,250,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   escribe(PLANO, hora(n), W - G.pad, G.ancha ? G.arriba + G.fTam * .6 : G.arriba + G.fAlto + G.fTam * .75, G.fTam * (G.ancha ? 1.15 : 1), alba > .5 ? PREG : GRIS, (1 - k) * sm(0, .05, u), 'right', 600);
-  const r = rTam * ins / 2, qs = sm(0, .6, q), yS = mix(-z.h * .04, -z.h * .5 + rTam * .8, qs), eS = mix(1, unaLinea ? .62 : .7, qs), sitio = []; let xs = 0;
+  const r = rTam * ins / 2, qs = sm(0, .6, q), yS = mix(-z.h * .04, yRes, qs), eS = mix(1, eR * eQ, qs), sitio = []; let xs = 0;
   const totW = unaLinea ? (sEm.reduce((a, b) => a + b, 0) + seg.length * (ins + hue) + (seg.length - 1) * sep) * rTam : 0;
   seg.forEach((s, i) => { const w = (sEm[i] + ins + hue) * rTam, x = unaLinea ? -totW / 2 + xs : -Math.max(...sEm) * rTam / 2 - (ins + hue) * rTam / 2, yy = unaLinea ? 0 : (i - 1) * rTam * 1.25; sitio.push([x, yy, w]); xs += w + sep * rTam; });
   const Ls = mk(z.cx, z.cy + yS, eS, ancha ? -.1 : -.05, .02, 0), TIPOS = ['ok', 'falla', 'espera'];
@@ -205,7 +216,7 @@ function agentes(u, z) {
     insignia(Ls, x + r, yy, r, TIPOS[i], o); escribe(Ls, s, x + (ins + hue) * rTam, yy, rTam, '255,255,255', o); });
   let luz = pr(L, 0, z.h * .1);
   if (q > 0) {
-    const cy = Math.min(z.h * .08, z.h / 2 - chAlto / 2 - rsTam * 2.6), Lc = mk(z.cx, z.cy + cy, mix(.8, 1, q), ancha ? -.1 : -.05, .02, 0), x0 = -cw / 2, y0 = -chAlto / 2;
+    const Lc = mk(z.cx, z.cy + yCh, mix(.8, 1, q) * eQ, ancha ? -.1 : -.05, .02, 0), x0 = -cw / 2, y0 = -chAlto / 2;
     alfa(sm(.45, 1, q)); vidrio(Lc, x0, y0, cw, chAlto, qTam * .8, cw * .02, .55);
     let yy = y0 + bordeC * 1.1 + qTam * .5; insignia(Lc, x0 + bordeC + qTam * .5, yy, qTam * .5, resp > .5 ? 'corre' : 'espera', 1, u * 40);
     escribe(Lc, quien, x0 + bordeC + qTam * 1.35, yy, qTam * .68, GRIS, 1);
@@ -277,7 +288,7 @@ function codigo(u, z) {
       alfa(sm(0, .25, ico)); ctx.beginPath(); ctx.roundRect(X, Y, ww, hh, rr); ctx.fillStyle = `rgb(${Math.round(mix(30, 255, k))},${Math.round(mix(28, 255, k))},${Math.round(mix(58, 255, k))})`; ctx.fill(); if (k < 1) raya((1 - k) * .8, 1.4, MODELO[i]); });
     const n = pr(Lk, 20, -20); alfa(sm(.5, .9, ico)); ctx.beginPath(); ctx.arc(n[0], n[1], 14.5 * s, 0, 7); ctx.fillStyle = '#000'; ctx.fill(); alfa(1); elAmbar();
   }
-  renglones(PLANO, G.pie[2], G.pad, G.arriba + G.fAlto + G.fTam * .75, G.pTam, GRIS, sm(.04, .12, u) * fuera, 1.2);
+  renglones(PLANO, G.pie[2], G.pad, G.arriba + G.fAlto + G.fTam * 1.1, G.pTam, GRIS, sm(.04, .12, u) * fuera, 1.2);
   return ico > 0 ? pr(Lk, 0, 0) : pr(L, 0, 0);
 }
 function recibo(L, x, y, w, h, r) {
@@ -313,7 +324,7 @@ function finanzas(u, z) {
     const p = [mix(mix(A[0], B[0], v), C[0], guarda), mix(mix(A[1], B[1], v), C[1], guarda) - Math.sin(v * Math.PI) * kh * .08 * (1 - guarda)];
     ambar(p, Math.max(6, kw * .016), sm(.88, .98, u), u, llega, v <= 0);
   }
-  renglones(PLANO, G.pie[0], G.pad, G.arriba + G.fAlto + G.fTam * .75, G.pTam, GRIS, sm(.04, .12, u) * (1 - sm(.9, .96, u)), 1.2);
+  renglones(PLANO, G.pie[0], G.pad, G.arriba + G.fAlto + G.fTam * 1.1, G.pTam, GRIS, sm(.04, .12, u) * (1 - sm(.9, .96, u)), 1.2);
   return pr(L, 0, 0);
 }
 function ambar(p, r, vuelo, u, o = 1, quieto = 1, lado = 0) {
@@ -339,7 +350,7 @@ function pinta(t) {
   if (CAJAS) CAJAS.length = 0; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.lineCap = ctx.lineJoin = 'round'; ctx.globalAlpha = 1; VEL = 1; CAM = QUIETA;
   let act = -1, u = 0; for (let i = 0; i < 3; i++) if (t >= V[i][0] && t < V[i][1]) { act = i; u = (t - V[i][0]) / (V[i][1] - V[i][0]); }
   const hecho = t >= V[2][1] ? 3 : act < 0 ? 0 : act, sube = sm(.972, .996, t);
-  frase(act < 0 ? (t < V[0][0] ? -1 : 3) : act, sm(.01, .05, t), hecho);
+  frase(t, sm(.01, .05, t));
   for (let i = 0; i < 3; i++) {
     if (i < hecho) icono(i, mix(dock[i][0], fila[i][0], sube), mix(dock[i][1], fila[i][1], sube), mix(ds, Sf, sube));
     else if (i > act || act < 0) { const k = sm(.004 + i * .006, .05 + i * .004, t), d = des[i], x = mix(d[0], dock[i][0], k) + Math.sin(k * Math.PI) * (i - 1) * W * .03, y = mix(d[1], dock[i][1], k); destello(x, y, mix(d[2], ds * .95, k), 1); }

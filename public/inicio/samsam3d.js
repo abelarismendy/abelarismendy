@@ -559,12 +559,12 @@ function Samsam3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},ad
   let P1,P2,P3,mallas;
   let pausa=0;
   const mueve=()=>{pausa=performance.now()+130};
-  const descanso=()=>new Promise(ok=>{
+  const descanso=()=>new Promise(ok=>{const desde=performance.now(),frena=()=>pausa>performance.now()&&performance.now()-desde<34;
     const ver=()=>{
       const falta=pausa-performance.now();
-      if(falta>0)return void setTimeout(ver,falta+1);
-      if(window.requestIdleCallback)requestIdleCallback(()=>pausa>performance.now()?ver():ok(),{timeout:240});
-      else setTimeout(()=>pausa>performance.now()?ver():ok(),12);
+      if(frena())return void setTimeout(ver,falta+1);
+      if(window.requestIdleCallback)requestIdleCallback(()=>frena()?ver():ok(),{timeout:60});
+      else setTimeout(()=>frena()?ver():ok(),12);
     };
     ver();
   });
@@ -851,7 +851,7 @@ function Samsam3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},ad
     if(adaptar&&!espera)espera=requestAnimationFrame(()=>{
       espera=0;
       if(document.hidden)return;
-      lentos=performance.now()-ini>24?lentos+1:0;
+      lentos=window.ESCENAS_ARMANDO?0:performance.now()-ini>(calidad<1?110:45)?lentos+1:0;
       if(lentos>=10){lentos=0;if(calidad===1)calidad=.67;else respaldo()}
     });
   }
