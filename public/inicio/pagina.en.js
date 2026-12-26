@@ -72,7 +72,7 @@ function comienzo(v) {
   E.ini = false; const kS = SIM.mod && SIM.lista ? Math.min(lim(v + 2), TOPE.v) : 0;
   foto(ON('portada') && kS <= 0 && v < (SIM.lista ? ENTREGA : -1.1));
   if (v < ENTREGA) {
-    if (SIM.mod && SIM.lista) { E.ini = true; toma('simbolo'); muestra(kS > 0 ? 1 : 0); const f = kS.toFixed(4) + tam; if (f !== SIM.f) { SIM.f = f; SIM.mod.pinta({ t: kS }); } }
+    if (SIM.mod && SIM.lista) { E.ini = true; toma('simbolo'); muestra(kS > 0 ? 1 : 0); const f = kS.toFixed(4) + tam; if (f !== SIM.f) { SIM.f = f; SIM.mod.pinta({ t: kS, fuerza: true }); } }
     else if (!SIM.mod && INI.mod && INI.lista && v > -1.14) { E.ini = true; toma('canaima'); muestra(sm(-1.14, -1.02, v)); const f = '0' + tam; if (f !== INI.firma) { INI.firma = f; INI.mod.pinta({ t: 0 }); } }
   } else if (v < 1.3 && INI.mod && INI.lista) { E.ini = true; toma('canaima'); muestra(1); const f = t.toFixed(4) + tam; if (f !== INI.firma) { INI.firma = f; INI.mod.pinta({ t }); } }
   if (!E.ini && (E.en === 'canaima' || E.en === 'simbolo')) calla();
@@ -267,7 +267,7 @@ function cierre(v) {
   if (!dentro) { FIN.f = ''; return; }
   E.fin = true; const antes = .6 * E.vh, k = lim((E.ys - FIN.s + antes) / (FIN.rec + antes)), t = ARMA * (1 - sm(.08, .84, k)), f = t.toFixed(4) + E.vw + 'x' + E.vh;
   toma('cierre', 'simbolo'); muestra(sm(0, .14, k));
-  if (f === FIN.f) return; FIN.f = f; m.pinta({ t });
+  if (f === FIN.f) return; FIN.f = f; m.pinta({ t, fuerza: true });
 }
 let l = null, F = null;
 const hayGL = raiz.classList.contains('gl');
