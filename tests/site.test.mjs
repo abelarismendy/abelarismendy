@@ -119,9 +119,12 @@ test("un iPhone con ahorro de batería, que dibuja cada 33 ms, no congela las es
 
 test("el símbolo se vuelve a pintar al llegar de golpe al final", () => {
   for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
-    const draws = [...read(file).matchAll(/(?:SIM\.mod|FIN\.f = f; m)\.pinta\(\{[^}]*\}\)/g)].map(([call]) => call);
+    const page = read(file);
+    const draws = [...page.matchAll(/(?:SIM\.mod|FIN\.f = f; m)\.pinta\(\{[^}]*\}\)/g)];
     assert.equal(draws.length, 2, `${file}: la portada y el final pintan el símbolo`);
-    for (const call of draws) assert.match(call, /fuerza: true/, `${file}: ${call}`);
+    // Al cambiar de manos el lienzo se borra: ahí el símbolo tiene que olvidar el cuadro que ya había pintado.
+    const handover = page.match(/function toma\([\s\S]*?\n\}/)?.[0] ?? "";
+    assert.match(handover, /\.clear\([\s\S]*SIM\.mod\.olvida\(\)/, `${file}: el lienzo se borra y el símbolo no se entera`);
   }
 });
 
