@@ -183,6 +183,18 @@ test("con buena red, cada archivo de la portada se baja una sola vez", async () 
   assert.deepEqual(Object.values(asked), [1, 1, 1]);
 });
 
+test("si se pierde el contexto de WebGL, el armado que iba a medias se abandona en ese momento", () => {
+  for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
+    const lost = read(file).match(/'webglcontextlost', e => (\{[\s\S]*?\n {2}\})\);/)?.[1];
+    assert.ok(lost, `${file}: nadie atiende la pérdida del contexto`);
+    const empty = () => ({ mod: {}, lista: true });
+    const turn = new Function("e", "E", "MESA", "ROBOT", "REDES", "INI", "SIM", "TOPE", "ESCENAS", "calla", `let l = {}, armaN = 1; ${lost} return armaN;`)(
+      { preventDefault() {} }, { armado: true }, { tex: new Map() }, empty(), empty(), empty(), empty(), {}, { gpu: empty() }, () => {}
+    );
+    assert.notEqual(turn, 1, `${file}: el armado viejo sigue y puede dar por lista una página vacía`);
+  }
+});
+
 test("la portada reserva el alto de las apps, para que ir directo al final llegue al final", () => {
   const rule = read("index.html").match(/html\.anima\.gl #propios:not\(\.al-no\) ?\{([^}]*)\}/);
   assert.ok(rule, "el alto de #propios no puede esperar a que se arme su escena");

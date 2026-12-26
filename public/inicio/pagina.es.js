@@ -498,7 +498,8 @@ function arma() {
 if (hayGL) {
   requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(arma, 0)));
   lienzo.addEventListener('webglcontextlost', e => {
-    e.preventDefault(); l = null; ROBOT.mod = REDES.mod = INI.mod = SIM.mod = null; ROBOT.lista = REDES.lista = false; INI.lista = SIM.lista = false; TOPE.v = TOPE.meta = 0; for (const k in ESCENAS) { ESCENAS[k].mod = null; ESCENAS[k].lista = false; }
+    e.preventDefault(); armaN++;
+    l = null; ROBOT.mod = REDES.mod = INI.mod = SIM.mod = null; ROBOT.lista = REDES.lista = false; INI.lista = SIM.lista = false; TOPE.v = TOPE.meta = 0; for (const k in ESCENAS) { ESCENAS[k].mod = null; ESCENAS[k].lista = false; }
     MESA.de = null; MESA.tex.clear(); E.armado = false; calla();
   });
   lienzo.addEventListener('webglcontextrestored', () => { lienzo.style.background = ''; arma(); });
