@@ -125,6 +125,12 @@ test("el símbolo se vuelve a pintar al llegar de golpe al final", () => {
   }
 });
 
+test("la portada reserva el alto de las apps, para que ir directo al final llegue al final", () => {
+  const rule = read("index.html").match(/html\.anima\.gl #propios:not\(\.al-no\) ?\{([^}]*)\}/);
+  assert.ok(rule, "el alto de #propios no puede esperar a que se arme su escena");
+  assert.match(rule[1], /height: ?300svh/);
+});
+
 test("los archivos de la portada se pueden guardar un año: cambian de dirección al cambiar", () => {
   const { headers } = JSON.parse(readFileSync("vercel.json", "utf8"));
   assert.ok(headers.some(({ source, headers: h }) => source.startsWith("/inicio/") && h.some(({ value }) => /immutable/.test(value))));
