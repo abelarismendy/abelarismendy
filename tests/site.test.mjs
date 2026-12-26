@@ -195,6 +195,21 @@ test("si se pierde el contexto de WebGL, el armado que iba a medias se abandona 
   }
 });
 
+test("mientras el archivo del robot no llega se ve su foto, no un hueco", () => {
+  for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
+    const line = read(file).match(/^ *if \(.*\bfija = .*rec\('robot-real\.webp'\).*$/m)?.[0];
+    assert.ok(line, `${file}: el robot perdió su foto de respaldo`);
+    const still = (ROBOT, armado) =>
+      new Function("ROBOT", "E", "HR", "ON", "anima", "F", "RESP_ROBOT", "rec", "sm", "v", `let fija = "", act = ""; ${line} return fija;`)(
+        ROBOT, { armado }, { velo: [4.97, 5.1] }, () => true, () => true, {}, ["a", "b"], (name) => name, () => 0, 5.2
+      );
+    assert.match(still({ mod: null, lista: false }, false), /robot-real/, `${file}: aún no llega y no se ve nada`);
+    assert.match(still({ mod: {}, lista: false }, false), /robot-real/, `${file}: compila y no se ve nada`);
+    assert.equal(still({ mod: {}, lista: true }, true), "", `${file}: la foto tapa el 3D`);
+    assert.equal(still({ mod: null, lista: false }, true), "", `${file}: sin robot, ahí va el laboratorio`);
+  }
+});
+
 test("la portada reserva el alto de las apps, para que ir directo al final llegue al final", () => {
   const rule = read("index.html").match(/html\.anima\.gl #propios:not\(\.al-no\) ?\{([^}]*)\}/);
   assert.ok(rule, "el alto de #propios no puede esperar a que se arme su escena");

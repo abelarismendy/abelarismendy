@@ -215,7 +215,7 @@ function escenas(v) {
       m.mod.pinta({ t, ...(typeof e.mas === 'function' ? e.mas(m, t) : e.mas) }); e.tras && e.tras(m, t);
     }
   }
-  if (!fija && !act && anima() && F && ROBOT.mod && !ROBOT.lista && v >= HR.velo[0] && v < 5.42) fija = `${F.ancha ? RESP_ROBOT[0] : RESP_ROBOT[1]} no-repeat url("${rec('robot-real.webp')}")|2|${(1 - sm(5.3, 5.42, v)).toFixed(2)}`;
+  if (!fija && !act && anima() && F && !ROBOT.lista && (ROBOT.mod || (!E.armado && ON('robot'))) && v >= HR.velo[0] && v < 5.42) fija = `${F.ancha ? RESP_ROBOT[0] : RESP_ROBOT[1]} no-repeat url("${rec('robot-real.webp')}")|2|${(1 - sm(5.3, 5.42, v)).toFixed(2)}`;
   if (!fija && !act && anima() && F && !INI.lista && ON('canaima') && v >= -1.1 && v < .6) fija = `${F.ancha ? 'right 3vw center / auto 64vh' : 'center 78% / 88% auto'} no-repeat url("${rec('canaima.webp')}")|0|${(sm(-1.1, -1, v) * (1 - sm(.5, .6, v))).toFixed(2)}`;
   E.resLab = false;
   if (!fija && !act && anima() && F && v >= 5.42 && v < 6.8 && !(E.sam > 0)) { const pasa = E.pas > 0 && E.pas < 1;
