@@ -137,6 +137,18 @@ test("el final de la portada enlaza el CV, LinkedIn y GitHub", () => {
     assert.ok(ending.includes(`href="${href}"`), href);
 });
 
+test("la portada dice qué carrera estudió y cuándo, en los dos idiomas", () => {
+  const [english, spanish] = pages[0].html.split('<template id="es"');
+  assert.match(english, /computer and systems engineering/);
+  assert.match(english, /2020 to 2025/);
+  assert.match(spanish, /Ingeniería de Sistemas/);
+  assert.match(spanish, /2020 a 2025/);
+});
+
+test("los tres palos del edificio de Los Andes llevan bandera", () => {
+  assert.match(read("inicio/edificio3d.js"), /drawArraysInstanced\(gl\.TRIANGLES, ?0, ?\d+, ?3\)/);
+});
+
 test("los archivos de la portada se pueden guardar un año: cambian de dirección al cambiar", () => {
   const { headers } = JSON.parse(readFileSync("vercel.json", "utf8"));
   assert.ok(headers.some(({ source, headers: h }) => source.startsWith("/inicio/") && h.some(({ value }) => /immutable/.test(value))));
