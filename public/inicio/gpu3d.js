@@ -631,7 +631,7 @@ function Gpu3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,antialias:true}
   }
   let promesa,activo=false,ultimoPedido,anterior='',lentos=0,calidad=1,fijo=false,midiendo=false;
   function respaldo(){if(!fijo){fijo=true;alRespaldo()}}
-  canvas.addEventListener('webglcontextlost',respaldo);
+  canvas.addEventListener('webglcontextlost',respaldo,{once:true});
   function prepara(){
     if(!promesa){
       window.addEventListener('scroll',scroll,{capture:true,passive:true});

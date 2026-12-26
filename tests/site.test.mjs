@@ -125,6 +125,64 @@ test("el símbolo se vuelve a pintar al llegar de golpe al final", () => {
   }
 });
 
+// El cargador de la portada, con una red de mentira. `net(url, times)` dice cómo termina cada pedido: "ok", "corta" o "cuelga".
+const loader = (file, net) => {
+  const code = read(file);
+  const source = code.slice(code.indexOf("const RUTAS"), code.indexOf("const rec ="));
+  const asked = {};
+  const ends = (url) => net(url, (asked[url] = (asked[url] ?? 0) + 1));
+  // Un <script> con lo que ya bajó fetch (blob:) no sale a la red; con una dirección, sí.
+  const head = {
+    appendChild: (script) => {
+      const end = script.src.startsWith("blob:") ? "ok" : ends(script.src);
+      if (end !== "cuelga") queueMicrotask(end === "ok" ? script.onload : script.onerror);
+    }
+  };
+  const fetch = (url, { signal }) =>
+    new Promise((resolve, reject) => {
+      const end = ends(url);
+      if (end === "corta") reject(new TypeError("network error"));
+      if (end === "cuelga") signal.addEventListener("abort", () => reject(signal.reason));
+      if (end === "ok") resolve(new Response("x"));
+    });
+  const later = (run, ms) => setTimeout(run, ms / 100); // el tiempo corre cien veces más rápido
+  const scope = {
+    window: { fetch, AbortController, ReadableStream },
+    document: { createElement: () => ({ remove() {} }), head },
+    fetch,
+    setTimeout: later,
+    addEventListener() {},
+    removeEventListener() {}
+  };
+  const load = new Function(...Object.keys(scope), `${source}; return carga;`)(...Object.values(scope));
+  // "nunca" es el equivalente a 30 s sin respuesta.
+  const result = (name) =>
+    Promise.race([load(name).then(() => "llegó", () => "falló"), new Promise((resolve) => later(() => resolve("nunca"), 30000))]);
+  return { result, asked };
+};
+
+test("si a una escena se le corta la red, su archivo se vuelve a pedir en vez de quedarse sin 3D", async () => {
+  for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
+    const { result } = loader(file, (url, times) => (times === 1 ? "corta" : "ok"));
+    assert.equal(await result("gpu3d"), "falló", file);
+    assert.equal(await result("gpu3d"), "llegó", `${file}: el fracaso quedó guardado`);
+  }
+});
+
+test("un archivo que se queda colgado se suelta y se puede volver a pedir", async () => {
+  for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
+    const { result } = loader(file, (url, times) => (times === 1 ? "cuelga" : "ok"));
+    assert.equal(await result("gpu3d"), "falló", `${file}: espera para siempre`);
+    assert.equal(await result("gpu3d"), "llegó", file);
+  }
+});
+
+test("con buena red, cada archivo de la portada se baja una sola vez", async () => {
+  const { result, asked } = loader("inicio/pagina.en.js", () => "ok");
+  for (const name of ["simbolo3d", "gpu3d", "gpu3d", "m-real"]) assert.equal(await result(name), "llegó");
+  assert.deepEqual(Object.values(asked), [1, 1, 1]);
+});
+
 test("la portada reserva el alto de las apps, para que ir directo al final llegue al final", () => {
   const rule = read("index.html").match(/html\.anima\.gl #propios:not\(\.al-no\) ?\{([^}]*)\}/);
   assert.ok(rule, "el alto de #propios no puede esperar a que se arme su escena");

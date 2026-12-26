@@ -647,7 +647,7 @@ function Creditop3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},
     if(fijo)return;
     fijo=true;activo=false;resuelve?.(false);alRespaldo();
   }
-  canvas.addEventListener('webglcontextlost',respaldo);
+  canvas.addEventListener('webglcontextlost',respaldo,{once:true});
   async function iniciar(){
     const cam=['q','mira','lente','centro'];
     P1=await programa(solidoV,solidoF,[...cam,'ojo','luz','fuerza']);

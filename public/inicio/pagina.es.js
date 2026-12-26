@@ -1,8 +1,18 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const raiz = document.documentElement, calma = matchMedia('(prefers-reduced-motion: reduce)');
 const anima = () => raiz.classList.contains('anima');
-const RUTAS = {"OASIS_imagotipo-gradient-white.svg":"/inicio/OASIS_imagotipo-gradient-white.svg?v=1503d9c701","OASIS_isotipo-gradient-17.svg":"/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a","agentes.svg":"/inicio/agentes.svg?v=584e18874b","arismendy-store-simbolo.png":"/inicio/arismendy-store-simbolo.png?v=bb72324b28","canaima.webp":"/inicio/canaima.webp?v=49440066ca","codigo.svg":"/inicio/codigo.svg?v=393d79918b","colivri-celular.webp":"/inicio/colivri-celular.webp?v=6aee09118f","colivri.webp":"/inicio/colivri.webp?v=8196185a5b","creditop-capas.webp":"/inicio/creditop-capas.webp?v=a209559cf1","creditop-componentes.webp":"/inicio/creditop-componentes.webp?v=43b02dcc3a","creditop-isotipo.svg":"/inicio/creditop-isotipo.svg?v=5fd78ad6d2","creditop-telefono.webp":"/inicio/creditop-telefono.webp?v=f58e2778c9","dinero.svg":"/inicio/dinero.svg?v=bdefd25ed6","edificio.webp":"/inicio/edificio.webp?v=9621a0afa3","gpu.webp":"/inicio/gpu.webp?v=63a0608d35","imagine-favicon.ico":"/inicio/imagine-favicon.ico?v=cde12f64d0","inter-latin-opsz.woff2":"/inicio/inter-latin-opsz.woff2?v=bedb874fcb","pepper.svg":"/inicio/pepper.svg?v=2c18d09177","redes-barrido.webp":"/inicio/redes-barrido.webp?v=1045c5d079","redes-vertical.webp":"/inicio/redes-vertical.webp?v=d07ef724d9","robot-real.webp":"/inicio/robot-real.webp?v=df0c7ce77f","samsam-icon.png":"/inicio/samsam-icon.png?v=4572ac0ee7","samsam.webp":"/inicio/samsam.webp?v=bce3688cf3","simbolo.webp":"/inicio/simbolo.webp?v=adc7faa221","uniandes-escudo.svg":"/inicio/uniandes-escudo.svg?v=ce837067f9","m-redes":"/inicio/datos-redes.js?v=62ea39f4d6","m-colivri":"/inicio/datos-colivri.js?v=100ced89b9","m-real":"/inicio/datos-real.js?v=5b22ccbcb0","m-nuestro":"/inicio/datos-nuestro.js?v=76cd16632c","canaima3d":"/inicio/canaima3d.js?v=26b3cf5dbb","simbolo3d":"/inicio/simbolo3d.js?v=ae8304d38a","samsam3d":"/inicio/samsam3d.js?v=a4a94e1afd","edificio3d":"/inicio/edificio3d.js?v=eb00e82e98","gpu3d":"/inicio/gpu3d.js?v=435d06fa61","creditop3d":"/inicio/creditop3d.js?v=d5aace1152","lab3d":"/inicio/lab3d.js?v=270c7a5039","redes3d":"/inicio/redes3d.js?v=0e76461f6a","robot3d":"/inicio/robot3d.js?v=51c9ba846b","apps":"/inicio/apps.js?v=08c8f2017d"}, cargas = {};
-const carga = n => cargas[n] || (cargas[n] = !RUTAS ? Promise.resolve() : !RUTAS[n] ? Promise.reject(new Error('sin archivo: ' + n)) : new Promise((si, no) => { const s = document.createElement('script'); s.src = RUTAS[n]; s.onload = () => si(); s.onerror = () => no(new Error('no llegó ' + n)); document.head.appendChild(s); }));
+const RUTAS = {"OASIS_imagotipo-gradient-white.svg":"/inicio/OASIS_imagotipo-gradient-white.svg?v=1503d9c701","OASIS_isotipo-gradient-17.svg":"/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a","agentes.svg":"/inicio/agentes.svg?v=584e18874b","arismendy-store-simbolo.png":"/inicio/arismendy-store-simbolo.png?v=bb72324b28","canaima.webp":"/inicio/canaima.webp?v=49440066ca","codigo.svg":"/inicio/codigo.svg?v=393d79918b","colivri-celular.webp":"/inicio/colivri-celular.webp?v=6aee09118f","colivri.webp":"/inicio/colivri.webp?v=8196185a5b","creditop-capas.webp":"/inicio/creditop-capas.webp?v=a209559cf1","creditop-componentes.webp":"/inicio/creditop-componentes.webp?v=43b02dcc3a","creditop-isotipo.svg":"/inicio/creditop-isotipo.svg?v=5fd78ad6d2","creditop-telefono.webp":"/inicio/creditop-telefono.webp?v=f58e2778c9","dinero.svg":"/inicio/dinero.svg?v=bdefd25ed6","edificio.webp":"/inicio/edificio.webp?v=9621a0afa3","gpu.webp":"/inicio/gpu.webp?v=63a0608d35","imagine-favicon.ico":"/inicio/imagine-favicon.ico?v=cde12f64d0","inter-latin-opsz.woff2":"/inicio/inter-latin-opsz.woff2?v=bedb874fcb","pepper.svg":"/inicio/pepper.svg?v=2c18d09177","redes-barrido.webp":"/inicio/redes-barrido.webp?v=1045c5d079","redes-vertical.webp":"/inicio/redes-vertical.webp?v=d07ef724d9","robot-real.webp":"/inicio/robot-real.webp?v=df0c7ce77f","samsam-icon.png":"/inicio/samsam-icon.png?v=4572ac0ee7","samsam.webp":"/inicio/samsam.webp?v=bce3688cf3","simbolo.webp":"/inicio/simbolo.webp?v=adc7faa221","uniandes-escudo.svg":"/inicio/uniandes-escudo.svg?v=ce837067f9","m-redes":"/inicio/datos-redes.js?v=62ea39f4d6","m-colivri":"/inicio/datos-colivri.js?v=100ced89b9","m-real":"/inicio/datos-real.js?v=5b22ccbcb0","m-nuestro":"/inicio/datos-nuestro.js?v=76cd16632c","canaima3d":"/inicio/canaima3d.js?v=26b3cf5dbb","simbolo3d":"/inicio/simbolo3d.js?v=ae8304d38a","samsam3d":"/inicio/samsam3d.js?v=d630628db5","edificio3d":"/inicio/edificio3d.js?v=eb00e82e98","gpu3d":"/inicio/gpu3d.js?v=8a5a9e60a3","creditop3d":"/inicio/creditop3d.js?v=8cd45ce016","lab3d":"/inicio/lab3d.js?v=75701527be","redes3d":"/inicio/redes3d.js?v=0e76461f6a","robot3d":"/inicio/robot3d.js?v=51c9ba846b","apps":"/inicio/apps.js?v=08c8f2017d"}, cargas = {}, fallo = {};
+const espera = ms => new Promise(si => { const ya = () => { clearTimeout(r); removeEventListener('online', ya); si(); }, r = setTimeout(ya, ms); addEventListener('online', ya); }), tras = veces => Math.min(30000, 1000 * 2 ** veces);
+const ATASCO = 8000;
+function baja(u, otra) {
+  if (!window.fetch || !window.AbortController || !window.ReadableStream) return guion(u);
+  const c = new AbortController(), T = []; let r; const sigue = () => { clearTimeout(r); r = setTimeout(() => c.abort(), ATASCO); }; sigue();
+  const lee = q => q.read().then(p => { if (p.done) return; T.push(p.value); sigue(); return lee(q); });
+  return fetch(u, { signal: c.signal, priority: 'low', cache: otra ? 'reload' : 'default' }).then(q => { if (!q.ok) throw new Error(q.status); return lee(q.body.getReader()); }).finally(() => clearTimeout(r))
+    .then(() => { const b = URL.createObjectURL(new Blob(T, { type: 'text/javascript;charset=utf-8' })); return guion(b).catch(() => guion(u)).finally(() => URL.revokeObjectURL(b)); });
+}
+const guion = u => new Promise((si, no) => { const s = document.createElement('script'); s.src = u; s.onload = () => si(); s.onerror = () => { s.remove(); no(new Error('no llegó')); }; document.head.appendChild(s); });
+const carga = n => cargas[n] || (cargas[n] = !RUTAS ? Promise.resolve() : !RUTAS[n] ? Promise.reject(new Error('sin archivo: ' + n)) : baja(RUTAS[n], fallo[n]).catch(() => { cargas[n] = null; fallo[n] = true; throw Object.assign(new Error('no llegó ' + n), { red: true }); }));
 const rec = f => RUTAS ? RUTAS[f] || '/inicio/' + f : '/inicio/' + f;
 const cerca = (n, pantallas = 2) => { const el = RUTAS && $('[data-parte="' + n + '"]'); return !el ? Promise.resolve() : new Promise(si => { const mira = () => { if (el.getBoundingClientRect().top < innerHeight * pantallas) { removeEventListener('scroll', mira); si(); } }; addEventListener('scroll', mira, { passive: true }); mira(); }); };
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -250,8 +260,10 @@ const VISTAS = {
     grano: .7 },
 };
 const PRO = { el: $('#propios'), mod: null, s: 0, rec: 1, f: '', op: -1, lista: false };
-if (ON('apps') && raiz.classList.contains('gl')) cerca('apps')
-  .then(() => carga('apps')).then(() => { PRO.mod = AppsLuces(PRO.el, {"frase":"y para mí hago apps que *llevan mis cuentas,* *me dicen qué agente me necesita* y *revisan mi código y el del equipo.*","alt":["App que lleva mis cuentas","App que me dice qué agente me necesita","App que revisa mi código y el del equipo"],"finanzas":{"que":"Registra lo que entiende y pregunta el resto.","pregunta":"*$48.000 a Mateo R.* ¿Qué fue esto?","opcion":["Cena compartida","Devolución"],"resultado":"Guardado en Comida."},"agentes":{"resumen":"12 terminaron, 1 falló, 1 te necesita.","pregunta":"Agente de facturas: Una pantalla todavía usa el campo viejo. ¿La actualizo también?","opcion":["Sí, actualízala","Déjala así"],"resultado":"En eso estoy. Actualizo esa pantalla y repito las pruebas."},"codigo":{"que":"Tres revisiones con IA. A veces solo una ve el error.","iniciales":["MR","JL","AK"],"hallazgo":["Si la fecha queda vacía, el botón de guardar falla.","Al cerrar la ventana se pierde el borrador sin avisar.","Los nombres largos sacan el botón de confirmar de la pantalla."],"sola":"Solo una lo encontró","resultado":"2 comentarios publicados."}}, { recursos: rec(''), ruta: rec }); return PRO.mod.prepara(); }).then(() => { PRO.lista = true; if (!PRO.mod.viva) PRO.el.classList.add('al-no'); remide(); }).catch(e => { PRO.el.classList.add('al-no'); remide(); console.info('sin proyectos:', e.message); });
+const debajo = () => new Promise(si => { const mira = () => { if (!PRO.el.classList.contains('al-no') || PRO.el.getBoundingClientRect().top >= innerHeight) { removeEventListener('scroll', mira); si(); } }; addEventListener('scroll', mira, { passive: true }); mira(); });
+const armaPropios = veces => carga('apps').then(debajo).then(() => { PRO.el.classList.remove('al-no'); PRO.mod = AppsLuces(PRO.el, {"frase":"y para mí hago apps que *llevan mis cuentas,* *me dicen qué agente me necesita* y *revisan mi código y el del equipo.*","alt":["App que lleva mis cuentas","App que me dice qué agente me necesita","App que revisa mi código y el del equipo"],"finanzas":{"que":"Registra lo que entiende y pregunta el resto.","pregunta":"*$48.000 a Mateo R.* ¿Qué fue esto?","opcion":["Cena compartida","Devolución"],"resultado":"Guardado en Comida."},"agentes":{"resumen":"12 terminaron, 1 falló, 1 te necesita.","pregunta":"Agente de facturas: Una pantalla todavía usa el campo viejo. ¿La actualizo también?","opcion":["Sí, actualízala","Déjala así"],"resultado":"En eso estoy. Actualizo esa pantalla y repito las pruebas."},"codigo":{"que":"Tres revisiones con IA. A veces solo una ve el error.","iniciales":["MR","JL","AK"],"hallazgo":["Si la fecha queda vacía, el botón de guardar falla.","Al cerrar la ventana se pierde el borrador sin avisar.","Los nombres largos sacan el botón de confirmar de la pantalla."],"sola":"Solo una lo encontró","resultado":"2 comentarios publicados."}}, { recursos: rec(''), ruta: rec }); return PRO.mod.prepara(); }).then(() => { PRO.lista = true; if (!PRO.mod.viva) PRO.el.classList.add('al-no'); remide(); })
+  .catch(e => { PRO.el.classList.add('al-no'); remide(); console.info('sin proyectos:', e.message); if (e.red) espera(tras(veces)).then(() => armaPropios(veces + 1)); });
+if (ON('apps') && raiz.classList.contains('gl')) cerca('apps').then(() => armaPropios(0));
 else PRO.el.classList.add('al-no');
 function propios(v) {
   const m = PRO.mod; if (!m || !m.viva) return;
@@ -345,7 +357,8 @@ function dibuja(w) {
   return { L, col, cambia, V, rob, red };
 }
 function cuartos(w, S, L) {
-  if (!l || !anima() || E.esc || E.ini || E.fin) return;
+  if (!anima() || E.esc || E.ini || E.fin) return;
+  if (!l) { calla(); return; }
   const { col, cambia, V } = S, n = aN(L), nx = lim(n[0], -.92, .92), ny = lim(n[1], -.92, .92), lista = [];
   const sinRobot = !ROBOT.mod && E.armado;
   if (E.resLab) { calla(); return; }
@@ -431,7 +444,7 @@ let adelantado = false; const quietas = [];
 function adelanta() { if (adelantado || !RUTAS || (navigator.connection && navigator.connection.saveData)) return; adelantado = true;
   const alta = E.vw < E.vh, foto1 = f => new Promise(si => { const im = new Image(); im.onload = im.onerror = si; im.src = rec(f); quietas.push(im); });
   const L = ['edificio.webp', 'edificio3d', 'gpu.webp', 'gpu3d', 'robot-real.webp', 'm-colivri', 'm-nuestro', 'robot3d', 'm-real', alta ? 'redes-vertical.webp' : 'redes-barrido.webp', 'lab3d', 'm-redes', 'redes3d', 'samsam.webp', 'samsam3d', 'creditop-telefono.webp', 'creditop-capas.webp', 'creditop-componentes.webp', 'creditop3d', 'apps'];
-  const uno = () => { const n = L.shift(); if (n) (/\.webp$/.test(n) ? foto1(n) : carga(n).catch(() => {})).then(() => libre(uno)); }; libre(uno); }
+  const uno = () => { const n = L.shift(); if (n) (/\.webp$/.test(n) ? foto1(n) : carga(n).catch(() => espera(2000))).then(() => libre(uno)); }; libre(uno); }
 const QUIETA = 450, quieta = () => new Promise(si => { const mira = () => { const falta = QUIETA - (performance.now() - Math.max(E.rodo, 0)); falta <= 0 ? si() : setTimeout(mira, falta + 20); }; mira(); });
 const turnoDe = n => navigator.connection && navigator.connection.saveData ? cerca(n) : Promise.race([cerca(n, 3), quieta()]);
 const libre = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1200 }) : setTimeout(f, 80);
@@ -439,26 +452,28 @@ const limpio = (c, f) => { const b = c.style.background; c.style.background = ''
 let armaN = 0;
 function arma() {
   window.ESCENAS_ARMANDO = true; setTimeout(() => { window.ESCENAS_ARMANDO = false; }, 20000);
-  const D = E.D = E.D || {}, lee = id => (window.DATOS && DATOS[id]) || JSON.parse($('#' + id).textContent), avisa = e => console.info('sin dibujo:', e.message), seguro = f => () => { try { return Promise.resolve(f()).catch(avisa); } catch (e) { avisa(e); return Promise.resolve(); } };
+  const D = E.D = E.D || {}, lee = id => (window.DATOS && DATOS[id]) || JSON.parse($('#' + id).textContent), avisa = e => { console.info('sin dibujo:', e.message); return !e.red; }, seguro = f => () => { try { return Promise.resolve(f()).then(() => true, avisa); } catch (e) { return Promise.resolve(avisa(e)); } };
   const con = (quien, f) => { turno(MESA, quien); return limpio(lienzo, f); };
   const crea = k => { const e = ESCENAS[k]; e.cayo = false; e.mod = ON(e.parte) ? con(k, e.crea) : null; };
+  const vez = ++armaN, mio = f => x => { if (vez === armaN) return f(x); };
   const fin = () => { ROBOT.firma = REDES.firma = E.firma = ''; for (const k in ESCENAS) ESCENAS[k].firma = ''; remide(); };
-  const prep = k => () => { const e = ESCENAS[k]; return e.mod ? Promise.resolve(e.mod.prepara()).then(ok => { e.lista = ok !== false; fin(); }, () => { e.cayo = true; fin(); }) : null; };
+  const prep = k => () => { const e = ESCENAS[k]; return e.mod ? Promise.resolve(e.mod.prepara()).then(mio(ok => { e.lista = ok !== false; fin(); }), mio(() => { e.cayo = true; fin(); })) : null; };
+  const une = () => { if (SIM.mod && INI.mod) SIM.mod.une(INI.mod); };
   let cola = Promise.resolve();
   const pasos = [
     () => { MESA.g = lienzo.getContext('webgl2', GL); },
-    () => carga('simbolo3d').then(() => { if (ON('portada')) SIM.mod = con('simbolo', () => Simbolo3D(lienzo, { gl: MESA.g }));
-      cola = cola.then(() => SIM.mod && SIM.mod.prepara()).then(ok => { if (!ok) SIM.mod = null; else { SIM.lista = true; TOPE.meta = INI.lista ? 1 : .3; } fin(); }, () => { SIM.mod = null; fin(); }); }),
-    () => carga('canaima3d').then(() => { if (ON('canaima')) INI.mod = con('canaima', () => Canaima3D(lienzo, { transparente: true, gl: MESA.g })); if (SIM.mod && INI.mod) SIM.mod.une(INI.mod);
-      cola = cola.then(() => INI.mod && INI.mod.prepara()).then(() => { INI.lista = !!INI.mod; if (SIM.lista && INI.lista) TOPE.meta = 1; fin(); }, () => { INI.mod = null; fin(); }); }),
+    () => carga('simbolo3d').then(() => { if (ON('portada')) SIM.mod = con('simbolo', () => Simbolo3D(lienzo, { gl: MESA.g })); une();
+      cola = cola.then(() => SIM.mod && SIM.mod.prepara()).then(mio(ok => { if (!ok) SIM.mod = null; else { SIM.lista = true; TOPE.meta = INI.lista ? 1 : .3; } fin(); }), mio(() => { SIM.mod = null; fin(); })); }),
+    () => carga('canaima3d').then(() => { if (ON('canaima')) INI.mod = con('canaima', () => Canaima3D(lienzo, { transparente: true, gl: MESA.g })); une();
+      cola = cola.then(() => INI.mod && INI.mod.prepara()).then(mio(() => { INI.lista = !!INI.mod; if (SIM.lista && INI.lista) TOPE.meta = 1; fin(); }), mio(() => { INI.mod = null; fin(); })); }),
     () => carga('edificio3d').then(() => { crea('edificio'); cola = cola.then(prep('edificio')); }),
     () => carga('gpu3d').then(() => { crea('gpu'); cola = cola.then(prep('gpu')); }),
     () => carga('m-colivri').then(() => { D.colivri = D.colivri || lee('m-colivri'); }),
     () => carga('m-redes').then(() => { if (D.redes) return; D.redes = lee('m-redes'); for (const k of ['v', 't', 'e']) D.redes[k] = new Int16Array(Uint8Array.from(atob(D.redes[k]), x => x.charCodeAt(0)).buffer); }),
     () => carga('lab3d').then(() => { l = con('lab', () => Lab3D(lienzo, [D.redes, D.colivri])); }),
     () => Promise.all([carga('m-real'), carga('m-nuestro')]).then(() => { D.real = D.real || lee('m-real'); D.nuestro = D.nuestro || lee('m-nuestro'); }),
-    () => carga('robot3d').then(() => { if (ON('robot')) ROBOT.mod = con('robot', () => Robot3D(lienzo, { real: D.real, nuestro: D.nuestro, lab: D.colivri, transparente: true, gl: MESA.g })); cola = cola.then(() => ROBOT.mod && ROBOT.mod.prepara()).then(() => { ROBOT.lista = !!ROBOT.mod; }, () => {}).then(fin); }),
-    () => carga('redes3d').then(() => { if (ON('tesis')) REDES.mod = con('redes', () => Redes3D(lienzo, { datos: D.redes, transparente: true, gl: MESA.g })); cola = cola.then(() => REDES.mod && REDES.mod.prepara()).then(() => { REDES.lista = !!REDES.mod; }, () => {}).then(fin); }),
+    () => carga('robot3d').then(() => { if (ON('robot')) ROBOT.mod = con('robot', () => Robot3D(lienzo, { real: D.real, nuestro: D.nuestro, lab: D.colivri, transparente: true, gl: MESA.g })); cola = cola.then(() => ROBOT.mod && ROBOT.mod.prepara()).then(mio(() => { ROBOT.lista = !!ROBOT.mod; }), () => {}).then(fin); }),
+    () => carga('redes3d').then(() => { if (ON('tesis')) REDES.mod = con('redes', () => Redes3D(lienzo, { datos: D.redes, transparente: true, gl: MESA.g })); cola = cola.then(() => REDES.mod && REDES.mod.prepara()).then(mio(() => { REDES.lista = !!REDES.mod; }), () => {}).then(fin); }),
     () => carga('samsam3d').then(() => { crea('samsam'); cola = cola.then(prep('samsam')); }),
     () => carga('creditop3d').then(() => { crea('creditop'); cola = cola.then(prep('creditop')); }),
     () => { E.armado = true; window.ESCENAS_ARMANDO = false; },
@@ -466,13 +481,16 @@ function arma() {
   const GR = [{ p: 'portada', h: [-2, -1, 0, 1, 8.2, 9.5], i: [1, 2] }, { p: 'andes', h: [2.4, 4.3, 5.9], i: [3] }, { p: 'tienda', h: [3.5], i: [4] }, { p: 'robot', h: [5.3, 6.4], i: [5, 6, 7, 8, 9, 10] }, { p: 'samsam', h: [6.8], i: [11] }, { p: 'creditop', h: [7.4], i: [12] }];
   if (pasos.length !== 14) throw new Error('el orden de arma() no corresponde a sus pasos');
   const falta = g => { const v = E.v == null ? -2 : E.v; return Math.min(...g.h.map(h => h >= v - .6 ? Math.abs(h - v) : 20 + v - h)); };
-  const hace = i => pasos[i]().then(() => { if (E.en) turno(MESA, E.en); fin(); }), vez = ++armaN;
+  const hace = i => pasos[i]().then(ok => { if (E.en) turno(MESA, E.en); fin(); return ok; });
+  const ahora = () => performance.now(), listos = () => GR.filter(g => !(g.no > ahora())), plazo = () => Math.max(0, Math.min(...GR.map(g => g.no > ahora() ? g.no : 1 / 0)) - ahora());
   (async () => { await hace(0);
     while (GR.length) {
-      const g = GR.reduce((a, b) => falta(b) < falta(a) ? b : a), ya = g.p === 'portada';
-      if (!ya) { await turnoDe(g.p); if (GR.some(o => falta(o) < falta(g))) continue; }
-      GR.splice(GR.indexOf(g), 1);
-      for (const i of g.i) { if (!ya) await new Promise(libre); if (vez !== armaN) return; await hace(i); }
+      const L = listos();
+      if (!L.length) { window.ESCENAS_ARMANDO = false; await espera(plazo()); if (vez !== armaN) return; window.ESCENAS_ARMANDO = true; for (const g of GR) g.no = 0; continue; }
+      const g = L.reduce((a, b) => falta(b) < falta(a) ? b : a), ya = g.p === 'portada';
+      if (!ya) { const llega = [turnoDe(g.p)]; if (L.length < GR.length) llega.push(espera(plazo()).then(() => true)); if (await Promise.race(llega) || listos().some(o => falta(o) < falta(g))) continue; }
+      const quedan = []; for (const i of g.i) { if (quedan.length && !ya) { quedan.push(i); continue; } if (!ya) await new Promise(libre); if (vez !== armaN) return; if (!await hace(i)) quedan.push(i); }
+      if (quedan.length) { g.i = quedan; g.veces = (g.veces || 0) + 1; g.no = ahora() + tras(g.veces - 1); } else GR.splice(GR.indexOf(g), 1);
       await cola; adelanta(); if (vez !== armaN) return;
     }
     await hace(13); })();
