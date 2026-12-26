@@ -147,7 +147,7 @@ function Simbolo3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,premultipli
   function prepara(){
     return lista||(lista=(async()=>{
       const ext=gl.getExtension('KHR_parallel_shader_compile'),p=compila();
-      while(ext&&!gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR))await new Promise(r=>setTimeout(r,16));
+      while(ext&&gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR)===false)await new Promise(r=>setTimeout(r,16));
       if(!gl.getProgramParameter(p,gl.LINK_STATUS)){
         const error=gl.getAttachedShaders(p).map(s=>gl.getShaderInfoLog(s)).join('')+gl.getProgramInfoLog(p);console.error(error);return false;
       }

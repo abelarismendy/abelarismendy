@@ -126,7 +126,7 @@ test("el símbolo se vuelve a pintar al llegar de golpe al final", () => {
 });
 
 // El cargador de la portada, con una red de mentira. `net(url, times)` dice cómo termina cada pedido: "ok", "corta" o "cuelga".
-const loader = (file, net) => {
+const loader = (file, net, { old = false } = {}) => {
   const code = read(file);
   const source = code.slice(code.indexOf("const RUTAS"), code.indexOf("const rec ="));
   const asked = {};
@@ -144,10 +144,11 @@ const loader = (file, net) => {
       if (end === "corta") reject(new TypeError("network error"));
       if (end === "cuelga") signal.addEventListener("abort", () => reject(signal.reason));
       if (end === "ok") resolve(new Response("x"));
+      if (end === "404") resolve(new Response("", { status: 404 }));
     });
   const later = (run, ms) => setTimeout(run, ms / 100); // el tiempo corre cien veces más rápido
   const scope = {
-    window: { fetch, AbortController, ReadableStream },
+    window: old ? {} : { fetch, AbortController, ReadableStream },
     document: { createElement: () => ({ remove() {} }), head },
     fetch,
     setTimeout: later,
@@ -158,7 +159,7 @@ const loader = (file, net) => {
   // "nunca" es el equivalente a 30 s sin respuesta.
   const result = (name) =>
     Promise.race([load(name).then(() => "llegó", () => "falló"), new Promise((resolve) => later(() => resolve("nunca"), 30000))]);
-  return { result, asked };
+  return { result, load, asked };
 };
 
 test("si a una escena se le corta la red, su archivo se vuelve a pedir en vez de quedarse sin 3D", async () => {
@@ -174,6 +175,26 @@ test("un archivo que se queda colgado se suelta y se puede volver a pedir", asyn
     const { result } = loader(file, (url, times) => (times === 1 ? "cuelga" : "ok"));
     assert.equal(await result("gpu3d"), "falló", `${file}: espera para siempre`);
     assert.equal(await result("gpu3d"), "llegó", file);
+  }
+});
+
+test("un archivo que no existe no se pide para siempre", async () => {
+  for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
+    const { load } = loader(file, () => "404");
+    const again = [];
+    for (let i = 0; i < 4; i++) again.push(await load("gpu3d").then(() => "llegó", (error) => error.red));
+    assert.deepEqual(again, [true, true, true, false], file);
+    const { load: cut } = loader(file, () => "corta");
+    for (let i = 0; i < 8; i++) assert.equal(await cut("gpu3d").catch((error) => error.red), true, `${file}: un corte de red sí se reintenta`);
+  }
+});
+
+test("en un navegador sin fetch por trozos, un archivo colgado también se suelta", async () => {
+  for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
+    const { load, asked } = loader(file, (url, times) => (Object.keys(asked).length === 1 && times === 1 ? "cuelga" : "ok"), { old: true });
+    assert.equal(await Promise.race([load("gpu3d").then(() => "llegó", () => "falló"), new Promise((resolve) => setTimeout(resolve, 600, "nunca"))]), "falló", `${file}: espera para siempre`);
+    assert.equal(await load("gpu3d").then(() => "llegó", () => "falló"), "llegó", file);
+    assert.equal(Object.keys(asked).length, 2, `${file}: con la misma dirección el navegador se engancha a la descarga colgada`);
   }
 });
 

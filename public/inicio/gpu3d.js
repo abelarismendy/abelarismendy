@@ -528,7 +528,7 @@ function Gpu3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,antialias:true}
       gl.compileShader(shader);gl.attachShader(id,shader);gl.deleteShader(shader);
     }
     gl.linkProgram(id);
-    do{await descanso()}while(paralelo&&!gl.getProgramParameter(id,paralelo.COMPLETION_STATUS_KHR));
+    do{await descanso()}while(paralelo&&gl.getProgramParameter(id,paralelo.COMPLETION_STATUS_KHR)===false);
     if(!gl.getProgramParameter(id,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(id));
     const u={id};for(const k of nombres.split(' '))u[k]=gl.getUniformLocation(id,k);
     return u;
