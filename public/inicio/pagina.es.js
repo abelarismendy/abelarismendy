@@ -1,7 +1,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const raiz = document.documentElement, calma = matchMedia('(prefers-reduced-motion: reduce)');
 const anima = () => raiz.classList.contains('anima');
-const RUTAS = {"OASIS_imagotipo-gradient-white.svg":"/inicio/OASIS_imagotipo-gradient-white.svg?v=1503d9c701","OASIS_isotipo-gradient-17.svg":"/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a","agentes.svg":"/inicio/agentes.svg?v=584e18874b","arismendy-store-simbolo.png":"/inicio/arismendy-store-simbolo.png?v=bb72324b28","canaima.webp":"/inicio/canaima.webp?v=49440066ca","codigo.svg":"/inicio/codigo.svg?v=393d79918b","colivri-celular.webp":"/inicio/colivri-celular.webp?v=6aee09118f","colivri.webp":"/inicio/colivri.webp?v=8196185a5b","creditop-capas.webp":"/inicio/creditop-capas.webp?v=a209559cf1","creditop-componentes.webp":"/inicio/creditop-componentes.webp?v=43b02dcc3a","creditop-isotipo.svg":"/inicio/creditop-isotipo.svg?v=5fd78ad6d2","creditop-telefono.webp":"/inicio/creditop-telefono.webp?v=f58e2778c9","dinero.svg":"/inicio/dinero.svg?v=bdefd25ed6","edificio.webp":"/inicio/edificio.webp?v=3769a35646","gpu.webp":"/inicio/gpu.webp?v=63a0608d35","imagine-favicon.ico":"/inicio/imagine-favicon.ico?v=cde12f64d0","inter-latin-opsz.woff2":"/inicio/inter-latin-opsz.woff2?v=bedb874fcb","pepper.svg":"/inicio/pepper.svg?v=2c18d09177","redes-barrido.webp":"/inicio/redes-barrido.webp?v=1045c5d079","redes-vertical.webp":"/inicio/redes-vertical.webp?v=d07ef724d9","robot-real.webp":"/inicio/robot-real.webp?v=df0c7ce77f","samsam-icon.png":"/inicio/samsam-icon.png?v=4572ac0ee7","samsam.webp":"/inicio/samsam.webp?v=bce3688cf3","uniandes-escudo.svg":"/inicio/uniandes-escudo.svg?v=ce837067f9","m-redes":"/inicio/datos-redes.js?v=62ea39f4d6","m-colivri":"/inicio/datos-colivri.js?v=100ced89b9","m-real":"/inicio/datos-real.js?v=5b22ccbcb0","m-nuestro":"/inicio/datos-nuestro.js?v=76cd16632c","canaima3d":"/inicio/canaima3d.js?v=2bc0f6516a","simbolo3d":"/inicio/simbolo3d.js?v=9e64309a39","samsam3d":"/inicio/samsam3d.js?v=6cb5f8b7b7","edificio3d":"/inicio/edificio3d.js?v=2f976b46b4","gpu3d":"/inicio/gpu3d.js?v=5cb884fe72","creditop3d":"/inicio/creditop3d.js?v=33adce4d1c","lab3d":"/inicio/lab3d.js?v=270c7a5039","redes3d":"/inicio/redes3d.js?v=0544cd3504","robot3d":"/inicio/robot3d.js?v=c2599dc913","apps":"/inicio/apps.js?v=a9c42548f2"}, cargas = {};
+const RUTAS = {"OASIS_imagotipo-gradient-white.svg":"/inicio/OASIS_imagotipo-gradient-white.svg?v=1503d9c701","OASIS_isotipo-gradient-17.svg":"/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a","agentes.svg":"/inicio/agentes.svg?v=584e18874b","arismendy-store-simbolo.png":"/inicio/arismendy-store-simbolo.png?v=bb72324b28","canaima.webp":"/inicio/canaima.webp?v=49440066ca","codigo.svg":"/inicio/codigo.svg?v=393d79918b","colivri-celular.webp":"/inicio/colivri-celular.webp?v=6aee09118f","colivri.webp":"/inicio/colivri.webp?v=8196185a5b","creditop-capas.webp":"/inicio/creditop-capas.webp?v=a209559cf1","creditop-componentes.webp":"/inicio/creditop-componentes.webp?v=43b02dcc3a","creditop-isotipo.svg":"/inicio/creditop-isotipo.svg?v=5fd78ad6d2","creditop-telefono.webp":"/inicio/creditop-telefono.webp?v=f58e2778c9","dinero.svg":"/inicio/dinero.svg?v=bdefd25ed6","edificio.webp":"/inicio/edificio.webp?v=3769a35646","gpu.webp":"/inicio/gpu.webp?v=63a0608d35","imagine-favicon.ico":"/inicio/imagine-favicon.ico?v=cde12f64d0","inter-latin-opsz.woff2":"/inicio/inter-latin-opsz.woff2?v=bedb874fcb","pepper.svg":"/inicio/pepper.svg?v=2c18d09177","redes-barrido.webp":"/inicio/redes-barrido.webp?v=1045c5d079","redes-vertical.webp":"/inicio/redes-vertical.webp?v=d07ef724d9","robot-real.webp":"/inicio/robot-real.webp?v=df0c7ce77f","samsam-icon.png":"/inicio/samsam-icon.png?v=4572ac0ee7","samsam.webp":"/inicio/samsam.webp?v=bce3688cf3","simbolo.webp":"/inicio/simbolo.webp?v=adc7faa221","uniandes-escudo.svg":"/inicio/uniandes-escudo.svg?v=ce837067f9","m-redes":"/inicio/datos-redes.js?v=62ea39f4d6","m-colivri":"/inicio/datos-colivri.js?v=100ced89b9","m-real":"/inicio/datos-real.js?v=5b22ccbcb0","m-nuestro":"/inicio/datos-nuestro.js?v=76cd16632c","canaima3d":"/inicio/canaima3d.js?v=26b3cf5dbb","simbolo3d":"/inicio/simbolo3d.js?v=ae8304d38a","samsam3d":"/inicio/samsam3d.js?v=a4a94e1afd","edificio3d":"/inicio/edificio3d.js?v=e2edc89d35","gpu3d":"/inicio/gpu3d.js?v=435d06fa61","creditop3d":"/inicio/creditop3d.js?v=d5aace1152","lab3d":"/inicio/lab3d.js?v=270c7a5039","redes3d":"/inicio/redes3d.js?v=0e76461f6a","robot3d":"/inicio/robot3d.js?v=51c9ba846b","apps":"/inicio/apps.js?v=08c8f2017d"}, cargas = {};
 const carga = n => cargas[n] || (cargas[n] = !RUTAS ? Promise.resolve() : !RUTAS[n] ? Promise.reject(new Error('sin archivo: ' + n)) : new Promise((si, no) => { const s = document.createElement('script'); s.src = RUTAS[n]; s.onload = () => si(); s.onerror = () => no(new Error('no llegó ' + n)); document.head.appendChild(s); }));
 const rec = f => RUTAS ? RUTAS[f] || '/inicio/' + f : '/inicio/' + f;
 const cerca = (n, pantallas = 2) => { const el = RUTAS && $('[data-parte="' + n + '"]'); return !el ? Promise.resolve() : new Promise(si => { const mira = () => { if (el.getBoundingClientRect().top < innerHeight * pantallas) { removeEventListener('scroll', mira); si(); } }; addEventListener('scroll', mira, { passive: true }); mira(); }); };
@@ -42,7 +42,7 @@ function toma(quien, estado = quien) {
   ROBOT.firma = REDES.firma = E.firma = INI.firma = SIM.f = ''; for (const k in ESCENAS) ESCENAS[k].firma = '';
 }
 let llegaT = 0;
-function llega() { if (!E.fija) resp.style.background = 'none';
+function llega() { if (!E.fija) E.bg = resp.style.background = 'none';
   raiz.classList.remove('llega'); void lienzo.offsetWidth; raiz.classList.add('llega'); clearTimeout(llegaT); llegaT = setTimeout(() => raiz.classList.remove('llega'), 320); }
 function calla() { if (E.en) { E.en = ''; lienzo.style.visibility = 'hidden'; lienzo.style.background = ''; } }
 function muestra(op, tapa = '') {
@@ -52,7 +52,10 @@ function muestra(op, tapa = '') {
 const VERTICAL = 'center / 100% auto no-repeat url("' + rec('redes-vertical.webp') + '")';
 new MutationObserver(() => { if (E.en === 'redes' && E.vw < E.vh && /data:image/.test(lienzo.style.background)) lienzo.style.background = VERTICAL; }).observe(lienzo, { attributes: true, attributeFilter: ['style'] });
 const INI = { mod: null, lista: false, firma: '', f: '' };
-const SIM = { mod: null, lista: false, f: '' }, ENT = suelto(420, .004);
+const SIM = { mod: null, lista: false, f: '', foto: null }, TOPE = suelto(240, .002), CARTEL = $('#cartel');
+let fotoN = 0;
+function foto(si) { if (SIM.foto === si) return; SIM.foto = si; const n = ++fotoN, pon = () => { if (n === fotoN) CARTEL.style.visibility = si ? 'visible' : 'hidden'; };
+  if (si || !SIM.lista) pon(); else requestAnimationFrame(() => requestAnimationFrame(pon)); }
 const ENTREGA = -1;
 const tCanaima = v => v < 0 ? .594 * lim(v + 1) : v < 1 ? .594 + .256 * v : .85 + .15 * tramo(1, 1.24, v);
 const MAPA = {"alto":0.8701,"venezuela":[[0.399,0.028],[0.393,0.032],[0.373,0.041],[0.37,0.053],[0.381,0.079],[0.379,0.098],[0.363,0.127],[0.362,0.144],[0.376,0.168],[0.384,0.175],[0.396,0.173],[0.403,0.166],[0.411,0.148],[0.41,0.136],[0.399,0.119],[0.395,0.105],[0.392,0.083],[0.408,0.071],[0.458,0.056],[0.47,0.046],[0.458,0.032],[0.457,0.024],[0.465,0.015],[0.472,0.019],[0.484,0.041],[0.496,0.049],[0.522,0.051],[0.535,0.054],[0.548,0.063],[0.555,0.072],[0.563,0.094],[0.586,0.099],[0.646,0.095],[0.67,0.097],[0.682,0.109],[0.697,0.115],[0.728,0.12],[0.749,0.117],[0.78,0.102],[0.803,0.095],[0.839,0.089],[0.86,0.087],[0.886,0.087],[0.884,0.09],[0.851,0.096],[0.847,0.106],[0.865,0.13],[0.874,0.136],[0.88,0.129],[0.888,0.128],[0.904,0.131],[0.918,0.138],[0.943,0.155],[0.949,0.163],[0.941,0.171],[0.935,0.181],[0.927,0.203],[0.93,0.208],[0.946,0.203],[0.959,0.201],[0.984,0.202],[0.994,0.205],[1.0,0.213],[0.995,0.221],[0.973,0.236],[0.964,0.245],[0.958,0.255],[0.96,0.262],[0.972,0.274],[0.972,0.281],[0.96,0.293],[0.951,0.297],[0.938,0.3],[0.933,0.306],[0.934,0.321],[0.931,0.329],[0.924,0.339],[0.929,0.352],[0.953,0.38],[0.957,0.395],[0.945,0.409],[0.935,0.417],[0.917,0.425],[0.899,0.43],[0.863,0.439],[0.848,0.446],[0.84,0.459],[0.834,0.46],[0.824,0.45],[0.813,0.446],[0.79,0.446],[0.774,0.443],[0.749,0.433],[0.747,0.437],[0.765,0.457],[0.774,0.475],[0.779,0.509],[0.788,0.521],[0.808,0.525],[0.815,0.528],[0.815,0.534],[0.808,0.539],[0.788,0.549],[0.781,0.556],[0.778,0.565],[0.767,0.573],[0.736,0.589],[0.722,0.599],[0.71,0.612],[0.704,0.614],[0.697,0.604],[0.689,0.604],[0.669,0.611],[0.657,0.608],[0.639,0.594],[0.632,0.589]],"frontera":[[0.399,0.028],[0.393,0.031],[0.373,0.037],[0.356,0.051],[0.328,0.088],[0.317,0.108],[0.312,0.13],[0.307,0.144],[0.296,0.161],[0.298,0.168],[0.316,0.172],[0.326,0.181],[0.338,0.204],[0.342,0.221],[0.341,0.251],[0.346,0.265],[0.364,0.28],[0.382,0.284],[0.421,0.281],[0.44,0.282],[0.458,0.286],[0.471,0.296],[0.491,0.322],[0.518,0.329],[0.577,0.325],[0.598,0.327],[0.602,0.333],[0.599,0.344],[0.587,0.368],[0.582,0.384],[0.581,0.408],[0.583,0.422],[0.589,0.443],[0.595,0.454],[0.606,0.468],[0.604,0.479],[0.588,0.495],[0.589,0.506],[0.608,0.522],[0.618,0.539],[0.629,0.576],[0.632,0.589]],"colombia":[[0.399,0.028],[0.4,0.024],[0.402,0.009],[0.398,0.003],[0.383,0.0],[0.373,0.005],[0.355,0.021],[0.338,0.033],[0.306,0.052],[0.287,0.058],[0.264,0.056],[0.252,0.062],[0.241,0.08],[0.233,0.083],[0.219,0.072],[0.208,0.073],[0.189,0.089],[0.181,0.107],[0.175,0.143],[0.168,0.157],[0.152,0.163],[0.145,0.168],[0.141,0.177],[0.133,0.184],[0.112,0.197],[0.108,0.208],[0.113,0.226],[0.108,0.225],[0.089,0.204],[0.084,0.204],[0.089,0.226],[0.084,0.241],[0.062,0.265],[0.06,0.28],[0.077,0.303],[0.082,0.314],[0.078,0.324],[0.079,0.332],[0.086,0.344],[0.087,0.353],[0.082,0.364],[0.082,0.375],[0.085,0.397],[0.085,0.411],[0.081,0.432],[0.083,0.441],[0.094,0.445],[0.091,0.458],[0.073,0.491],[0.062,0.506],[0.048,0.518],[0.038,0.524],[0.022,0.53],[0.017,0.537],[0.018,0.554],[0.014,0.561],[0.0,0.566],[0.003,0.574],[0.025,0.592],[0.042,0.602],[0.068,0.615],[0.077,0.622],[0.079,0.628],[0.089,0.633],[0.118,0.639],[0.13,0.638],[0.136,0.632],[0.148,0.635],[0.181,0.653],[0.197,0.66],[0.212,0.663],[0.223,0.672],[0.24,0.696],[0.252,0.707],[0.27,0.716],[0.281,0.725],[0.296,0.743],[0.301,0.754],[0.303,0.768],[0.311,0.775],[0.335,0.779],[0.35,0.778],[0.37,0.769],[0.38,0.768],[0.392,0.774],[0.4,0.775],[0.416,0.771],[0.43,0.775],[0.456,0.792],[0.458,0.809],[0.437,0.841],[0.434,0.852],[0.447,0.853],[0.455,0.858],[0.467,0.87],[0.477,0.842],[0.494,0.748],[0.497,0.708],[0.489,0.686],[0.482,0.675],[0.469,0.664],[0.465,0.653],[0.466,0.63],[0.475,0.622],[0.503,0.62],[0.51,0.615],[0.504,0.601],[0.497,0.597],[0.482,0.597],[0.476,0.59],[0.477,0.57],[0.494,0.563],[0.547,0.563],[0.571,0.558],[0.593,0.546],[0.606,0.551],[0.626,0.579],[0.632,0.589]],"bogota":[0.255,0.408]};
@@ -66,9 +69,10 @@ function comienzo(v) {
   if (!F) return [0, 0];
   if (!anima()) return F.ini.pc;
   const t = tCanaima(v), C = F.cv, M = F.mapa, tam = E.vw + 'x' + E.vh;
-  E.ini = false;
+  E.ini = false; const kS = SIM.mod && SIM.lista ? Math.min(lim(v + 2), TOPE.v) : 0;
+  foto(ON('portada') && kS <= 0 && v < (SIM.lista ? ENTREGA : -1.1));
   if (v < ENTREGA) {
-    if (SIM.mod && SIM.lista) { E.ini = true; toma('simbolo'); muestra(1); const k = lim(v + 2), f = k.toFixed(4) + ENT.v.toFixed(3) + tam; if (f !== SIM.f) { SIM.f = f; SIM.mod.pinta({ t: k, entrada: ENT.v }); } }
+    if (SIM.mod && SIM.lista) { E.ini = true; toma('simbolo'); muestra(kS > 0 ? 1 : 0); const f = kS.toFixed(4) + tam; if (f !== SIM.f) { SIM.f = f; SIM.mod.pinta({ t: kS }); } }
     else if (!SIM.mod && INI.mod && INI.lista && v > -1.14) { E.ini = true; toma('canaima'); muestra(sm(-1.14, -1.02, v)); const f = '0' + tam; if (f !== INI.firma) { INI.firma = f; INI.mod.pinta({ t: 0 }); } }
   } else if (v < 1.3 && INI.mod && INI.lista) { E.ini = true; toma('canaima'); muestra(1); const f = t.toFixed(4) + tam; if (f !== INI.firma) { INI.firma = f; INI.mod.pinta({ t }); } }
   if (!E.ini && (E.en === 'canaima' || E.en === 'simbolo')) calla();
@@ -167,18 +171,18 @@ const tVentanas = v => v < HR.logo[0] ? .7 * tramo(HR.ven[0], HR.ven[1], v) : v 
 function logoOasis(q, k, op) {
   const f = op > .01 ? [k.toFixed(3), op.toFixed(2), q ? q.x.toFixed(0) + ',' + q.y.toFixed(0) + ',' + q.alto.toFixed(1) : '', E.vw, E.vh].join() : '';
   if (f === E.mk) return; E.mk = f; marca.style.visibility = f ? 'visible' : 'hidden'; if (!f) return;
-  const W = marca.offsetWidth || 1, H = W * .798, alta = E.vw < E.vh, po = P.oasis, G = alta || !po ? 1 : .7,
-    e = q ? mix(q.alto / H, G, k) : G, sx = alta || !po ? E.vw * (alta ? .5 : .15) : po.dice.getBoundingClientRect().left + W * G / 2, sy = alta || !po ? E.vh * (alta ? .275 : .225) : po.X + po.alto + E.vh * .035 + H * G / 2, x = q ? mix(q.x + q.ancho / 2, sx, k) : sx, y = q ? mix(q.y + q.alto / 2, sy, k) : sy;
+  const W = marca.offsetWidth || 1, H = W * .798, alta = E.vw < E.vh, po = P.oasis, G = !po ? 1 : alta ? .62 : .7,
+    e = q ? mix(q.alto / H, G, k) : G, sx = !po ? E.vw * (alta ? .5 : .15) : po.dice.getBoundingClientRect().left + W * G / 2, sy = !po ? E.vh * (alta ? .275 : .225) : po.X + po.alto + E.vh * (alta ? .022 : .035) + H * G / 2, x = q ? mix(q.x + q.ancho / 2, sx, k) : sx, y = q ? mix(q.y + q.alto / 2, sy, k) : sy;
   marca.style.opacity = op.toFixed(2); marca.style.transform = `translate(${(x - W * e / 2).toFixed(1)}px, ${(y - H * e / 2).toFixed(1)}px) scale(${e.toFixed(4)})`;
 }
 function trasVentanas(e, t) { const m = ESCENAS.edificio.mod, kk = tramo(HR.logo[0], HR.logo[1], E.v), s = sm(0, .35, kk) * (1 - sm(.68, 1, kk)); logoOasis(m.oasis ? m.oasis(t) : null, s, Math.min(1, s * 6)); }
 const ALTA = 'calc(50vw - 71.11vh) 100% / auto 66.667vh';
 const ESCENAS = {
-  edificio: { parte: 'andes', crea: () => Edificio3D(lienzo, { transparente: true, gl: MESA.g }), t: v => tramo(1.86, 2.72, v), ve: v => (F && !F.ancha ? sm(1.92, 1.97, v) : sm(1.85, 1.9, v)) * (TAR ? (v < HR.tar[0] ? 1 : 0) : 1 - sm(2.72, 2.82, v)), img: () => 'edificio.webp', alta: '0 72% / 160% auto' },
-  tarjeta: { usa: 'edificio', t: v => tramo(HR.tar[0], HR.tar[1], v), ve: v => TAR ? en(HR.tar, v) : 0, mas: { tramo: 'tarjeta' }, img: () => 'edificio.webp', alta: '0 72% / 160% auto' },
+  edificio: { parte: 'andes', crea: () => Edificio3D(lienzo, { transparente: true, gl: MESA.g }), t: v => tramo(1.86, 2.72, v), ve: v => (F && !F.ancha ? sm(1.92, 1.97, v) : sm(1.85, 1.9, v)) * (TAR ? (v < HR.tar[0] ? 1 : 0) : 1 - sm(2.72, 2.82, v)), img: () => 'edificio.webp', alta: '0 72% / 160% auto', ancha: '0 center / 68vw auto' },
+  tarjeta: { usa: 'edificio', t: v => tramo(HR.tar[0], HR.tar[1], v), ve: v => TAR ? en(HR.tar, v) : 0, mas: { tramo: 'tarjeta' }, img: () => 'edificio.webp', alta: '0 72% / 160% auto', ancha: '0 center / 68vw auto' },
   gpu: { parte: 'tienda', crea: () => Gpu3D(lienzo, { transparente: true, gl: MESA.g, alRespaldo: () => cae('gpu') }), t: v => VEN ? .85 * tramo(HR.gpu[0], HR.gpu[1], v) : tramo(TAR ? HR.gpu[0] : 2.84, 3.86, v),
-    ve: v => (TAR ? (v >= HR.gpu[0] ? 1 : 0) : sm(2.82, 2.86, v)) * (VEN ? (v < HR.gpu[1] ? 1 : 0) : 1 - sm(3.88, 3.96, v)), img: () => 'gpu.webp', mas: camGpu, alta: 'center 74% / 118% auto', ancha: 'calc(50% + 5vw) center / 88% auto' },
-  ventanas: { usa: 'edificio', t: tVentanas, ve: v => VEN ? en([HR.ven[0], HR.entra[1]], v) : 0, mas: { tramo: 'ventanas' }, img: () => 'edificio.webp', alta: '0 72% / 160% auto', tras: trasVentanas, fuera: () => { if (VEN) logoOasis(null, 0, 0); } },
+    ve: v => (TAR ? (v >= HR.gpu[0] ? 1 : 0) : sm(2.82, 2.86, v)) * (VEN ? (v < HR.gpu[1] ? 1 : 0) : 1 - sm(3.88, 3.96, v)), img: () => 'gpu.webp', mas: camGpu, alta: '-41vw 74% / 138% auto', ancha: 'calc(50% + 5vw) center / 88% auto' },
+  ventanas: { usa: 'edificio', t: tVentanas, ve: v => VEN ? en([HR.ven[0], HR.entra[1]], v) : 0, mas: { tramo: 'ventanas' }, img: () => 'edificio.webp', alta: '0 72% / 160% auto', ancha: '30vw center / 74vw auto', tras: trasVentanas, fuera: () => { if (VEN) logoOasis(null, 0, 0); } },
   samsam: { parte: 'samsam', crea: () => Samsam3D(lienzo, { gl: MESA.g, alRespaldo: () => cae('samsam') }), t: () => lim(E.sam), ve: () => SAM.on && E.sam > 0 && E.sam < 1 ? 1 : 0, mas: () => ({ fondo: 0, redes: REDES.mod && l && F ? camRedes(1) : undefined }), negro: true, img: () => 'samsam.webp', alta: ALTA },
   creditop: { parte: 'creditop', crea: () => Creditop3D(lienzo, { gl: MESA.g, alRespaldo: () => cae('creditop') }), t: tCreditop, ve: v => (SAM.on ? (v >= 6.92 ? 1 : 0) : sm(6.9, 6.96, v)) * (1 - sm(8, 8.02, v)), mas: { fondo: 0 }, negro: true,
     img: t => t < .5 ? 'creditop-telefono.webp' : t < .76 ? 'creditop-capas.webp' : 'creditop-componentes.webp', alta: ALTA, tras: ritmoCreditop, fuera: sinCreditop },
@@ -202,12 +206,13 @@ function escenas(v) {
     }
   }
   if (!fija && !act && anima() && F && ROBOT.mod && !ROBOT.lista && v >= HR.velo[0] && v < 5.42) fija = `${F.ancha ? RESP_ROBOT[0] : RESP_ROBOT[1]} no-repeat url("${rec('robot-real.webp')}")|2|${(1 - sm(5.3, 5.42, v)).toFixed(2)}`;
+  if (!fija && !act && anima() && F && !INI.lista && ON('canaima') && v >= -1.1 && v < .6) fija = `${F.ancha ? 'right 3vw center / auto 64vh' : 'center 78% / 88% auto'} no-repeat url("${rec('canaima.webp')}")|0|${(sm(-1.1, -1, v) * (1 - sm(.5, .6, v))).toFixed(2)}`;
   E.resLab = false;
   if (!fija && !act && anima() && F && v >= 5.42 && v < 6.8 && !(E.sam > 0)) { const pasa = E.pas > 0 && E.pas < 1;
     if (!l || (REDES.mod && !REDES.lista) || (pasa && ESCENAS.edificio.mod && !ESCENAS.edificio.lista)) { E.resLab = true;
       const fase = pasa ? (E.pas < pasA() ? 0 : E.pas < pasB() ? 1 : 2) : v < 5.9 ? 0 : 2;
       fija = (fase === 0 ? `center / contain no-repeat url("${rec(F.ancha ? 'colivri.webp' : 'colivri-celular.webp')}")` : fase === 1 ? `${F.ancha ? 'center / contain' : '0 72% / 160% auto'} no-repeat url("${rec('edificio.webp')}")` : F.ancha ? `calc(50% + 14vw) 28% / 62% auto no-repeat url("${rec('redes-barrido.webp')}")` : VERTICAL) + '|0|1'; } }
-  if (fija !== E.fija) { E.fija = fija; const [bg, negro, op] = fija.split('|'); resp.style.visibility = fija ? 'visible' : 'hidden'; if (fija) { resp.style.background = bg; resp.classList.toggle('negro', negro === '1'); resp.style.opacity = op;
+  if (fija !== E.fija) { E.fija = fija; const [bg, negro, op] = fija.split('|'); resp.style.visibility = fija ? 'visible' : 'hidden'; if (fija) { if (bg !== E.bg) E.bg = resp.style.background = bg; resp.classList.toggle('negro', negro === '1'); resp.style.opacity = op;
     const m = negro === '2' ? 'linear-gradient(#000 62%, transparent 96%) ' + bg.slice(0, bg.indexOf(' no-repeat')) + ' no-repeat' : ''; resp.style.webkitMask = resp.style.mask = m; } }
   return !!act;
 }
@@ -246,7 +251,7 @@ const VISTAS = {
 };
 const PRO = { el: $('#propios'), mod: null, s: 0, rec: 1, f: '', op: -1, lista: false };
 if (ON('apps') && raiz.classList.contains('gl')) cerca('apps')
-  .then(() => carga('apps')).then(() => { PRO.mod = AppsLuces(PRO.el, {"frase":"y para mí hago apps que *llevan mis finanzas,* *muestran qué agente me espera* y *revisan el código de mis compañeros y el mío.*","alt":["App que lleva mis finanzas","App que muestra qué agente me espera","App que revisa el código de mis compañeros y el mío"],"finanzas":{"que":"Anota lo que está claro y pregunta lo demás.","pregunta":"*$48.000 a Mateo R.* ¿Qué fue esto?","opcion":["Cena compartida","Devolución"],"resultado":"Registrado en Comida."},"agentes":{"resumen":"12 terminaron, 1 falló, 1 te necesita.","pregunta":"Agente de facturas: Una pantalla aún lee el campo viejo. ¿La migro también?","opcion":["Sí, mígrala","Déjala así"],"resultado":"En marcha. Actualizando esa pantalla y corriendo pruebas."},"codigo":{"que":"Tres revisiones de IA. Una suele ver lo que dos no vieron.","iniciales":["MR","JL","AK"],"hallazgo":["Si la fecha queda vacía, el botón de guardar falla.","Al cerrar la ventana se pierde el borrador sin avisar.","Los nombres largos sacan el botón de confirmar de la pantalla."],"sola":"Solo un modelo lo vio","resultado":"2 comentarios publicados."}}, { recursos: rec(''), ruta: rec }); return PRO.mod.prepara(); }).then(() => { PRO.lista = true; remide(); }).catch(e => console.info('sin proyectos:', e.message));
+  .then(() => carga('apps')).then(() => { PRO.mod = AppsLuces(PRO.el, {"frase":"y para mí hago apps que *llevan mis finanzas,* *muestran qué agente me espera* y *revisan mi código y el del equipo.*","alt":["App que lleva mis finanzas","App que muestra qué agente me espera","App que revisa el código de mis compañeros y el mío"],"finanzas":{"que":"Anota lo que está claro y pregunta lo demás.","pregunta":"*$48.000 a Mateo R.* ¿Qué fue esto?","opcion":["Cena compartida","Devolución"],"resultado":"Registrado en Comida."},"agentes":{"resumen":"12 terminaron, 1 falló, 1 te necesita.","pregunta":"Agente de facturas: Una pantalla aún lee el campo viejo. ¿La migro también?","opcion":["Sí, mígrala","Déjala así"],"resultado":"En marcha. Actualizando esa pantalla y corriendo pruebas."},"codigo":{"que":"Tres revisiones de IA. Una suele ver lo que dos no vieron.","iniciales":["MR","JL","AK"],"hallazgo":["Si la fecha queda vacía, el botón de guardar falla.","Al cerrar la ventana se pierde el borrador sin avisar.","Los nombres largos sacan el botón de confirmar de la pantalla."],"sola":"Solo un modelo lo vio","resultado":"2 comentarios publicados."}}, { recursos: rec(''), ruta: rec }); return PRO.mod.prepara(); }).then(() => { PRO.lista = true; remide(); }).catch(e => console.info('sin proyectos:', e.message));
 function propios(v) {
   const m = PRO.mod; if (!m || !m.viva) return;
   const op = Math.round((anima() ? sm(8, 8.02, v) : 1) * 50) / 50;
@@ -254,16 +259,15 @@ function propios(v) {
   if (!op || !PRO.lista) return;
   const t = tramo(8.02, 9, v), f = t.toFixed(4) + E.vw + 'x' + E.vh; if (f === PRO.f) return; PRO.f = f; m.pinta(t); { const o = (1 - sm(.9, .995, t)).toFixed(2); if (o !== PRO.luz) { PRO.luz = o; PRO.el.style.setProperty('--luz', o); } }
 }
-const FIN = { el: $('#cierre'), hueco: $('#cierre .hueco'), s: 1e9, rec: 1, f: '', ty: '' };
+const FIN = { el: $('#cierre'), s: 1e9, rec: 1, f: '', ty: '' }, ARMA = .46;
 function cierre(v) {
   E.fin = false; const m = SIM.mod, dentro = anima() && m && SIM.lista && ON('cierre') && E.ys > FIN.s - E.vh;
   const ty = dentro ? Math.round(E.ys < FIN.s ? FIN.s - E.ys : E.ys > FIN.s + FIN.rec ? FIN.s + FIN.rec - E.ys : 0) : 0, tr = ty ? `translateY(${ty}px)` : '';
   if (tr !== FIN.ty) { FIN.ty = tr; lienzo.style.transform = tr; }
-  if (!dentro) { if (FIN.f) { FIN.f = ''; FIN.hueco.style.visibility = 'hidden'; } return; }
-  E.fin = true; const antes = .6 * E.vh, t = lim((E.ys - FIN.s + antes) / (FIN.rec + antes)), f = t.toFixed(4) + E.vw + 'x' + E.vh;
-  toma('cierre', 'simbolo'); muestra(1);
-  if (f === FIN.f) return; FIN.f = f; m.pinta({ modo: 'cierra', t });
-  const o = sm(.6, .85, t) * (.8 + .2 * Math.cos((t - .85) * 22)); FIN.hueco.style.visibility = o > .01 ? 'visible' : 'hidden'; FIN.hueco.style.opacity = o.toFixed(2);
+  if (!dentro) { FIN.f = ''; return; }
+  E.fin = true; const antes = .6 * E.vh, k = lim((E.ys - FIN.s + antes) / (FIN.rec + antes)), t = ARMA * (1 - sm(.08, .84, k)), f = t.toFixed(4) + E.vw + 'x' + E.vh;
+  toma('cierre', 'simbolo'); muestra(sm(0, .14, k));
+  if (f === FIN.f) return; FIN.f = f; m.pinta({ t });
 }
 let l = null, F = null;
 const hayGL = raiz.classList.contains('gl');
@@ -279,8 +283,7 @@ function mide() {
   { const r = pag(PRO.el), fija = $('.al-fija', PRO.el); PRO.s = r.y; PRO.rec = Math.max(1, r.h - (fija && PRO.mod && PRO.mod.viva ? fija.offsetHeight : E.vh)); PRO.f = '';
     if (PRO.mod && PRO.mod.viva && PRO.lista) PRO.mod.mide((anima() && window.lucesCreditop()) || undefined);
   }
-  { const r = pag(FIN.el); FIN.s = r.y; FIN.rec = Math.max(1, r.h - E.vh); FIN.f = 'x';
-    if (SIM.mod && SIM.lista) { const h = SIM.mod.hueco(); Object.assign(FIN.hueco.style, { left: h.x.toFixed(1) + 'px', top: h.y.toFixed(1) + 'px', width: h.ancho.toFixed(1) + 'px', height: h.alto.toFixed(1) + 'px' }); } }
+  { const r = pag(FIN.el); FIN.s = r.y; FIN.rec = Math.max(1, r.h - E.vh); FIN.f = 'x'; }
   { const propias = { portada: 0, apps: PRO.s, cierre: anima() ? FIN.s : null }, tr = PARTES.filter(q => q.c != null && !q.vacia).map(q => ({ n: q.n, c: q.c, pausa: !!q.pausa, sigue: q.pausa && ON(q.n) && q.sigue != null ? q.sigue : q.c, s: P[q.n] ? P[q.n].s : propias[q.n] })).filter(t => t.s != null && t.s < 1e8);
     tr.forEach((t, i) => { t.len = Math.max(1, t.n === 'apps' ? PRO.rec : t.n === 'cierre' ? FIN.rec : i < tr.length - 1 ? tr[i + 1].s - t.s : E.vh);
       const ant = tr[i - 1], sig = tr[i + 1]; t.de = ant && ant.pausa ? ant.sigue : t.c; t.a = t.pausa ? t.c : sig ? sig.c : t.c + 1; });
@@ -419,13 +422,22 @@ addEventListener('pointermove', e => {
 });
 document.addEventListener('pointerleave', () => { M.on.meta = 0; pide(); });
 function mideCuadro(paso) {
-  if (paso <= 24 || paso > 250) { E.lentos = 0; return; }
+  if (window.ESCENAS_ARMANDO || paso <= (l && l.calidad < 1 ? 110 : 45) || paso > 400) { E.lentos = 0; return; }
   if (++E.lentos < 10) return; E.lentos = 0;
   if (l && l.calidad === 1) { l.calidad = .68; E.firma = ''; } else if (!E.fijo) { E.fijo = true; E.firma = ''; }
 }
+let adelantado = false; const quietas = [];
+function adelanta() { if (adelantado || !RUTAS || (navigator.connection && navigator.connection.saveData)) return; adelantado = true;
+  const alta = E.vw < E.vh, foto1 = f => new Promise(si => { const im = new Image(); im.onload = im.onerror = si; im.src = rec(f); quietas.push(im); });
+  const L = ['edificio.webp', 'edificio3d', 'gpu.webp', 'gpu3d', 'robot-real.webp', 'm-colivri', 'm-nuestro', 'robot3d', 'm-real', alta ? 'redes-vertical.webp' : 'redes-barrido.webp', 'lab3d', 'm-redes', 'redes3d', 'samsam.webp', 'samsam3d', 'creditop-telefono.webp', 'creditop-capas.webp', 'creditop-componentes.webp', 'creditop3d', 'apps'];
+  const uno = () => { const n = L.shift(); if (n) (/\.webp$/.test(n) ? foto1(n) : carga(n).catch(() => {})).then(() => libre(uno)); }; libre(uno); }
+const QUIETA = 450, quieta = () => new Promise(si => { const mira = () => { const falta = QUIETA - (performance.now() - Math.max(E.rodo, 0)); falta <= 0 ? si() : setTimeout(mira, falta + 20); }; mira(); });
+const turnoDe = n => navigator.connection && navigator.connection.saveData ? cerca(n) : Promise.race([cerca(n, 3), quieta()]);
 const libre = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1200 }) : setTimeout(f, 80);
 const limpio = (c, f) => { const b = c.style.background; c.style.background = ''; try { return f(); } finally { c.style.background = b; } };
+let armaN = 0;
 function arma() {
+  window.ESCENAS_ARMANDO = true; setTimeout(() => { window.ESCENAS_ARMANDO = false; }, 20000);
   const D = E.D = E.D || {}, lee = id => (window.DATOS && DATOS[id]) || JSON.parse($('#' + id).textContent), avisa = e => console.info('sin dibujo:', e.message), seguro = f => () => { try { return Promise.resolve(f()).catch(avisa); } catch (e) { avisa(e); return Promise.resolve(); } };
   const con = (quien, f) => { turno(MESA, quien); return limpio(lienzo, f); };
   const crea = k => { const e = ESCENAS[k]; e.cayo = false; e.mod = ON(e.parte) ? con(k, e.crea) : null; };
@@ -434,33 +446,40 @@ function arma() {
   let cola = Promise.resolve();
   const pasos = [
     () => { MESA.g = lienzo.getContext('webgl2', GL); },
-    () => carga('canaima3d').then(() => { if (ON('canaima')) INI.mod = con('canaima', () => Canaima3D(lienzo, { transparente: true, gl: MESA.g })); }),
-    () => carga('simbolo3d').catch(avisa).then(() => { if (INI.mod && ON('portada') && typeof Simbolo3D === 'function') SIM.mod = con('simbolo', () => Simbolo3D(lienzo, { gl: MESA.g, canaima: INI.mod }));
-      const listo = () => { INI.lista = true; if (SIM.mod) { SIM.lista = true; ENT.meta = 1; raiz.classList.add('sim-lista'); } fin(); };
-      cola = cola.then(() => SIM.mod ? SIM.mod.prepara() : INI.mod && INI.mod.prepara()).then(listo, () => { SIM.mod = null; fin(); }); }),
-    () => cerca('andes').then(() => carga('edificio3d')).then(() => { crea('edificio'); cola = cola.then(prep('edificio')); }),
-    () => cerca('tienda').then(() => carga('gpu3d')).then(() => { crea('gpu'); cola = cola.then(prep('gpu')); }),
-    () => cerca('robot').then(() => carga('m-colivri')).then(() => { D.colivri = D.colivri || lee('m-colivri'); }),
+    () => carga('simbolo3d').then(() => { if (ON('portada')) SIM.mod = con('simbolo', () => Simbolo3D(lienzo, { gl: MESA.g }));
+      cola = cola.then(() => SIM.mod && SIM.mod.prepara()).then(ok => { if (!ok) SIM.mod = null; else { SIM.lista = true; TOPE.meta = INI.lista ? 1 : .3; } fin(); }, () => { SIM.mod = null; fin(); }); }),
+    () => carga('canaima3d').then(() => { if (ON('canaima')) INI.mod = con('canaima', () => Canaima3D(lienzo, { transparente: true, gl: MESA.g })); if (SIM.mod && INI.mod) SIM.mod.une(INI.mod);
+      cola = cola.then(() => INI.mod && INI.mod.prepara()).then(() => { INI.lista = !!INI.mod; if (SIM.lista && INI.lista) TOPE.meta = 1; fin(); }, () => { INI.mod = null; fin(); }); }),
+    () => carga('edificio3d').then(() => { crea('edificio'); cola = cola.then(prep('edificio')); }),
+    () => carga('gpu3d').then(() => { crea('gpu'); cola = cola.then(prep('gpu')); }),
+    () => carga('m-colivri').then(() => { D.colivri = D.colivri || lee('m-colivri'); }),
     () => carga('m-redes').then(() => { if (D.redes) return; D.redes = lee('m-redes'); for (const k of ['v', 't', 'e']) D.redes[k] = new Int16Array(Uint8Array.from(atob(D.redes[k]), x => x.charCodeAt(0)).buffer); }),
     () => carga('lab3d').then(() => { l = con('lab', () => Lab3D(lienzo, [D.redes, D.colivri])); }),
     () => Promise.all([carga('m-real'), carga('m-nuestro')]).then(() => { D.real = D.real || lee('m-real'); D.nuestro = D.nuestro || lee('m-nuestro'); }),
     () => carga('robot3d').then(() => { if (ON('robot')) ROBOT.mod = con('robot', () => Robot3D(lienzo, { real: D.real, nuestro: D.nuestro, lab: D.colivri, transparente: true, gl: MESA.g })); cola = cola.then(() => ROBOT.mod && ROBOT.mod.prepara()).then(() => { ROBOT.lista = !!ROBOT.mod; }, () => {}).then(fin); }),
-    () => cerca('tesis').then(() => carga('redes3d')).then(() => { if (ON('tesis')) REDES.mod = con('redes', () => Redes3D(lienzo, { datos: D.redes, transparente: true, gl: MESA.g })); cola = cola.then(() => REDES.mod && REDES.mod.prepara()).then(() => { REDES.lista = !!REDES.mod; }, () => {}).then(fin); }),
-    () => cerca('samsam').then(() => carga('samsam3d')).then(() => { crea('samsam'); cola = cola.then(prep('samsam')); }),
-    () => cerca('creditop').then(() => carga('creditop3d')).then(() => { crea('creditop'); cola = cola.then(prep('creditop')); }),
-    () => { E.armado = true; },
+    () => carga('redes3d').then(() => { if (ON('tesis')) REDES.mod = con('redes', () => Redes3D(lienzo, { datos: D.redes, transparente: true, gl: MESA.g })); cola = cola.then(() => REDES.mod && REDES.mod.prepara()).then(() => { REDES.lista = !!REDES.mod; }, () => {}).then(fin); }),
+    () => carga('samsam3d').then(() => { crea('samsam'); cola = cola.then(prep('samsam')); }),
+    () => carga('creditop3d').then(() => { crea('creditop'); cola = cola.then(prep('creditop')); }),
+    () => { E.armado = true; window.ESCENAS_ARMANDO = false; },
   ].map(seguro);
-  const GR = [[[-1, 8.2, 9.5], 1, 2], [[2.4, 4.3, 5.9], 3], [[3.5], 4], [[5.3, 6.4], 5, 6, 7, 8, 9, 10], [[6.8], 11], [[7.4], 12]], aqui = E.v == null ? -2 : E.v, lejos = g => Math.min(...g[0].map(h => Math.abs(h - aqui)));
+  const GR = [{ p: 'portada', h: [-2, -1, 0, 1, 8.2, 9.5], i: [1, 2] }, { p: 'andes', h: [2.4, 4.3, 5.9], i: [3] }, { p: 'tienda', h: [3.5], i: [4] }, { p: 'robot', h: [5.3, 6.4], i: [5, 6, 7, 8, 9, 10] }, { p: 'samsam', h: [6.8], i: [11] }, { p: 'creditop', h: [7.4], i: [12] }];
   if (pasos.length !== 14) throw new Error('el orden de arma() no corresponde a sus pasos');
-  const orden = [pasos[0], ...GR.sort((a, b) => lejos(a) - lejos(b)).flatMap(g => g.slice(1).map(i => pasos[i])), pasos[13]];
-  const sigue = () => { const p = orden.shift(); if (!p) return; p().then(() => { if (E.en) turno(MESA, E.en); fin(); libre(sigue); }); };
-  libre(sigue);
+  const falta = g => { const v = E.v == null ? -2 : E.v; return Math.min(...g.h.map(h => h >= v - .6 ? Math.abs(h - v) : 20 + v - h)); };
+  const hace = i => pasos[i]().then(() => { if (E.en) turno(MESA, E.en); fin(); }), vez = ++armaN;
+  (async () => { await hace(0);
+    while (GR.length) {
+      const g = GR.reduce((a, b) => falta(b) < falta(a) ? b : a), ya = g.p === 'portada';
+      if (!ya) { await turnoDe(g.p); if (GR.some(o => falta(o) < falta(g))) continue; }
+      GR.splice(GR.indexOf(g), 1);
+      for (const i of g.i) { if (!ya) await new Promise(libre); if (vez !== armaN) return; await hace(i); }
+      await cola; adelanta(); if (vez !== armaN) return;
+    }
+    await hace(13); })();
 }
 if (hayGL) {
-  const arranca = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(arma, 0)));
-  if (document.readyState === 'complete') arranca(); else addEventListener('load', arranca, { once: true });
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(arma, 0)));
   lienzo.addEventListener('webglcontextlost', e => {
-    e.preventDefault(); l = null; ROBOT.mod = REDES.mod = INI.mod = SIM.mod = null; ROBOT.lista = REDES.lista = false; INI.lista = SIM.lista = false; for (const k in ESCENAS) { ESCENAS[k].mod = null; ESCENAS[k].lista = false; }
+    e.preventDefault(); l = null; ROBOT.mod = REDES.mod = INI.mod = SIM.mod = null; ROBOT.lista = REDES.lista = false; INI.lista = SIM.lista = false; TOPE.v = TOPE.meta = 0; for (const k in ESCENAS) { ESCENAS[k].mod = null; ESCENAS[k].lista = false; }
     MESA.de = null; MESA.tex.clear(); E.armado = false; calla();
   });
   lienzo.addEventListener('webglcontextrestored', () => { lienzo.style.background = ''; arma(); });

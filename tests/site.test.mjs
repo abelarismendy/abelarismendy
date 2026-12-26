@@ -95,10 +95,39 @@ test("la portada carga sus archivos y no deja nada privado", () => {
   assert.match(home, /creativecommons\.org\/licenses\/by-nc-nd\/4\.0/, "falta el crédito de Pepper");
 });
 
+test("la portada muestra el símbolo desde el primer momento, sin esperar otros archivos", () => {
+  const home = pages[0].html.replace(/<template[\s\S]*?<\/template>/g, "");
+  const photo = home.match(/<img id="cartel" src="([^"]+)"/)?.[1];
+  assert.ok(photo, "falta la foto que se ve mientras llega el 3D");
+  assert.ok(home.includes(`rel="preload" href="${photo}"`), "la foto no se pide de primera");
+  assert.doesNotMatch(home, /class="[^"]*\bespera\b/, "vuelve a salir el dibujo plano mientras carga");
+  assert.doesNotMatch(home, /<link[^>]+rel="stylesheet"/, "hay un estilo aparte que frena el primer cuadro");
+  for (const [tag] of home.matchAll(/<script[^>]+src="\/inicio\/[^>]*>/g)) assert.match(tag, /\s(?:defer|async)\b/, tag);
+});
+
+test("un iPhone con ahorro de batería, que dibuja cada 33 ms, no congela las escenas", () => {
+  const scenes = readdirSync(join(OUT, "inicio")).filter((file) => file.endsWith(".js"));
+  let rules = 0;
+  for (const file of scenes) {
+    for (const [, limit] of read(join("inicio", file)).matchAll(/performance\.now\(\)\s*-\s*\w+\s*>\s*(?:\(\w+\s*<\s*1\s*\?\s*\d+\s*:\s*)?(\d+)\)?\s*\?\s*\w+\s*\+\s*1/g)) {
+      rules += 1;
+      assert.ok(Number(limit) > 40, `${file}: un cuadro de ${limit} ms ya cuenta como lento`);
+    }
+  }
+  assert.ok(rules >= 7, `solo se encontraron ${rules} escenas que miden su ritmo`);
+});
+
+test("los archivos de la portada se pueden guardar un año: cambian de dirección al cambiar", () => {
+  const { headers } = JSON.parse(readFileSync("vercel.json", "utf8"));
+  assert.ok(headers.some(({ source, headers: h }) => source.startsWith("/inicio/") && h.some(({ value }) => /immutable/.test(value))));
+  const loose = [...pages[0].html.matchAll(/\/inicio\/[\w.-]+(\?v=[0-9a-f]+)?/g)].filter(([url, v]) => !v && !url.endsWith(".pdf")).map(([url]) => url);
+  assert.deepEqual([...new Set(loose)], []);
+});
+
 test("la portada en español no deja frases en inglés", () => {
   const spanish = pages[0].html.split('<template id="es"')[1]?.split("</template>")[0];
   assert.ok(spanish, "falta la portada en español");
-  for (const text of ["engineer in Bogotá", "I design and code", "needs you", ">Components<", ">Permissions<", "Perception lead", "App that", "The%20next"]) {
+  for (const text of ["engineer in Bogotá", "I design and code", "needs you", ">Components<", ">Permissions<", "Perception lead", "App that", "Let's build", "Let's%20build"]) {
     assert.ok(!spanish.includes(text), text);
   }
   assert.doesNotMatch(read("inicio/pagina.es.js"), /Only one model|coworkers' code|needs you/);

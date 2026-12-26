@@ -31,14 +31,12 @@ function Simbolo3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,premultipli
     const u=w<h?Math.min(w*.56/4,h*.40/6):Math.min(w/15,h/9.375);
     return {u,x:w<h?w*.5:w*.7306,y:w<h?h*.69:h*.5};
   }
-  function hueco(){const l=lugar(canvas.clientWidth,canvas.clientHeight);return {x:l.x-2*l.u,y:l.y-3*l.u,ancho:4*l.u,alto:6*l.u}}
-  function pose({t=0,entrada=1,modo='abre',puntero={x:0,y:0}},w,h){
-    const l=lugar(w,h),cierra=modo==='cierra',T=cierra?0:t;
-    const en=cierra?paso(0,.62,t):paso(0,1,entrada);
+  function pose({t:T=0,entrada=1,puntero={x:0,y:0}},w,h){
+    const l=lugar(w,h),en=paso(0,1,entrada);
     const sep=paso(.06,.38,T),g=paso(.30,.80,T),f=paso(.36,.74,T);
     const fino=paso(.34,.61,T),dobla=paso(.36,.62,T),placas=paso(.57,.74,T),plano=paso(.50,.74,T),abre=paso(.52,.79,T);
     const grosor=mix(.5*U,13,fino),anchoBase=mix(.42*U,250,f);
-    const yaw=(mix(cierra?-.5:-.42,-.09,en)-.55*sep+.07*puntero.x)*(1-g),pit=(mix(.14,.035,en)+.16*sep+.05*puntero.y)*(1-g);
+    const yaw=(mix(-.42,-.09,en)-.55*sep+.07*puntero.x)*(1-g),pit=(mix(.14,.035,en)+.16*sep+.05*puntero.y)*(1-g);
     const c=canaima?canaima.camara(0):{az:2.51,el:.343,mira:[2/3,.5],zoom:w*.589/621};
     const F=deLaCanaima(c),G=giroParcial(mm(F,tr(DE_FRENTE)),g),cam=vista(yaw,pit);
     const M=mm(mm(cam,G),DE_FRENTE),M2=mm(cam,DE_FRENTE);
@@ -52,14 +50,14 @@ function Simbolo3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,premultipli
     const ang=mix(PI/2,PI-APERTURA,abre);
     return {
       M,M2,Z,Z2:z2,o:[mix(a[0],fin[0],g),mix(a[1],fin[1],g)],o2:[b[0],b[1]+cae*1.5*l.u],
-      luz:cierra?paso(0,.5,t):paso(0,.8,entrada),dos:cierra?0:1-paso(.30,.50,T),
+      luz:paso(0,.8,entrada),dos:1-paso(.30,.50,T),
       base:[mix(2*U,164,f),-15*placas,mix(1.5*U,173.5,f),mix(grosor,15,placas)],
       tapa:[mix(2*U,171,f),11*placas,mix(1.5*U,171,f),mix(grosor,11,placas)],
       ancho:[anchoBase,anchoBase-2*placas,anchoBase-33*plano-4*placas],largo:(1-plano)*grosor,
       radios:[mix(6.5,39,plano),mix(6.5,35,plano),mix(6.5,3.2,placas)],
       canto:[mix(grosor,4.5,placas),mix(grosor,4,placas)],
       dir:[cos(ang),sin(ang)],arco:[mix(U,7,dobla),mix(grosor,4,placas)-paso(.73,.77,T)*9,-15*placas],
-      barra:cierra?.9*(1-paso(0,.9,t)):mix(.9,0,paso(0,1,entrada)),
+      barra:mix(.9,0,en),
       revela:mix(-.35,1.35,sat((T-.76)/.22)),halo:paso(.70,.96,T)
     };
   }
@@ -156,7 +154,6 @@ function Simbolo3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,premultipli
       loc=n=>gl.getUniformLocation(p,n);const u={};
       for(const n of ['M','M2','o','z','base','tapa','estado','ancho','canto','dir','arco','tam','radios','barra','largo','foto'])u[n]=loc(n);
       loc=u;tex=gl.createTexture();prog=p;
-      if(canaima)await canaima.prepara();
       return true;
     })());
   }
@@ -170,8 +167,8 @@ function Simbolo3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,premultipli
   }
   function pinta(op={}){
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!prog||!w||!h)return false;
-    const {t=0,modo='abre'}=op;
-    if(canaima&&modo==='abre'&&t>=1){ultimo='';canaima.pinta({t:0,transparente:true});return true}
+    const {t=0}=op;
+    if(canaima&&t>=1){ultimo='';canaima.pinta({t:0,transparente:true});return true}
     const c=pose(op,w,h),clave=JSON.stringify([c,w,h,devicePixelRatio,calidad]);
     if(clave===ultimo&&!op.fuerza)return true;ultimo=clave;
     const usaFoto=canaima&&c.halo>0;
@@ -191,8 +188,9 @@ function Simbolo3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,premultipli
     gl.uniform3f(loc.radios,...c.radios);gl.uniform1f(loc.barra,c.barra);gl.uniform1f(loc.largo,c.largo);
     if(!usaFoto){const m=5.4*lugar(w,h).u,x0=Math.max(0,Math.min(c.o[0],c.o2[0])-m),x1=Math.min(w,Math.max(c.o[0],c.o2[0])+m);gl.enable(gl.SCISSOR_TEST);gl.scissor(Math.floor(x0/w*W),0,Math.ceil((x1-x0)/w*W),H)}
     gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);
-    requestAnimationFrame(()=>{lentos=performance.now()-antes>26?lentos+1:0;if(lentos>=8&&calidad>.6){calidad=.66;lentos=0}});
+    requestAnimationFrame(()=>{lentos=!window.ESCENAS_ARMANDO&&performance.now()-antes>45?lentos+1:0;if(lentos>=8&&calidad>.6){calidad=.66;lentos=0}});
     return true;
   }
-  return {prepara,pinta,hueco,pose};
+  function une(c){canaima=c;capturada='';ultimo=''}
+  return {prepara,pinta,pose,une};
 }

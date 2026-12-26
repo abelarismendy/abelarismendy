@@ -35,13 +35,13 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
   }
   let inicializacion, dibuja, pendiente, pausaHasta=0;
   function desplaza(){pausaHasta=performance.now()+130}
-  function descanso(){
+  function descanso(){const desde=performance.now();
     return new Promise(ok=>{
       function revisa(){
         const demora=pausaHasta-performance.now();
-        if(demora>0){setTimeout(revisa,demora+1);return}
-        if(window.requestIdleCallback)requestIdleCallback(()=>pausaHasta>performance.now()?revisa():ok(),{timeout:240});
-        else setTimeout(()=>pausaHasta>performance.now()?revisa():ok(),14);
+        if(demora>0&&performance.now()-desde<34){setTimeout(revisa,demora+1);return}
+        if(window.requestIdleCallback)requestIdleCallback(()=>pausaHasta>performance.now()&&performance.now()-desde<34?revisa():ok(),{timeout:60});
+        else setTimeout(()=>pausaHasta>performance.now()&&performance.now()-desde<34?revisa():ok(),14);
       }
       revisa();
     });
@@ -129,7 +129,7 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
     if(canvas.style.background!==fondoInicial)canvas.style.background=fondoInicial;
     requestAnimationFrame(()=>{
       if(document.hidden||canvas[turno]!==pinta)return;
-      lentos=performance.now()-inicio>24?lentos+1:0;
+      lentos=window.ESCENAS_ARMANDO?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
       if(lentos>=10){
         if(calidad<1)fijo=true;else calidad=.68;
         lentos=0;

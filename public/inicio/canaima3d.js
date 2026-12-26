@@ -317,23 +317,12 @@ function Canaima3D(canvas,{transparente=true,gl=null}={}){
     if(gl)dibuja();
     requestAnimationFrame(()=>{
       if(document.hidden||gl&&canvas[turno]!==pinta)return;
-      lentos=performance.now()-inicio>24?lentos+1:0;
+      lentos=window.ESCENAS_ARMANDO?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
       if(lentos>=10){if(calidad<1)congelado=true;else calidad=.68;lentos=0}
     });
   }
-  let inicializacion, dibuja, pendiente, pausaHasta=0;
-  function desplaza(){pausaHasta=performance.now()+130}
-  function descanso(){
-    return new Promise(ok=>{
-      function revisa(){
-        const demora=pausaHasta-performance.now();
-        if(demora>0){setTimeout(revisa,demora+1);return}
-        if(window.requestIdleCallback)requestIdleCallback(()=>pausaHasta>performance.now()?revisa():ok(),{timeout:240});
-        else setTimeout(()=>pausaHasta>performance.now()?revisa():ok(),14);
-      }
-      revisa();
-    });
-  }
+  let inicializacion, dibuja, pendiente;
+  const descanso=()=>new Promise(ok=>window.requestIdleCallback?requestIdleCallback(ok,{timeout:60}):setTimeout(ok,14));
   async function compilar(v,f){
     const clave=v+'\n'+f;
     const mapa=programas;
@@ -379,13 +368,11 @@ function Canaima3D(canvas,{transparente=true,gl=null}={}){
   function prepara(){
     if(!gl)return Promise.resolve(true);
     if(!inicializacion){
-      window.addEventListener('scroll',desplaza,{passive:true,capture:true});
       inicializacion=iniciar().then(fn=>{
         dibuja=fn;
         if(pendiente&&visible()&&canvas[turno]===pinta)pinta(pendiente);
         return true;
-      }).catch(e=>{console.warn('Se mantiene el respaldo',e);return false})
-        .finally(()=>window.removeEventListener('scroll',desplaza,true));
+      }).catch(e=>{console.warn('Se mantiene el respaldo',e);return false});
     }
     return inicializacion;
   }

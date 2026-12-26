@@ -517,7 +517,8 @@ function Gpu3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,antialias:true}
   let pausa=0;
   function scroll(){pausa=performance.now()+115}
   async function descanso(){
-    do{await espera();if(performance.now()<pausa)await new Promise(ok=>setTimeout(ok,118))}while(performance.now()<pausa);
+    const desde=performance.now(),frena=()=>performance.now()<pausa&&performance.now()-desde<34;
+    do{await espera();if(frena())await new Promise(ok=>setTimeout(ok,118))}while(frena());
   }
   async function programa(v,f,nombres){
     await descanso();
@@ -717,7 +718,7 @@ function Gpu3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,antialias:true}
       requestAnimationFrame(()=>{
         midiendo=false;
         if(document.hidden||canvas[turnos]!==pinta)return;
-        lentos=performance.now()-inicio>24?lentos+1:0;
+        lentos=window.ESCENAS_ARMANDO?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
         if(lentos>=10){lentos=0;if(calidad===1)calidad=.67;else respaldo()}
       });
     }

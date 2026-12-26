@@ -451,12 +451,12 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
     }`];
   let inicializacion,dibuja,pendiente,pausaHasta=0;
   const desplaza=()=>{pausaHasta=performance.now()+130};
-  const descanso=()=>new Promise(ok=>{
+  const descanso=()=>new Promise(ok=>{const desde=performance.now(),frena=()=>pausaHasta>performance.now()&&performance.now()-desde<34;
     const revisa=()=>{
       const demora=pausaHasta-performance.now();
-      if(demora>0){setTimeout(revisa,demora+1);return}
-      const fin=()=>pausaHasta>performance.now()?revisa():ok();
-      if(window.requestIdleCallback)requestIdleCallback(fin,{timeout:240});else setTimeout(fin,14);
+      if(frena()){setTimeout(revisa,demora+1);return}
+      const fin=()=>frena()?revisa():ok();
+      if(window.requestIdleCallback)requestIdleCallback(fin,{timeout:60});else setTimeout(fin,14);
     };
     revisa();
   });
@@ -530,7 +530,7 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
     if(canvas.style.background!==fondoInicial)canvas.style.background=fondoInicial;
     requestAnimationFrame(()=>{
       if(document.hidden||canvas[turno]!==pinta)return;
-      lentos=performance.now()-inicio>24?lentos+1:0;
+      lentos=window.ESCENAS_ARMANDO?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
       if(lentos>=10){if(calidad<1)fijo=true;else calidad=.68;lentos=0}
     });
   }
