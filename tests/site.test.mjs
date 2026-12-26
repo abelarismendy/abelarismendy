@@ -137,6 +137,15 @@ test("el final de la portada enlaza el CV, LinkedIn y GitHub", () => {
     assert.ok(ending.includes(`href="${href}"`), href);
 });
 
+test("el pie del portátil se entiende sin saber qué es una Canaima ni Wine, y lleva al video", () => {
+  const captions = [...pages[0].html.matchAll(/id="pz-canaima"[\s\S]*?<p class="pie">([\s\S]*?)<\/p>/g)].map(([, text]) => text);
+  assert.equal(captions.length, 2, "uno en inglés y uno en español");
+  for (const text of captions) {
+    assert.doesNotMatch(text, /Canaima|Wine/);
+    assert.match(text, /href="https:\/\/www\.youtube\.com\/watch\?v=pwEiE8H4LkU"[^>]*>YouTube</);
+  }
+});
+
 test("la portada dice qué carrera estudió y cuándo, en los dos idiomas", () => {
   const [english, spanish] = pages[0].html.split('<template id="es"');
   assert.match(english, /computer and systems engineering/);
