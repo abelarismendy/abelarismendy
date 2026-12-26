@@ -24,11 +24,9 @@ export function CaseStudy({ slug }: { slug: CaseSlug }) {
       <SkipLink />
       <div className="site-canvas" id="top">
         <header className="case-nav section-shell">
-          <a href="/#projects">
+          <a href="/">
             <ArrowLeft aria-hidden="true" />
-            <span>
-              {siteConfig.name} / {dict.nav.projects}
-            </span>
+            <span>{siteConfig.name}</span>
           </a>
           <LanguageToggle />
         </header>

@@ -76,9 +76,32 @@ test("solo salen los casos aprobados para publicar", () => {
   assert.deepEqual(cases, ["chamo"]);
 });
 
-test("ningún PDF sale con el sitio", () => {
+test("el único PDF que sale con el sitio es el CV público", () => {
   const pdfs = readdirSync(OUT, { recursive: true }).filter((file) => /\.pdf$/i.test(file));
-  assert.deepEqual(pdfs, []);
+  assert.deepEqual(pdfs, ["inicio/Abel-Arismendy-CV.pdf"]);
+});
+
+test("la portada carga sus archivos y no deja nada privado", () => {
+  const home = pages[0].html;
+  const files = readdirSync(join(OUT, "inicio"), { recursive: true }).filter((file) => /\.(js|css|svg)$/.test(file));
+  assert.ok(files.length > 5, "faltan las escenas");
+  for (const [name, text] of [["index.html", home], ...files.map((file) => [file, read(join("inicio", file))])]) {
+    assert.doesNotMatch(text, /\/home\/|\/tmp\/|\/mnt\/|localhost|thread:|San Francisco|\b(?:Chamo|Pilas)\b/, name);
+  }
+  assert.match(home, /<html[^>]* lang="en"/);
+  const shown = home.replace(/<template[\s\S]*?<\/template>/g, "");
+  assert.equal([...shown.matchAll(/<h1[\s>]/g)].length, 1, "debe haber un solo h1");
+  assert.match(home, /mailto:abel@arismendy\.co\?subject=/);
+  assert.match(home, /creativecommons\.org\/licenses\/by-nc-nd\/4\.0/, "falta el crédito de Pepper");
+});
+
+test("la portada en español no deja frases en inglés", () => {
+  const spanish = pages[0].html.split('<template id="es"')[1]?.split("</template>")[0];
+  assert.ok(spanish, "falta la portada en español");
+  for (const text of ["engineer in Bogotá", "I design and code", "needs you", ">Components<", ">Permissions<", "Perception lead", "App that", "The%20next"]) {
+    assert.ok(!spanish.includes(text), text);
+  }
+  assert.doesNotMatch(read("inicio/pagina.es.js"), /Only one model|coworkers' code|needs you/);
 });
 
 test("un enlace externo no lleva el atributo download", () => {
