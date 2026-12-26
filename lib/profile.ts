@@ -42,13 +42,3 @@ export const siteConfig = {
     }
   ]
 } as const;
-
-export const navItems = [
-  { key: "projects", href: "#projects" },
-  { key: "about", href: "#about" },
-  { key: "experience", href: "#experience" },
-  { key: "education", href: "#education" },
-  { key: "research", href: "#research" },
-  { key: "skills", href: "#skills" },
-  { key: "contact", href: "#contact" }
-] as const;
