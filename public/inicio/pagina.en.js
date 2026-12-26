@@ -22,7 +22,7 @@ const entre = (a, b, k) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k
 const rots = [0, 1, 2, 3].map(i => ({ el: $('#rot-' + i), f: '' }));
 const escena = $('.escena');
 const lamp = $('#lamp'), lienzo = $('#lienzo'), trazo = $('#trazo'), marca = $('#marca');
-const E = { baja: 1, lentos: 0, fijo: false, res: '', en2: '', velo2: '', armado: false, y: scrollY, ys: scrollY, t: 0, raf: 0, vw: 1, vh: 1, medir: true, rodo: 0, luz: '', lx: 0, ly: 0, firma: '', pintado: false, traza: '' };
+const E = { tibio: 0, baja: 1, lentos: 0, fijo: false, res: '', en2: '', velo2: '', armado: false, y: scrollY, ys: scrollY, t: 0, raf: 0, vw: 1, vh: 1, medir: true, rodo: 0, luz: '', lx: 0, ly: 0, firma: '', pintado: false, traza: '' };
 const pag = el => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + E.y, w: r.width, h: r.height }; };
 const piezas = $$('.pz').map(el => ({ el, pega: $('.pega', el), dice: $('.dice', el), w: +el.dataset.w, entra: +el.dataset.entra || +el.dataset.w - .15, entraM: el.dataset.entraM ? +el.dataset.entraM : null, sale: (el.dataset.sale || (+el.dataset.w + .64) + ',' + (+el.dataset.w + .86)).split(',').map(Number), dsale: el.dataset.diceSale ? el.dataset.diceSale.split(',').map(Number) : null, pies: $$('.pie', el).map(q => ({ el: q, de: q.dataset.de ? +q.dataset.de : -9, a: q.dataset.a ? +q.dataset.a : 99, o: -1 })), top: 0, h: 1, X: 0, alto: 0, s: 0, e: 0, op: -1, opie: -1 }));
 const PARTES = [{"n":"portada","c":-2,"escena":true},{"n":"canaima","c":-1,"texto":1,"escena":true},{"n":"diseno","c":0,"texto":2},{"n":"mapa","c":1,"texto":3,"escena":true},{"n":"andes","c":2,"texto":4,"escena":true,"tarjeta":true},{"n":"tienda","c":3,"texto":5,"escena":true},{"n":"oasis","c":4,"texto":6,"ventanas":true},{"n":"robot","c":5,"texto":7,"escena":true,"pasillo":true},{"n":"tesis","c":6,"texto":8,"escena":true},{"n":"samsam","c":6.8,"pausa":true,"sigue":6.92,"texto":9,"escena":true},{"n":"creditop","c":7,"texto":10,"escena":true},{"n":"apps","c":8,"texto":11,"escena":true},{"n":"cierre","c":9,"escena":true},{"n":"pie"}];
@@ -86,13 +86,25 @@ function comienzo(v) {
     else if (!SIM.mod && INI.mod && INI.lista && v > -1.14) { E.ini = true; toma('canaima'); muestra(sm(-1.14, -1.02, v)); const f = '0' + tam; if (f !== INI.firma) { INI.firma = f; INI.mod.pinta({ t: 0 }); } }
   } else if (v < 1.3 && INI.mod && INI.lista) { E.ini = true; toma('canaima'); muestra(1); const f = t.toFixed(4) + tam; if (f !== INI.firma) { INI.firma = f; INI.mod.pinta({ t }); } }
   if (!E.ini && (E.en === 'canaima' || E.en === 'simbolo')) calla();
+  const { s, k1, k2 } = trazos(v);
+  enciende(sm(HM.ven[1] - .03, HM.ven[1] + .01, v), sm(HM.col[1] - .03, HM.col[1] + .01, v));
+  if (v <= .6) return entre(F.ini.pc, C.V, sm(.36, .6, v));
+  if (v <= HM.baja[0]) return enCurva(k1);
+  if (v <= HM.ven[0]) return entre(C.B, M.ruta[0], sm(HM.baja[0], HM.baja[1], v));
+  if (v <= HM.sube[0]) return enRuta(s);
+  if (v <= HM.otra[0]) return entre(M.ruta[M.ruta.length - 1], C.V, sm(HM.sube[0], HM.sube[1], v));
+  if (v <= HM.fin[0]) return enCurva(k2);
+  return entre(C.B, F.piso3, sm(HM.fin[0], 1.96, v));
+}
+function trazos(v, tenue = '') {
+  const t = tCanaima(v), C = F.cv, M = F.mapa;
   const fin = 1 - sm(HM.fin[0], HM.fin[1], v), ve = sm(.68, .727, t) * fin, traza = sm(.709, .755, t), k1 = sm(.753, .843, t), k2 = sm(HM.otra[0], HM.otra[1], v);
   const man = sm(.71, .744, t) * (1 - sm(.85, .91, t)), r2 = sm(.742, .755, t), otra = v > 1.4, pk = otra ? k2 : k1;
   const pop = otra ? sm(HM.otra[0] - .02, HM.otra[0] + .01, v) * (1 - sm(HM.otra[1] - .01, HM.otra[1] + .03, v)) : sm(.751, .764, t) * (1 - sm(.84, .863, t));
   const s = sMapa(v), cola = Math.min(s, M.punta * (1 - sm(HM.col[1] - .03, HM.col[1] + .02, v))), vm = v >= HM.ven[0] && ON('mapa') ? fin : 0;
-  const f = [ve.toFixed(2), traza.toFixed(3), man.toFixed(2), r2.toFixed(2), pk.toFixed(4), pop.toFixed(2), s.toFixed(1), cola.toFixed(1), vm.toFixed(2), tam].join();
+  const f = [tenue, ve.toFixed(2), traza.toFixed(3), man.toFixed(2), r2.toFixed(2), pk.toFixed(4), pop.toFixed(2), s.toFixed(1), cola.toFixed(1), vm.toFixed(2), E.vw + 'x' + E.vh].join();
   if (f !== INI.f) { INI.f = f;
-    TI.svg.style.display = ve > 0 ? 'block' : 'none'; TI.svg.style.visibility = ve > 0 ? 'visible' : 'hidden';
+    TI.svg.style.opacity = tenue; TI.svg.style.display = ve > 0 ? 'block' : 'none'; TI.svg.style.visibility = ve > 0 ? 'visible' : 'hidden';
     if (ve > 0) {
       TI.cv.style.opacity = ve.toFixed(2); TI.ct.style.strokeDashoffset = (1 - traza).toFixed(3); TI.ct.style.visibility = traza > 0 ? 'inherit' : 'hidden';
       TI.cm.style.opacity = man.toFixed(2); TI.r2.style.opacity = r2.toFixed(2);
@@ -103,14 +115,7 @@ function comienzo(v) {
         TI.mp.style.visibility = TI.mh.style.visibility = cola > .5 ? 'inherit' : 'hidden'; }
     }
   }
-  enciende(sm(HM.ven[1] - .03, HM.ven[1] + .01, v), sm(HM.col[1] - .03, HM.col[1] + .01, v));
-  if (v <= .6) return entre(F.ini.pc, C.V, sm(.36, .6, v));
-  if (v <= HM.baja[0]) return enCurva(k1);
-  if (v <= HM.ven[0]) return entre(C.B, M.ruta[0], sm(HM.baja[0], HM.baja[1], v));
-  if (v <= HM.sube[0]) return enRuta(s);
-  if (v <= HM.otra[0]) return entre(M.ruta[M.ruta.length - 1], C.V, sm(HM.sube[0], HM.sube[1], v));
-  if (v <= HM.fin[0]) return enCurva(k2);
-  return entre(C.B, F.piso3, sm(HM.fin[0], 1.96, v));
+  return { s, k1, k2 };
 }
 const GRIS = { el: null, de: null }, H1 = $('.portada h1');
 function enciende(v, k) {
@@ -261,9 +266,10 @@ const VISTAS = {
 };
 const PRO = { el: $('#propios'), mod: null, s: 0, rec: 1, f: '', op: -1, lista: false };
 const debajo = () => new Promise(si => { const mira = () => { if (!PRO.el.classList.contains('al-no') || PRO.el.getBoundingClientRect().top >= innerHeight) { removeEventListener('scroll', mira); si(); } }; addEventListener('scroll', mira, { passive: true }); mira(); });
-const armaPropios = veces => carga('apps').then(debajo).then(() => { PRO.el.classList.remove('al-no'); PRO.mod = AppsLuces(PRO.el, {"frase":"and for myself, I build apps that *track my money,* *show which agent needs me,* and *check my coworkers' code and mine.*","alt":["App that tracks my money","App that shows which agent needs me","App that checks my coworkers' code and mine"],"finanzas":{"que":"Logs what's clear and asks about the rest.","pregunta":"*$28 to Mateo R.* What is this?","opcion":["Shared dinner","Repayment"],"resultado":"Logged under Dining."},"agentes":{"resumen":"12 finished, 1 failed, 1 needs you.","pregunta":"Invoices agent: One screen still reads the old field. Migrate it too?","opcion":["Migrate it","Keep it"],"resultado":"Running. Updating that screen and re-running tests."},"codigo":{"que":"Three AI reviews. One often catches what two miss.","iniciales":["MR","JL","AK"],"hallazgo":["Empty dates crash the save button.","Closing the window loses the draft without warning.","Long names push the confirm button off screen."],"sola":"Only one model caught this","resultado":"Posted 2 comments."}}, { recursos: rec(''), ruta: rec }); return PRO.mod.prepara(); }).then(() => { PRO.lista = true; if (!PRO.mod.viva) PRO.el.classList.add('al-no'); remide(); })
+const armaPropios = veces => carga('apps').then(debajo).then(() => { PRO.el.classList.remove('al-no'); PRO.mod = AppsLuces(PRO.el, {"frase":"and for myself, I build apps that *track my money,* *show which agent needs me,* and *check my coworkers' code and mine.*","alt":["App that tracks my money","App that shows which agent needs me","App that checks my coworkers' code and mine"],"finanzas":{"que":"Logs what's clear and asks about the rest.","pregunta":"*$28 to Mateo R.* What is this?","opcion":["Shared dinner","Repayment"],"resultado":"Logged under Dining."},"agentes":{"resumen":"12 finished, 1 failed, 1 needs you.","pregunta":"Invoices agent: One screen still reads the old field. Migrate it too?","opcion":["Migrate it","Keep it"],"resultado":"Running. Updating that screen and re-running tests."},"codigo":{"que":"Three AI reviews. One often catches what two miss.","iniciales":["MR","JL","AK"],"hallazgo":["Empty dates crash the save button.","Closing the window loses the draft without warning.","Long names push the confirm button off screen."],"sola":"Only one model caught this","resultado":"Posted 2 comments."}}, { recursos: rec(''), ruta: rec }); return PRO.mod.prepara(); }).then(() => { PRO.lista = true; if (PRO.mod.viva) calientaApps(); else PRO.el.classList.add('al-no'); remide(); })
   .catch(e => { PRO.el.classList.add('al-no'); remide(); console.info('sin proyectos:', e.message); if (e.red) espera(tras(veces)).then(() => armaPropios(veces + 1)); });
-if (ON('apps') && raiz.classList.contains('gl')) cerca('apps').then(() => armaPropios(0));
+let yaTibias; const tibias = new Promise(si => { yaTibias = si; });
+if (ON('apps') && raiz.classList.contains('gl')) Promise.race([cerca('apps'), tibias]).then(() => armaPropios(0));
 else PRO.el.classList.add('al-no');
 function propios(v) {
   const m = PRO.mod; if (!m || !m.viva) return;
@@ -425,7 +431,8 @@ function cuadro(ahora) {
 const pide = () => { if (!E.raf) E.raf = requestAnimationFrame(cuadro); };
 const remide = () => { E.medir = true; pide(); };
 addEventListener('scroll', () => { E.rodo = performance.now(); M.on.meta = 0; pide(); }, { passive: true });
-addEventListener('resize', remide);
+let densidad = devicePixelRatio;
+addEventListener('resize', () => { if (raiz.clientWidth === E.vw && (escena.clientHeight || innerHeight) === E.vh && devicePixelRatio === densidad) return; densidad = devicePixelRatio; remide(); });
 calma.addEventListener('change', () => { raiz.classList.toggle('anima', !calma.matches && hayGL); remide(); });
 new ResizeObserver(remide).observe(document.body);
 document.fonts && document.fonts.ready.then(remide);
@@ -449,6 +456,54 @@ const QUIETA = 450, quieta = () => new Promise(si => { const mira = () => { cons
 const turnoDe = (n, deja) => navigator.connection && navigator.connection.saveData ? cerca(n, 2, deja) : Promise.race([cerca(n, 3, deja), quieta()]);
 const libre = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1200 }) : setTimeout(f, 80);
 const limpio = (c, f) => { const b = c.style.background; c.style.background = ''; try { return f(); } finally { c.style.background = b; } };
+const aLaVista = () => document.hidden ? new Promise(si => document.addEventListener('visibilitychange', si, { once: true })) : Promise.resolve();
+const sinMover = () => !document.hidden && !E.raf && performance.now() - Math.max(E.rodo, 0) >= QUIETA;
+const cuadros = n => new Promise(si => { const f = () => n-- > 0 ? requestAnimationFrame(f) : si(); f(); });
+const acaba = async () => { const g = MESA.g; if (!g || g.isContextLost()) return; const q = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush();
+  for (let n = 0; n < 240; n++) { await cuadros(1); if (g.isContextLost() || g.getSyncParameter(q, g.SYNC_STATUS) === g.SIGNALED) break; } g.deleteSync(q); };
+const sinTarjeta = () => { const g = MESA.g, x = g && g.getExtension('WEBGL_debug_renderer_info'); return !!g && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); };
+function ensaya(quien, f) {
+  const g = MESA.g, habia = E.en, fondo = lienzo.style.background; if (!g || g.isContextLost() || !F) return;
+  turno(MESA, quien); try { f(); } catch (e) { console.info('sin calentar:', e.message); }
+  lienzo.style.background = fondo; lienzo[VISIBLE] = null; turno(MESA, ''); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+  ROBOT.firma = REDES.firma = E.firma = INI.firma = SIM.f = FIN.f = ''; for (const k in ESCENAS) ESCENAS[k].firma = '';
+  if (habia) { E.en = '·'; cancelAnimationFrame(E.raf); E.t = 0; cuadro(performance.now()); }
+}
+const deEscena = (k, ts, mas) => ts.map(t => () => { const e = ESCENAS[k], m = e.usa ? ESCENAS[e.usa] : e; if (m.mod && m.lista && !m.cayo) ensaya(e.usa || k, () => m.mod.pinta({ t, ...(typeof e.mas === 'function' ? e.mas(m, t) : e.mas), ...mas })); });
+const delSimbolo = ts => ts.map(t => () => SIM.lista && INI.lista && ensaya('simbolo', () => SIM.mod.pinta({ t, fuerza: true })));
+const deCanaima = ts => ts.map(t => () => INI.lista && ensaya('canaima', () => INI.mod.pinta({ t })));
+const delRobot = ts => ts.map(t => () => l && ROBOT.lista && ensaya('robot', () => { const c = camRobot(t); ROBOT.mod.pinta({ t, camara: sinDes(c), luz: c.luz }); }));
+const deRedes = ts => ts.map(t => () => l && REDES.lista && ensaya('redes', () => { const c = camRedes(t); REDES.mod.pinta({ t, camara: sinDes(c), luz: c.luz }); }));
+const delLab = () => l && ensaya('lab', () => { const o = { ...camara(4.8), separa: 300, velo: .5 }; o.luz = l.suelo(o, 0, 0, PEPPER[1]); l.pinta([o]); });
+const delMapa = hs => hs.map(h => async () => { if (!F || !ON('mapa') || (E.v > .55 && E.v < 1.95)) return; trazos(h, '.004'); await cuadros(2); INI.f = ''; trazos(E.v); });
+const PRUEBAS = [
+  { h: [-2, -1, 0], y: [...delSimbolo([.2, .5, .85]), ...deCanaima([0, .25, .45, .72, .9])] },
+  { h: [.7, 1.6], y: delMapa([.72, .82, 1.3, 1.6, 1.72]) },
+  { h: [2.4, 4.3, 5.9], y: [...deEscena('edificio', [.5]), ...deEscena('tarjeta', [.5]), ...deEscena('ventanas', [.04, .35, .75]), ...deEscena('edificio', [.5], { tramo: 'pasillo' })] },
+  { h: [3.5], y: deEscena('gpu', [.02, .07, .2, .6]) },
+  { h: [5.3, 6.4], y: [...delRobot([.1, .5, .9]), delLab, ...deRedes([.1, .55, .9])] },
+  { h: [6.8], y: deEscena('samsam', [.2, .5, .9]) },
+  { h: [7.4], y: deEscena('creditop', [.3, .7, .95]) },
+];
+async function calienta(vez, falta) {
+  if (sinTarjeta()) return;
+  E.tibio &= 2;
+  const L = PRUEBAS.flatMap(g => g.y.map(y => ({ h: g.h, y })));
+  while (L.length) {
+    await aLaVista(); await quieta(); await new Promise(libre); if (vez !== armaN || !anima()) return;
+    if (!sinMover()) { await cuadros(1); continue; }
+    const o = L.reduce((a, b) => falta(b) < falta(a) ? b : a); L.splice(L.indexOf(o), 1);
+    window.ESCENAS_ARMANDO = true; await o.y(); await acaba(); if (vez !== armaN) return; window.ESCENAS_ARMANDO = false;
+  }
+  E.tibio |= 1; if (!(navigator.connection && navigator.connection.saveData)) yaTibias();
+}
+async function calientaApps() {
+  if (sinTarjeta()) return;
+  const L = [.03, .1, .17, .24, .31, .4, .5, .6, .7, .8, .9, .985];
+  while (L.length && !(PRO.op > 0)) { await aLaVista(); await quieta(); await new Promise(libre); if (!sinMover()) { await cuadros(1); continue; } if (PRO.op > 0) break;
+    PRO.mod.pinta(L.shift()); PRO.f = ''; await createImageBitmap($('canvas', PRO.el), 0, 0, 1, 1).then(b => b.close(), () => {}); await acaba(); }
+  E.tibio |= 2;
+}
 let armaN = 0;
 function arma() {
   window.ESCENAS_ARMANDO = true; setTimeout(() => { window.ESCENAS_ARMANDO = false; }, 20000);
@@ -477,7 +532,7 @@ function arma() {
     () => trae('redes3d', () => { if (ON('tesis')) REDES.mod = con('redes', () => Redes3D(lienzo, { datos: D.redes, transparente: true, gl: MESA.g })); cola = cola.then(mio(() => REDES.mod && REDES.mod.prepara())).then(mio(ok => { REDES.lista = !!REDES.mod && ok !== false; }), () => {}).then(mio(fin)); }),
     () => trae('samsam3d', crea('samsam')),
     () => trae('creditop3d', crea('creditop')),
-    () => { E.armado = true; window.ESCENAS_ARMANDO = false; },
+    () => { E.armado = true; window.ESCENAS_ARMANDO = false; calienta(vez, falta); },
   ].map(seguro);
   const GR = [{ p: 'portada', h: [-2, -1, 0, 1, 8.2, 9.5], i: [1, 2] }, { p: 'andes', h: [2.4, 4.3, 5.9], i: [3] }, { p: 'tienda', h: [3.5], i: [4] }, { p: 'robot', h: [5.3, 6.4], i: [5, 6, 7, 8, 9, 10] }, { p: 'samsam', h: [6.8], i: [11] }, { p: 'creditop', h: [7.4], i: [12] }];
   if (pasos.length !== 14) throw new Error('el orden de arma() no corresponde a sus pasos');
