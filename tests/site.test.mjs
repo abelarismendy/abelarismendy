@@ -131,6 +131,12 @@ test("la portada reserva el alto de las apps, para que ir directo al final llegu
   assert.match(rule[1], /height: ?300svh/);
 });
 
+test("el final de la portada enlaza el CV, LinkedIn y GitHub", () => {
+  const ending = read("index.html").match(/<section[^>]*id="cierre"[\s\S]*?<\/section>/)?.[0] ?? "";
+  for (const href of ["/inicio/Abel-Arismendy-CV.pdf", "https://www.linkedin.com/in/abelarismendy/", "https://github.com/abelarismendy"])
+    assert.ok(ending.includes(`href="${href}"`), href);
+});
+
 test("los archivos de la portada se pueden guardar un año: cambian de dirección al cambiar", () => {
   const { headers } = JSON.parse(readFileSync("vercel.json", "utf8"));
   assert.ok(headers.some(({ source, headers: h }) => source.startsWith("/inicio/") && h.some(({ value }) => /immutable/.test(value))));
