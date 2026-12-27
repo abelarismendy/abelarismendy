@@ -38,7 +38,7 @@ vec3 col=vec3(.012,.012,.018)+vec3(.42,.38,.62)*c*(.10+.32*d)*brillo;o=vec4(col*
     listo: () => !paralelo || (g.getProgramParameter(cara, paralelo.COMPLETION_STATUS_KHR) && g.getProgramParameter(lin, paralelo.COMPLETION_STATUS_KHR)),
     mide() { tam = [canvas.clientWidth, canvas.clientHeight]; },
     calidad: 1,
-    medida(o) { if (!tam) this.mide(); const dpr = Math.min(window.devicePixelRatio || 1, tam[0] < tam[1] ? 2 : 1.5, Math.sqrt(2.5e6 / (tam[0] * tam[1] || 1))) * this.calidad, w = Math.floor(tam[0] * dpr), h = Math.floor(tam[1] * dpr), f = Math.min(w, h * 1.6); return { dpr, w, h, ex: f / w * o.zoom, ey: f / h * o.zoom }; },
+    medida(o) { if (!tam) this.mide(); const dpr = Math.min(window.devicePixelRatio || 1, tam[0] < tam[1] ? 2 : 1.5, Math.sqrt(2.5e6 / (tam[0] * tam[1] || 1))) * (window.ESCENAS_NITIDO || this.calidad), w = Math.floor(tam[0] * dpr), h = Math.floor(tam[1] * dpr), f = Math.min(w, h * 1.6); return { dpr, w, h, ex: f / w * o.zoom, ey: f / h * o.zoom }; },
     pantalla(o, p) { const R = M[o.m].R, m = this.medida(o), d = o.des || [0, 0], dx = p[0] - o.mira[0], dz = p[2] - o.mira[2], c = Math.cos(o.az), s = Math.sin(o.az); return [(dx * c + dz * s) * m.ex / R + d[0], ((p[1] - o.mira[1]) * Math.cos(o.el) - (dz * c - dx * s) * Math.sin(o.el)) * m.ey / R + d[1]]; },
     suelo(o, sx, sy, y) { const R = M[o.m].R, m = this.medida(o), d = o.des || [0, 0], ax = (sx - d[0]) * R / m.ex, ay = y - o.mira[1], az = (ay * Math.cos(o.el) - (sy - d[1]) * R / m.ey) / Math.sin(o.el), c = Math.cos(o.az), s = Math.sin(o.az); return [ax * c - az * s + o.mira[0], y, ax * s + az * c + o.mira[2]]; },
     pinta(vistas) {

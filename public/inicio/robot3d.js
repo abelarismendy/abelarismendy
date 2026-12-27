@@ -47,15 +47,17 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
       base:mezcla(.14,.2,abre)+.11*intermedio+.07*reencuadre,grosor:1-.32*reencuadre,solido
     };
   }
-  let inicializacion, dibuja, pendiente, pausaHasta=0;
+  let inicializacion, dibuja, pendiente, pausaHasta=0, murio=false;
+  canvas.addEventListener('webglcontextlost',()=>{murio=true},{once:true});
   function desplaza(){pausaHasta=performance.now()+130}
   function descanso(){const desde=performance.now();
-    return new Promise(ok=>{
+    return new Promise((ok,no)=>{
+      const fin=()=>pausaHasta>performance.now()&&performance.now()-desde<34?revisa():murio?no(Error('contexto perdido')):ok();
       function revisa(){
         const demora=pausaHasta-performance.now();
         if(demora>0&&performance.now()-desde<34){setTimeout(revisa,demora+1);return}
-        if(window.requestIdleCallback)requestIdleCallback(()=>pausaHasta>performance.now()&&performance.now()-desde<34?revisa():ok(),{timeout:60});
-        else setTimeout(()=>pausaHasta>performance.now()&&performance.now()-desde<34?revisa():ok(),14);
+        if(window.requestIdleCallback)requestIdleCallback(fin,{timeout:60});
+        else setTimeout(fin,14);
       }
       revisa();
     });
@@ -132,7 +134,7 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
       if(cambio){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);respaldo()}
       return;
     }
-    escala=Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*calidad;
+    escala=Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*(window.ESCENAS_NITIDO||calidad);
     const clave=JSON.stringify([w,h,escala,o]);
     const solo=o.solo||o.camara?.solo,solido=o.solido||o.camara?.solido;
     if(!cambio&&!externo&&clave===ultimo&&anteriorSolo===solo&&anteriorSolido===solido)return;
@@ -143,9 +145,9 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
     if(canvas.style.background!==fondoInicial)canvas.style.background=fondoInicial;
     requestAnimationFrame(()=>{
       if(document.hidden||canvas[turno]!==pinta)return;
-      lentos=window.ESCENAS_ARMANDO?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
+      lentos=window.ESCENAS_ARMANDO||window.ESCENAS_NITIDO>=1?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
       if(lentos>=10){
-        if(calidad<1)fijo=true;else calidad=.68;
+        if(calidad<1)fijo=true;else{calidad=.68;window.ESCENAS_BAJA=true}
         lentos=0;
       }
     });
@@ -159,11 +161,11 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
   return {pinta,prepara,camara,radio:R};
   function densidad(){return escala}
   async function iniciar(){
-  const sala=await Laboratorio(canvas,lab);
+  const pideSala=Laboratorio(canvas,lab);
   const local=[];
   for(let i=0;i<nuestro.v.length;i+=3) local.push(...mundo(...nuestro.v.slice(i,i+3)).map(x=>+x.toFixed(3)));
-  const figura=await Laboratorio(canvas,{...nuestro,v:local},sala.radio);
-  const estudio=await programa(`
+  const pideFigura=pideSala.then(sala=>Laboratorio(canvas,{...nuestro,v:local},sala.radio));
+  const pideEstudio=programa(`
     layout(location=0) in vec3 p;
     layout(location=1) in vec3 n;
     layout(location=2) in float material;
@@ -252,10 +254,10 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
       float intensidad=(.18*c+.145*exp(-d*d*.42))*sombra*halo;
       return vec4(vec3(.66,.57,1.)*intensidad,intensidad);
     }`;
-  const alumbra=await programa(quad,halo+`
+  const pideAlumbra=programa(quad,halo+`
     out vec4 color;
     void main(){color=brillo((gl_FragCoord.xy-suelo.xy)/suelo.z);}`);
-  const compone=await programa(quad,halo+`
+  const pideCompone=programa(quad,halo+`
     in vec2 uv;
     uniform sampler2D A,B;
     uniform float m,modo,opaco;
@@ -273,6 +275,7 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
       if(halo>0.)k+=(1.-k.a)*brillo(p);
       color=vec4(k.rgb,mix(k.a,1.,opaco));
     }`);
+  const [sala,figura,estudio,alumbra,compone]=await Promise.all([pideSala,pideFigura,pideEstudio,pideAlumbra,pideCompone]);
   await descanso();
   function bytes(a){
     const texto=atob(a), resultado=new Uint8Array(texto.length);
@@ -424,10 +427,10 @@ async function Laboratorio(canvas, D, radio) {
 precision highp float;uniform vec4 q;uniform vec3 mira;uniform vec2 esc;uniform float R,separa,sesgo;
 vec4 cam(vec3 p){p-=mira;vec3 a=vec3(p.x*q.x+p.z*q.y,p.y,-p.x*q.y+p.z*q.x);vec3 v=vec3(a.x,a.y*q.z-a.z*q.w,a.y*q.w+a.z*q.z)/R;return vec4(v.xy*esc,-v.z*.3,1.);}
 float cae(vec3 p,vec3 luz,float al){return pow(1.-clamp(distance(p,luz)/al,0.,1.),2.2);}\n`;
-  const cara = await compilar(comun + `in vec3 p;in vec3 nn;in float s;out vec3 w,m;void main(){w=p+vec3(0,s*separa,0);m=nn;gl_Position=cam(w);gl_Position.z+=.0009*sesgo;}`,
-    comun + `in vec3 w,m;uniform vec3 luz;uniform float al,brillo;out vec4 o;void main(){vec3 N=normalize(m);vec3 L=normalize(luz-w);float c=cae(w,luz,al);float d=abs(dot(N,L));vec3 k=vec3(.012,.012,.018)+vec3(.42,.38,.62)*c*(.10+.32*d)*brillo;o=vec4(k,1.);}`);
-  const lin = await compilar(comun + `in vec2 e;in vec3 a,b;in float s;uniform vec2 px;uniform float g;out vec3 w;out float x;void main(){vec3 u=vec3(0,s*separa,0);vec4 A=cam(a+u),B=cam(b+u);vec2 d=(B.xy-A.xy)/px;float l=length(d);vec2 t=l>0.?d/l:vec2(1,0);vec2 nn=vec2(-t.y,t.x);vec4 P=mix(A,B,e.x);P.xy+=(nn*e.y*(g*.5+.6)+t*(e.x-.5)*g)*px;P.z-=.0004*sesgo;gl_Position=P;w=mix(a,b,e.x)+u;x=e.y*(g*.5+.6);}`,
-    comun + `in vec3 w;in float x;uniform vec3 luz;uniform float al,brillo,g,base;out vec4 o;void main(){float c=cae(w,luz,al);vec3 k=mix(vec3(.62,.60,.78),mix(vec3(.784,.729,1.),vec3(1.),smoothstep(.45,1.,c)),smoothstep(0.,.35,c));float al2=clamp(base+c*1.5*brillo,0.,1.)*clamp(g*.5+.6-abs(x),0.,1.);o=vec4(k*al2,al2);}`);
+  const [cara, lin] = await Promise.all([compilar(comun + `in vec3 p;in vec3 nn;in float s;out vec3 w,m;void main(){w=p+vec3(0,s*separa,0);m=nn;gl_Position=cam(w);gl_Position.z+=.0009*sesgo;}`,
+    comun + `in vec3 w,m;uniform vec3 luz;uniform float al,brillo;out vec4 o;void main(){vec3 N=normalize(m);vec3 L=normalize(luz-w);float c=cae(w,luz,al);float d=abs(dot(N,L));vec3 k=vec3(.012,.012,.018)+vec3(.42,.38,.62)*c*(.10+.32*d)*brillo;o=vec4(k,1.);}`),
+  compilar(comun + `in vec2 e;in vec3 a,b;in float s;uniform vec2 px;uniform float g;out vec3 w;out float x;void main(){vec3 u=vec3(0,s*separa,0);vec4 A=cam(a+u),B=cam(b+u);vec2 d=(B.xy-A.xy)/px;float l=length(d);vec2 t=l>0.?d/l:vec2(1,0);vec2 nn=vec2(-t.y,t.x);vec4 P=mix(A,B,e.x);P.xy+=(nn*e.y*(g*.5+.6)+t*(e.x-.5)*g)*px;P.z-=.0004*sesgo;gl_Position=P;w=mix(a,b,e.x)+u;x=e.y*(g*.5+.6);}`,
+    comun + `in vec3 w;in float x;uniform vec3 luz;uniform float al,brillo,g,base;out vec4 o;void main(){float c=cae(w,luz,al);vec3 k=mix(vec3(.62,.60,.78),mix(vec3(.784,.729,1.),vec3(1.),smoothstep(.45,1.,c)),smoothstep(0.,.35,c));float al2=clamp(base+c*1.5*brillo,0.,1.)*clamp(g*.5+.6-abs(x),0.,1.);o=vec4(k*al2,al2);}`)]);
   const T = D.t.length, P = new Float32Array(T * 3), N = new Float32Array(T * 3), Q = new Float32Array(T);
   for (let i = 0; i < T; i += 3) { if(i%12000===0)await descanso(); const [a, b, c] = [0, 1, 2].map(j => D.t[i + j] * 3); const u = [0, 1, 2].map(k => V[b + k] - V[a + k]), v = [0, 1, 2].map(k => V[c + k] - V[a + k]); const m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; [a, b, c].forEach((q, j) => { for (let k = 0; k < 3; k++) { P[(i + j) * 3 + k] = V[q + k]; N[(i + j) * 3 + k] = m[k]; } Q[i + j] = piso[q / 3]; }); }
   const E = D.e.length / 2, LA = new Float32Array(E * 7); for (let i = 0; i < E; i++) { const a = D.e[i * 2], b = D.e[i * 2 + 1]; for (let k = 0; k < 3; k++) { LA[i * 7 + k] = V[a * 3 + k]; LA[i * 7 + 3 + k] = V[b * 3 + k]; } LA[i * 7 + 6] = piso[a]; }

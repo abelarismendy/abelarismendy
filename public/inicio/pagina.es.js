@@ -1,7 +1,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const raiz = document.documentElement, calma = matchMedia('(prefers-reduced-motion: reduce)');
 const anima = () => raiz.classList.contains('anima');
-const RUTAS = {"OASIS_imagotipo-gradient-white.svg":"/inicio/OASIS_imagotipo-gradient-white.svg?v=1503d9c701","OASIS_isotipo-gradient-17.svg":"/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a","agentes.svg":"/inicio/agentes.svg?v=584e18874b","arismendy-store-simbolo.png":"/inicio/arismendy-store-simbolo.png?v=bb72324b28","canaima.webp":"/inicio/canaima.webp?v=49440066ca","codigo.svg":"/inicio/codigo.svg?v=393d79918b","colivri-celular.webp":"/inicio/colivri-celular.webp?v=6aee09118f","colivri.webp":"/inicio/colivri.webp?v=8196185a5b","creditop-capas.webp":"/inicio/creditop-capas.webp?v=a209559cf1","creditop-componentes.webp":"/inicio/creditop-componentes.webp?v=43b02dcc3a","creditop-isotipo.svg":"/inicio/creditop-isotipo.svg?v=5fd78ad6d2","creditop-telefono.webp":"/inicio/creditop-telefono.webp?v=f58e2778c9","dinero.svg":"/inicio/dinero.svg?v=bdefd25ed6","edificio.webp":"/inicio/edificio.webp?v=9621a0afa3","gpu.webp":"/inicio/gpu.webp?v=63a0608d35","imagine-favicon.ico":"/inicio/imagine-favicon.ico?v=cde12f64d0","inter-latin-opsz.woff2":"/inicio/inter-latin-opsz.woff2?v=bedb874fcb","pepper.svg":"/inicio/pepper.svg?v=2c18d09177","redes-barrido.webp":"/inicio/redes-barrido.webp?v=1045c5d079","redes-vertical.webp":"/inicio/redes-vertical.webp?v=d07ef724d9","robot-real.webp":"/inicio/robot-real.webp?v=df0c7ce77f","samsam-icon.png":"/inicio/samsam-icon.png?v=4572ac0ee7","samsam.webp":"/inicio/samsam.webp?v=bce3688cf3","simbolo.webp":"/inicio/simbolo.webp?v=adc7faa221","uniandes-escudo.svg":"/inicio/uniandes-escudo.svg?v=ce837067f9","m-redes":"/inicio/datos-redes.js?v=62ea39f4d6","m-colivri":"/inicio/datos-colivri.js?v=100ced89b9","m-real":"/inicio/datos-real.js?v=5b22ccbcb0","m-nuestro":"/inicio/datos-nuestro.js?v=76cd16632c","canaima3d":"/inicio/canaima3d.js?v=c0aa047e2c","simbolo3d":"/inicio/simbolo3d.js?v=7b333510bc","samsam3d":"/inicio/samsam3d.js?v=f17b909732","edificio3d":"/inicio/edificio3d.js?v=fa4a7318dd","gpu3d":"/inicio/gpu3d.js?v=7c2f74926b","creditop3d":"/inicio/creditop3d.js?v=1578d4df58","lab3d":"/inicio/lab3d.js?v=7e963c39b0","redes3d":"/inicio/redes3d.js?v=71d3597d7c","robot3d":"/inicio/robot3d.js?v=e7fe972703","apps":"/inicio/apps.js?v=08c8f2017d"}, cargas = {}, fallo = {};
+const RUTAS = {"OASIS_imagotipo-gradient-white.svg":"/inicio/OASIS_imagotipo-gradient-white.svg?v=1503d9c701","OASIS_isotipo-gradient-17.svg":"/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a","agentes.svg":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyLjUiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjUyIiByPSIyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEyLjUiLz48Y2lyY2xlIGN4PSI3MCIgY3k9IjMwIiByPSIxNC41IiBmaWxsPSIjMDAwIi8+PGNpcmNsZSBjeD0iNzAiIGN5PSIzMCIgcj0iOS41IiBmaWxsPSIjZjZiNjU2Ii8+PC9zdmc+Cg==","arismendy-store-simbolo.png":"/inicio/arismendy-store-simbolo.png?v=bb72324b28","canaima.webp":"/inicio/canaima.webp?v=49440066ca","codigo.svg":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyLjUiIGZpbGw9IiMwMDAiLz48ZyBmaWxsPSIjZmZmIj48cmVjdCB4PSIyNSIgeT0iMjUiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxMi41IiByeD0iNi4yNSIvPjxyZWN0IHg9IjI1IiB5PSI0NCIgd2lkdGg9IjUwIiBoZWlnaHQ9IjEyLjUiIHJ4PSI2LjI1Ii8+PHJlY3QgeD0iMjUiIHk9IjYzIiB3aWR0aD0iNTAiIGhlaWdodD0iMTIuNSIgcng9IjYuMjUiLz48L2c+PGNpcmNsZSBjeD0iNzAiIGN5PSIzMCIgcj0iMTQuNSIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iMzAiIHI9IjkuNSIgZmlsbD0iI2Y2YjY1NiIvPjwvc3ZnPgo=","colivri-celular.webp":"/inicio/colivri-celular.webp?v=6aee09118f","colivri.webp":"/inicio/colivri.webp?v=8196185a5b","creditop-capas.webp":"/inicio/creditop-capas.webp?v=a209559cf1","creditop-componentes.webp":"/inicio/creditop-componentes.webp?v=43b02dcc3a","creditop-isotipo.svg":"/inicio/creditop-isotipo.svg?v=5fd78ad6d2","creditop-telefono.webp":"/inicio/creditop-telefono.webp?v=f58e2778c9","dinero.svg":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyLjUiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNMzAgMjdhNSA1IDAgMCAxIDUtNWgzMGE1IDUgMCAwIDEgNSA1djUybC02LjY3LTUtNi42NiA1LTYuNjctNS02LjY3IDUtNi42Ni01LTYuNjcgNXoiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMzkuNSA0OGgyMU0zOS41IDYwLjVoMTIiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSI2LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iMzAiIHI9IjE0LjUiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSI3MCIgY3k9IjMwIiByPSI5LjUiIGZpbGw9IiNmNmI2NTYiLz48L3N2Zz4K","edificio.webp":"/inicio/edificio.webp?v=9621a0afa3","gpu.webp":"/inicio/gpu.webp?v=63a0608d35","imagine-favicon.ico":"/inicio/imagine-favicon.ico?v=cde12f64d0","inter-latin-opsz.woff2":"/inicio/inter-latin-opsz.woff2?v=bedb874fcb","pepper.svg":"/inicio/pepper.svg?v=2c18d09177","redes-barrido.webp":"/inicio/redes-barrido.webp?v=1045c5d079","redes-vertical.webp":"/inicio/redes-vertical.webp?v=d07ef724d9","robot-real.webp":"/inicio/robot-real.webp?v=df0c7ce77f","samsam-icon.png":"/inicio/samsam-icon.png?v=4572ac0ee7","samsam.webp":"/inicio/samsam.webp?v=bce3688cf3","simbolo.webp":"/inicio/simbolo.webp?v=adc7faa221","uniandes-escudo.svg":"/inicio/uniandes-escudo.svg?v=ce837067f9","m-redes":"/inicio/datos-redes.js?v=62ea39f4d6","m-colivri":"/inicio/datos-colivri.js?v=100ced89b9","m-real":"/inicio/datos-real.js?v=5b22ccbcb0","m-nuestro":"/inicio/datos-nuestro.js?v=76cd16632c","canaima3d":"/inicio/canaima3d.js?v=d548d3c677","simbolo3d":"/inicio/simbolo3d.js?v=d27ea7dc31","samsam3d":"/inicio/samsam3d.js?v=f0d9e8cf4a","edificio3d":"/inicio/edificio3d.js?v=06dc6c6e57","gpu3d":"/inicio/gpu3d.js?v=8c5927afb7","creditop3d":"/inicio/creditop3d.js?v=c3bddaef74","lab3d":"/inicio/lab3d.js?v=01b388d3d6","redes3d":"/inicio/redes3d.js?v=38042edb78","robot3d":"/inicio/robot3d.js?v=7b41b54719","apps":"/inicio/apps.js?v=08c8f2017d"}, cargas = {}, fallo = {};
 const espera = (ms, deja) => new Promise(si => { const ya = red => { clearTimeout(r); removeEventListener('online', con); si(red); }, con = () => ya(true), r = setTimeout(ya, ms, false); addEventListener('online', con); if (deja) deja.then(() => ya(false)); }), tras = veces => Math.min(30000, 1000 * 2 ** veces);
 const ATASCO = 8000;
 function baja(u, veces) {
@@ -22,7 +22,7 @@ const entre = (a, b, k) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k
 const rots = [0, 1, 2, 3].map(i => ({ el: $('#rot-' + i), f: '' }));
 const escena = $('.escena');
 const lamp = $('#lamp'), lienzo = $('#lienzo'), trazo = $('#trazo'), marca = $('#marca');
-const E = { baja: 1, lentos: 0, fijo: false, res: '', en2: '', velo2: '', armado: false, y: scrollY, ys: scrollY, t: 0, raf: 0, vw: 1, vh: 1, medir: true, rodo: 0, luz: '', lx: 0, ly: 0, firma: '', pintado: false, traza: '' };
+const E = { tibio: 0, baja: 1, lentos: 0, fijo: false, res: '', en2: '', velo2: '', armado: false, y: scrollY, ys: scrollY, t: 0, raf: 0, vw: 1, vh: 1, medir: true, rodo: 0, luz: '', lx: 0, ly: 0, firma: '', pintado: false, traza: '' };
 const pag = el => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + E.y, w: r.width, h: r.height }; };
 const piezas = $$('.pz').map(el => ({ el, pega: $('.pega', el), dice: $('.dice', el), w: +el.dataset.w, entra: +el.dataset.entra || +el.dataset.w - .15, entraM: el.dataset.entraM ? +el.dataset.entraM : null, sale: (el.dataset.sale || (+el.dataset.w + .64) + ',' + (+el.dataset.w + .86)).split(',').map(Number), dsale: el.dataset.diceSale ? el.dataset.diceSale.split(',').map(Number) : null, pies: $$('.pie', el).map(q => ({ el: q, de: q.dataset.de ? +q.dataset.de : -9, a: q.dataset.a ? +q.dataset.a : 99, o: -1 })), top: 0, h: 1, X: 0, alto: 0, s: 0, e: 0, op: -1, opie: -1 }));
 const PARTES = [{"n":"portada","c":-2,"escena":true},{"n":"canaima","c":-1,"texto":1,"escena":true},{"n":"diseno","c":0,"texto":2},{"n":"mapa","c":1,"texto":3,"escena":true},{"n":"andes","c":2,"texto":4,"escena":true,"tarjeta":true},{"n":"tienda","c":3,"texto":5,"escena":true},{"n":"oasis","c":4,"texto":6,"ventanas":true},{"n":"robot","c":5,"texto":7,"escena":true,"pasillo":true},{"n":"tesis","c":6,"texto":8,"escena":true},{"n":"samsam","c":6.8,"pausa":true,"sigue":6.92,"texto":9,"escena":true},{"n":"creditop","c":7,"texto":10,"escena":true},{"n":"apps","c":8,"texto":11,"escena":true},{"n":"cierre","c":9,"escena":true},{"n":"pie"}];
@@ -35,6 +35,8 @@ const suelto = (tau, eps) => { const o = { v: 0, meta: 0, tau, eps }; sueltos.pu
 const M = { on: suelto(220, .003), x: suelto(90, .3), y: suelto(90, .3) };
 const correo = { p: [0, 0], arriba: 0 };
 const GL = { antialias: true, alpha: true, premultipliedAlpha: true };
+const FINO = 1.5, MOVIDO = .68, enMarcha = () => { window.ESCENAS_NITIDO = GL.antialias ? 0 : MOVIDO; };
+const creaLienzo = () => lienzo.getContext('webgl2', { ...GL, failIfMajorPerformanceCaveat: true }) || (GL.antialias = false, enMarcha(), lienzo.getContext('webgl2', GL));
 const MESA = { c: lienzo, g: null, de: null, tex: new Map() }, VISIBLE = Symbol.for('abel.escena.visible');
 function turno(mesa, quien) {
   const g = mesa.g; if (!g || mesa.de === quien) return;
@@ -45,11 +47,11 @@ function turno(mesa, quien) {
   const t = mesa.tex.get(quien) || []; for (let i = 0; i < 8; i++) { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t[i] || null); }
   g.activeTexture(g.TEXTURE0); mesa.de = quien;
 }
+function olvidan() { lienzo[VISIBLE] = null; ROBOT.firma = REDES.firma = E.firma = INI.firma = SIM.f = FIN.f = ''; if (SIM.mod) SIM.mod.olvida(); for (const k in ESCENAS) ESCENAS[k].firma = ''; }
 function toma(quien, estado = quien) {
   turno(MESA, estado); if (E.en === quien) return; if (!E.en && Math.abs(E.y - E.ys) < 2) llega(); E.en = quien;
   const g = MESA.g; if (g && !g.isContextLost()) { g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); }
-  lienzo.style.background = ''; lienzo[VISIBLE] = null; lienzo.style.visibility = 'visible';
-  ROBOT.firma = REDES.firma = E.firma = INI.firma = SIM.f = ''; if (SIM.mod) SIM.mod.olvida(); for (const k in ESCENAS) ESCENAS[k].firma = '';
+  lienzo.style.background = ''; lienzo.style.visibility = 'visible'; olvidan();
 }
 let llegaT = 0;
 function llega() { if (!E.fija) E.bg = resp.style.background = 'none';
@@ -86,13 +88,25 @@ function comienzo(v) {
     else if (!SIM.mod && INI.mod && INI.lista && v > -1.14) { E.ini = true; toma('canaima'); muestra(sm(-1.14, -1.02, v)); const f = '0' + tam; if (f !== INI.firma) { INI.firma = f; INI.mod.pinta({ t: 0 }); } }
   } else if (v < 1.3 && INI.mod && INI.lista) { E.ini = true; toma('canaima'); muestra(1); const f = t.toFixed(4) + tam; if (f !== INI.firma) { INI.firma = f; INI.mod.pinta({ t }); } }
   if (!E.ini && (E.en === 'canaima' || E.en === 'simbolo')) calla();
+  const { s, k1, k2 } = trazos(v);
+  enciende(sm(HM.ven[1] - .03, HM.ven[1] + .01, v), sm(HM.col[1] - .03, HM.col[1] + .01, v));
+  if (v <= .6) return entre(F.ini.pc, C.V, sm(.36, .6, v));
+  if (v <= HM.baja[0]) return enCurva(k1);
+  if (v <= HM.ven[0]) return entre(C.B, M.ruta[0], sm(HM.baja[0], HM.baja[1], v));
+  if (v <= HM.sube[0]) return enRuta(s);
+  if (v <= HM.otra[0]) return entre(M.ruta[M.ruta.length - 1], C.V, sm(HM.sube[0], HM.sube[1], v));
+  if (v <= HM.fin[0]) return enCurva(k2);
+  return entre(C.B, F.piso3, sm(HM.fin[0], 1.96, v));
+}
+function trazos(v, tenue = '') {
+  const t = tCanaima(v), C = F.cv, M = F.mapa;
   const fin = 1 - sm(HM.fin[0], HM.fin[1], v), ve = sm(.68, .727, t) * fin, traza = sm(.709, .755, t), k1 = sm(.753, .843, t), k2 = sm(HM.otra[0], HM.otra[1], v);
   const man = sm(.71, .744, t) * (1 - sm(.85, .91, t)), r2 = sm(.742, .755, t), otra = v > 1.4, pk = otra ? k2 : k1;
   const pop = otra ? sm(HM.otra[0] - .02, HM.otra[0] + .01, v) * (1 - sm(HM.otra[1] - .01, HM.otra[1] + .03, v)) : sm(.751, .764, t) * (1 - sm(.84, .863, t));
   const s = sMapa(v), cola = Math.min(s, M.punta * (1 - sm(HM.col[1] - .03, HM.col[1] + .02, v))), vm = v >= HM.ven[0] && ON('mapa') ? fin : 0;
-  const f = [ve.toFixed(2), traza.toFixed(3), man.toFixed(2), r2.toFixed(2), pk.toFixed(4), pop.toFixed(2), s.toFixed(1), cola.toFixed(1), vm.toFixed(2), tam].join();
+  const f = [tenue, ve.toFixed(2), traza.toFixed(3), man.toFixed(2), r2.toFixed(2), pk.toFixed(4), pop.toFixed(2), s.toFixed(1), cola.toFixed(1), vm.toFixed(2), E.vw + 'x' + E.vh].join();
   if (f !== INI.f) { INI.f = f;
-    TI.svg.style.display = ve > 0 ? 'block' : 'none'; TI.svg.style.visibility = ve > 0 ? 'visible' : 'hidden';
+    TI.svg.style.opacity = tenue; TI.svg.style.display = ve > 0 ? 'block' : 'none'; TI.svg.style.visibility = ve > 0 ? 'visible' : 'hidden';
     if (ve > 0) {
       TI.cv.style.opacity = ve.toFixed(2); TI.ct.style.strokeDashoffset = (1 - traza).toFixed(3); TI.ct.style.visibility = traza > 0 ? 'inherit' : 'hidden';
       TI.cm.style.opacity = man.toFixed(2); TI.r2.style.opacity = r2.toFixed(2);
@@ -103,14 +117,7 @@ function comienzo(v) {
         TI.mp.style.visibility = TI.mh.style.visibility = cola > .5 ? 'inherit' : 'hidden'; }
     }
   }
-  enciende(sm(HM.ven[1] - .03, HM.ven[1] + .01, v), sm(HM.col[1] - .03, HM.col[1] + .01, v));
-  if (v <= .6) return entre(F.ini.pc, C.V, sm(.36, .6, v));
-  if (v <= HM.baja[0]) return enCurva(k1);
-  if (v <= HM.ven[0]) return entre(C.B, M.ruta[0], sm(HM.baja[0], HM.baja[1], v));
-  if (v <= HM.sube[0]) return enRuta(s);
-  if (v <= HM.otra[0]) return entre(M.ruta[M.ruta.length - 1], C.V, sm(HM.sube[0], HM.sube[1], v));
-  if (v <= HM.fin[0]) return enCurva(k2);
-  return entre(C.B, F.piso3, sm(HM.fin[0], 1.96, v));
+  return { s, k1, k2 };
 }
 const GRIS = { el: null, de: null }, H1 = $('.portada h1');
 function enciende(v, k) {
@@ -198,7 +205,6 @@ const ESCENAS = {
     img: t => t < .5 ? 'creditop-telefono.webp' : t < .76 ? 'creditop-capas.webp' : 'creditop-componentes.webp', alta: ALTA, tras: ritmoCreditop, fuera: sinCreditop },
 };
 for (const k in ESCENAS) Object.assign(ESCENAS[k], { mod: null, lista: false, cayo: false, firma: '', dentro: false });
-if (RUTAS) for (const k in ESCENAS) { const e = ESCENAS[k]; if (e.parte) cerca(e.parte, 3).then(() => { try { new Image().src = rec(e.img(0)); } catch (x) {} }); }
 const cae = k => { ESCENAS[k].cayo = true; pide(); };
 const resp = $('#resp'), RESP_ROBOT = ['right 9vw top / auto 62vh', 'center 3vh / auto 32vh'];
 function escenas(v) {
@@ -261,9 +267,18 @@ const VISTAS = {
 };
 const PRO = { el: $('#propios'), mod: null, s: 0, rec: 1, f: '', op: -1, lista: false };
 const debajo = () => new Promise(si => { const mira = () => { if (!PRO.el.classList.contains('al-no') || PRO.el.getBoundingClientRect().top >= innerHeight) { removeEventListener('scroll', mira); si(); } }; addEventListener('scroll', mira, { passive: true }); mira(); });
-const armaPropios = veces => carga('apps').then(debajo).then(() => { PRO.el.classList.remove('al-no'); PRO.mod = AppsLuces(PRO.el, {"frase":"y para mí hago apps que *llevan mis cuentas,* *me dicen qué agente me necesita* y *revisan mi código y el del equipo.*","alt":["App que lleva mis cuentas","App que me dice qué agente me necesita","App que revisa mi código y el del equipo"],"finanzas":{"que":"Registra lo que entiende y pregunta el resto.","pregunta":"*$48.000 a Mateo R.* ¿Qué fue esto?","opcion":["Cena compartida","Devolución"],"resultado":"Guardado en Comida."},"agentes":{"resumen":"12 terminaron, 1 falló, 1 te necesita.","pregunta":"Agente de facturas: Una pantalla todavía usa el campo viejo. ¿La actualizo también?","opcion":["Sí, actualízala","Déjala así"],"resultado":"En eso estoy. Actualizo esa pantalla y repito las pruebas."},"codigo":{"que":"Tres revisiones con IA. A veces solo una ve el error.","iniciales":["MR","JL","AK"],"hallazgo":["Si la fecha queda vacía, el botón de guardar falla.","Al cerrar la ventana se pierde el borrador sin avisar.","Los nombres largos sacan el botón de confirmar de la pantalla."],"sola":"Solo una lo encontró","resultado":"2 comentarios publicados."}}, { recursos: rec(''), ruta: rec }); return PRO.mod.prepara(); }).then(() => { PRO.lista = true; if (!PRO.mod.viva) PRO.el.classList.add('al-no'); remide(); })
+const textosApps = {"en":{"frase":"and for myself, I build apps that *track my money,* *show which agent needs me,* and *check my coworkers' code and mine.*","alt":["App that tracks my money","App that shows which agent needs me","App that checks my coworkers' code and mine"],"finanzas":{"que":"Logs what's clear and asks about the rest.","pregunta":"*$28 to Mateo R.* What is this?","opcion":["Shared dinner","Repayment"],"resultado":"Logged under Dining."},"agentes":{"resumen":"12 finished, 1 failed, 1 needs you.","pregunta":"Invoices agent: One screen still reads the old field. Migrate it too?","opcion":["Migrate it","Keep it"],"resultado":"Running. Updating that screen and re-running tests."},"codigo":{"que":"Three AI reviews. One often catches what two miss.","iniciales":["MR","JL","AK"],"hallazgo":["Empty dates crash the save button.","Closing the window loses the draft without warning.","Long names push the confirm button off screen."],"sola":"Only one model caught this","resultado":"Posted 2 comments."}},"es":{"frase":"y para mí hago apps que *llevan mis cuentas,* *me dicen qué agente me necesita* y *revisan mi código y el del equipo.*","alt":["App que lleva mis cuentas","App que me dice qué agente me necesita","App que revisa mi código y el del equipo"],"finanzas":{"que":"Registra lo que entiende y pregunta el resto.","pregunta":"*$48.000 a Mateo R.* ¿Qué fue esto?","opcion":["Cena compartida","Devolución"],"resultado":"Guardado en Comida."},"agentes":{"resumen":"12 terminaron, 1 falló, 1 te necesita.","pregunta":"Agente de facturas: Una pantalla todavía usa el campo viejo. ¿La actualizo también?","opcion":["Sí, actualízala","Déjala así"],"resultado":"En eso estoy. Actualizo esa pantalla y repito las pruebas."},"codigo":{"que":"Tres revisiones con IA. A veces solo una ve el error.","iniciales":["MR","JL","AK"],"hallazgo":["Si la fecha queda vacía, el botón de guardar falla.","Al cerrar la ventana se pierde el borrador sin avisar.","Los nombres largos sacan el botón de confirmar de la pantalla."],"sola":"Solo una lo encontró","resultado":"2 comentarios publicados."}}};
+function preparaApps() {
+  const mod = PRO.mod = AppsLuces(PRO.el, textosApps[raiz.lang] || textosApps.en, { recursos: rec(''), ruta: rec });
+  return mod.prepara().then(() => {
+    if (PRO.mod !== mod) return;
+    PRO.lista = true; if (!mod.viva) PRO.el.classList.add('al-no'); remide();
+  });
+}
+const armaPropios = veces => carga('apps').then(debajo).then(() => { PRO.el.classList.remove('al-no'); return preparaApps(); }).then(() => { if (PRO.mod.viva) calientaApps(); })
   .catch(e => { PRO.el.classList.add('al-no'); remide(); console.info('sin proyectos:', e.message); if (e.red) espera(tras(veces)).then(() => armaPropios(veces + 1)); });
-if (ON('apps') && raiz.classList.contains('gl')) cerca('apps').then(() => armaPropios(0));
+let yaTibias; const tibias = new Promise(si => { yaTibias = si; });
+if (ON('apps') && raiz.classList.contains('gl')) Promise.race([cerca('apps'), tibias]).then(() => hayGL && armaPropios(0));
 else PRO.el.classList.add('al-no');
 function propios(v) {
   const m = PRO.mod; if (!m || !m.viva) return;
@@ -283,7 +298,15 @@ function cierre(v) {
   if (f === FIN.f) return; FIN.f = f; m.pinta({ t });
 }
 let l = null, F = null;
-const hayGL = raiz.classList.contains('gl');
+let hayGL = raiz.classList.contains('gl');
+function desanima() {
+  for (const p of piezas) { p.op = p.sube = p.od = null; for (const q of p.pies) q.o = null;
+    for (const el of [p.pega, p.dice, ...p.pies.map(q => q.el)]) for (const k of ['opacity', 'visibility', 'transform', 'fontSize']) el.style[k] = ''; }
+  for (const el of [...(GRIS.el || []), ...(CR.b || [])]) { el._q = null; el.style.color = ''; }
+}
+function sin3D() { hayGL = false; armaN++; window.ESCENAS_ARMANDO = false; raiz.classList.remove('gl', 'anima'); PRO.el.classList.add('al-no'); desanima(); try { localStorage.setItem('abel-sin-3d', '1'); } catch (e) {} calla(); remide(); }
+const alPintar = f => { const dos = g => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(g, 0))), P = window.PerformanceObserver; if (!P || !window.requestIdleCallback || !(P.supportedEntryTypes || []).includes('paint')) return dos(f);
+  let va = false; const ya = () => { if (va) return; va = true; o.disconnect(); setTimeout(f, 0); }, o = new P(() => { if (performance.getEntriesByName('first-contentful-paint').length) ya(); }); o.observe({ type: 'paint', buffered: true }); setTimeout(() => dos(ya), 3000); };
 const LADO = 8, N = 9 * LADO + 1;
 const bezier = (a, b, c, d) => Array.from({ length: N }, (_, i) => { const t = i / (N - 1), u = 1 - t; return [u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]; });
 const caja = q => { const o = []; for (let i = 0; i < 9; i++) for (let j = 0; j < LADO; j++) o.push(entre(q[i], q[i + 1], j / LADO)); o.push(q[9]); return o; };
@@ -386,15 +409,18 @@ function cuartos(w, S, L) {
   if (f === E.firma) return;
   E.firma = f; l.pinta(lista);
 }
+const REPOSO = 180;
+function afina() { if (!E.raf && !document.hidden) { window.ESCENAS_NITIDO = GL.antialias ? 1 : FINO; olvidan(); pide(); } }
 function cuadro(ahora) {
-  E.raf = 0;
+  E.raf = 0; clearTimeout(E.afina);
   if (E.t && anima()) mideCuadro(ahora - E.t);
   const paso = E.t ? ahora - E.t : 16, dt = Math.min(100, paso), quieto = calma.matches || paso > 250; E.t = ahora;
   const y = E.y = scrollY;
   if (E.medir) mide();
   if (!E.uno) { E.uno = true; E.ys = y; }
-  E.ys = quieto || Math.abs(y - E.ys) < .4 ? y : E.ys + (y - E.ys) * (1 - Math.exp(-dt / 95));
+  const antes = E.ys; E.ys = quieto || Math.abs(y - E.ys) < .4 ? y : E.ys + (y - E.ys) * (1 - Math.exp(-dt / 95));
   let sigue = E.ys !== y;
+  if (window.ESCENAS_NITIDO >= 1 && (antes !== E.ys || sueltos.some(o => o.meta !== o.v))) enMarcha();
   for (const o of sueltos) { const d = o.meta - o.v; if (!d) continue; if (quieto || Math.abs(d) < o.eps) o.v = o.meta; else { o.v += d * (1 - Math.exp(-dt / o.tau)); sigue = true; } }
   const n = piezas.length, TR = E.tramos; let i = 0; while (i < TR.length - 1 && E.ys >= TR[i + 1].s) i++;
   const tm = TR[i]; let xi = lim((E.ys - tm.s) / tm.len); E.pas = PAS.px > 0 ? (i > PAS.it ? 1 : 0) : -1;
@@ -416,17 +442,23 @@ function cuadro(ahora) {
   if (!VEN) { const o = sm(4.3, 4.42, v) * (1 - sm(4.7, 4.82, v)); logoOasis(null, 1, o); }
   if (M.on.v > 0) L = [mix(L[0], M.x.v, M.on.v), mix(L[1], M.y.v, M.on.v)];
   E.lx = L[0]; E.ly = L[1]; E.w = w;
-  const tr = `translate(${L[0].toFixed(1)}px, ${L[1].toFixed(1)}px)` + (rec !== 1 ? ` scale(${rec.toFixed(3)})` : '');
+  const px = n => +(Math.round(n * devicePixelRatio) / devicePixelRatio).toFixed(3), tr = `translate(${px(L[0])}px, ${px(L[1])}px)` + (rec !== 1 ? ` scale(${rec.toFixed(3)})` : '');
   if (tr !== E.luz) lamp.style.transform = E.luz = tr;
   { const o = anima() ? (sm(-1.3, -1.02, v) * (1 - sm(8.03, 8.11, v)) * (1 - sm(1.89, 1.96, v) * (1 - sm(2.02, 2.16, v))) * (TAR ? 1 - sm(2.7, 2.74, v) * (1 - sm(2.98, 3.06, v)) : 1) * (1 - sm(3.9, 3.98, v) * (1 - sm(5.02, 5.14, v))) * (SAM.on ? 1 - sm(0, .06, E.sam) * (1 - sm(.94, 1, E.sam)) : 1)).toFixed(2) : '1'; if (o !== E.lop) { E.lop = o; lamp.style.opacity = o === '1.00' || o === '1' ? '' : o; } }
   cuartos(w, S, L); resplandor(anima() ? E.velo : 0);
-  if (sigue) pide(); else E.t = 0;
+  if (sigue) pide(); else { E.t = 0; if ((window.ESCENAS_BAJA || !GL.antialias) && !(window.ESCENAS_NITIDO >= 1)) E.afina = setTimeout(afina, REPOSO); }
 }
 const pide = () => { if (!E.raf) E.raf = requestAnimationFrame(cuadro); };
 const remide = () => { E.medir = true; pide(); };
+window.cambiaIdioma = recarga => {
+  GRIS.el = CR.b = null;
+  if (PRO.mod) preparaApps().catch(recarga);
+  E.y = scrollY; mide(); E.uno = false; pide();
+};
 addEventListener('scroll', () => { E.rodo = performance.now(); M.on.meta = 0; pide(); }, { passive: true });
-addEventListener('resize', remide);
-calma.addEventListener('change', () => { raiz.classList.toggle('anima', !calma.matches && hayGL); remide(); });
+let densidad = devicePixelRatio;
+addEventListener('resize', () => { if (raiz.clientWidth === E.vw && (escena.clientHeight || innerHeight) === E.vh && devicePixelRatio === densidad) return; densidad = devicePixelRatio; remide(); });
+calma.addEventListener('change', () => { raiz.classList.toggle('anima', !calma.matches && hayGL); if (!anima()) desanima(); remide(); });
 new ResizeObserver(remide).observe(document.body);
 document.fonts && document.fonts.ready.then(remide);
 addEventListener('pointermove', e => {
@@ -436,48 +468,116 @@ addEventListener('pointermove', e => {
 });
 document.addEventListener('pointerleave', () => { M.on.meta = 0; pide(); });
 function mideCuadro(paso) {
-  if (window.ESCENAS_ARMANDO || paso <= (l && l.calidad < 1 ? 110 : 45) || paso > 400) { E.lentos = 0; return; }
+  if (window.ESCENAS_ARMANDO || window.ESCENAS_NITIDO >= 1 || paso <= (l && l.calidad < 1 ? 110 : 45) || paso > 400) { E.lentos = 0; return; }
   if (++E.lentos < 10) return; E.lentos = 0;
-  if (l && l.calidad === 1) { l.calidad = .68; E.firma = ''; } else if (!E.fijo) { E.fijo = true; E.firma = ''; }
+  if (l && l.calidad === 1) { l.calidad = .68; window.ESCENAS_BAJA = true; E.firma = ''; } else if (!E.fijo) { E.fijo = true; E.firma = ''; }
 }
-let adelantado = false; const quietas = [];
+const FIJAS = [
+  ['andes', () => ESCENAS.edificio.lista, () => ['edificio.webp']], ['tienda', () => ESCENAS.gpu.lista, () => ['gpu.webp']], ['robot', () => ROBOT.lista, () => ['robot-real.webp']],
+  ['tesis', () => !!l, () => [F && F.ancha ? 'colivri.webp' : 'colivri-celular.webp']], ['tesis', () => REDES.lista, () => [E.vw < E.vh ? 'redes-vertical.webp' : 'redes-barrido.webp']], ['samsam', () => ESCENAS.samsam.lista, () => ['samsam.webp']],
+  ['creditop', () => ESCENAS.creditop.lista, () => ['creditop-telefono.webp', 'creditop-capas.webp', 'creditop-componentes.webp']],
+];
+const fijas = {}, traeFija = f => fijas[f] || (fijas[f] = new Promise(si => { const im = new Image(); im.onload = im.onerror = si; im.src = rec(f); }));
+function respalda() { if (RUTAS) for (const [parte, lista, fotos] of FIJAS) if (ON(parte)) cerca(parte, 3).then(() => { if (!lista()) fotos().forEach(traeFija); }); }
+let adelantado = false;
 function adelanta() { if (adelantado || !RUTAS || (navigator.connection && navigator.connection.saveData)) return; adelantado = true;
-  const alta = E.vw < E.vh, foto1 = f => new Promise(si => { const im = new Image(); im.onload = im.onerror = si; im.src = rec(f); quietas.push(im); });
-  const L = ['edificio.webp', 'edificio3d', 'gpu.webp', 'gpu3d', 'robot-real.webp', 'm-colivri', 'm-nuestro', 'robot3d', 'm-real', alta ? 'redes-vertical.webp' : 'redes-barrido.webp', 'lab3d', 'm-redes', 'redes3d', 'samsam.webp', 'samsam3d', 'creditop-telefono.webp', 'creditop-capas.webp', 'creditop-componentes.webp', 'creditop3d', 'apps'];
-  const uno = () => { const n = L.shift(); if (n) (/\.webp$/.test(n) ? foto1(n) : carga(n).catch(() => espera(2000))).then(() => libre(uno)); }; libre(uno); }
+  const foto = {}, de = p => FIJAS.filter(f => f[0] === p).flatMap(([, lista, fotos]) => fotos().map(f => (foto[f] = lista, f))), luego = [];
+  const L = [...de('andes'), 'edificio3d', ...de('tienda'), 'gpu3d', ...de('robot'), 'm-colivri', 'm-nuestro', 'robot3d', 'm-real', ...de('tesis'), 'lab3d', 'm-redes', 'redes3d', ...de('samsam'), 'samsam3d', ...de('creditop'), 'creditop3d', 'apps'];
+  const uno = () => { const n = E.rodo && luego.length ? luego.shift() : L.shift();
+    if (!n) { if (luego.length) addEventListener('scroll', () => libre(uno), { once: true, passive: true }); return; }
+    if (foto[n] && (foto[n]() || !E.rodo)) { if (!foto[n]()) luego.push(n); return uno(); }
+    (foto[n] ? traeFija(n) : carga(n).catch(() => espera(2000))).then(() => libre(uno)); }; for (let i = 0; i < 4; i++) libre(uno); }
 const QUIETA = 450, quieta = () => new Promise(si => { const mira = () => { const falta = QUIETA - (performance.now() - Math.max(E.rodo, 0)); falta <= 0 ? si() : setTimeout(mira, falta + 20); }; mira(); });
 const turnoDe = (n, deja) => navigator.connection && navigator.connection.saveData ? cerca(n, 2, deja) : Promise.race([cerca(n, 3, deja), quieta()]);
 const libre = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1200 }) : setTimeout(f, 80);
 const limpio = (c, f) => { const b = c.style.background; c.style.background = ''; try { return f(); } finally { c.style.background = b; } };
+const aLaVista = () => document.hidden ? new Promise(si => document.addEventListener('visibilitychange', si, { once: true })) : Promise.resolve();
+const sinMover = () => !document.hidden && !E.raf && performance.now() - Math.max(E.rodo, 0) >= QUIETA;
+const cuadros = n => new Promise(si => { const f = () => n-- > 0 ? requestAnimationFrame(f) : si(); f(); });
+const acaba = async () => { const g = MESA.g, vez = armaN; if (!g || g.isContextLost()) return; const q = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush();
+  for (let n = 0; n < 240; n++) { await cuadros(1); if (vez !== armaN || g.isContextLost() || g.getSyncParameter(q, g.SYNC_STATUS) === g.SIGNALED) break; } g.deleteSync(q); };
+const DEMORA = 2500; let apagado = false, escondida = 0; document.addEventListener('visibilitychange', () => { escondida++; });
+async function prueba(f) {
+  const t0 = performance.now(), veces = escondida, vez = armaN; window.ESCENAS_ARMANDO = true;
+  try { await f(); await acaba(); if (performance.now() - t0 > DEMORA && veces === escondida) throw new Error('un ensayo tardó ' + Math.round(performance.now() - t0) + ' ms'); }
+  catch (e) { if (vez === armaN && !(MESA.g && MESA.g.isContextLost())) { apagado = true; console.info('sin calentar:', e.message); } }
+  if (E.en) { olvidan(); pide(); await cuadros(2); }
+  window.ESCENAS_ARMANDO = !E.armado;
+}
+const sinTarjeta = () => { const g = MESA.g, x = g && g.getExtension('WEBGL_debug_renderer_info'); return !!g && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); };
+function ensaya(quien, f) {
+  const g = MESA.g, habia = E.en, fondo = lienzo.style.background; if (!g || g.isContextLost() || !F) return;
+  try { turno(MESA, quien); f(); }
+  finally {
+    lienzo.style.background = fondo; turno(MESA, ''); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); olvidan();
+    if (habia) { E.en = '·'; cancelAnimationFrame(E.raf); E.t = 0; cuadro(performance.now()); }
+  }
+}
+const deEscena = (k, ts, mas) => ts.map(t => () => { const e = ESCENAS[k], m = e.usa ? ESCENAS[e.usa] : e; if (m.mod && m.lista && !m.cayo) ensaya(e.usa || k, () => m.mod.pinta({ t, ...(typeof e.mas === 'function' ? e.mas(m, t) : e.mas), ...mas })); });
+const delSimbolo = ts => ts.map(t => () => SIM.lista && INI.lista && ensaya('simbolo', () => SIM.mod.pinta({ t, fuerza: true })));
+const deCanaima = ts => ts.map(t => () => INI.lista && ensaya('canaima', () => INI.mod.pinta({ t })));
+const delRobot = ts => ts.map(t => () => l && ROBOT.lista && ensaya('robot', () => { const c = camRobot(t); ROBOT.mod.pinta({ t, camara: sinDes(c), luz: c.luz }); }));
+const deRedes = ts => ts.map(t => () => l && REDES.lista && ensaya('redes', () => { const c = camRedes(t); REDES.mod.pinta({ t, camara: sinDes(c), luz: c.luz }); }));
+const delLab = () => l && ensaya('lab', () => { const o = { ...camara(4.8), separa: 300, velo: .5 }; o.luz = l.suelo(o, 0, 0, PEPPER[1]); l.pinta([o]); });
+const delMapa = hs => hs.map(h => async () => { if (!F || !ON('mapa') || (E.v > .55 && E.v < 1.95)) return; trazos(h, '.004'); await cuadros(2); INI.f = ''; trazos(E.v); });
+const PRUEBAS = [
+  { h: [-2, -1, 0], y: [...delSimbolo([.2]), ...deCanaima([0, .25, .45, .72, .9]), ...delSimbolo([.5, .85])] },
+  { h: [.7, 1.6], y: delMapa([.72, .82, 1.3, 1.6, 1.72]) },
+  { h: [2.4, 4.3, 5.9], y: [...deEscena('edificio', [.5]), ...deEscena('tarjeta', [.5]), ...deEscena('ventanas', [.04, .35, .75]), ...deEscena('edificio', [.5], { tramo: 'pasillo' })] },
+  { h: [3.5], y: deEscena('gpu', [.02, .07, .2, .6]) },
+  { h: [5.3, 6.4], y: [...delRobot([.1, .5, .9]), delLab, ...deRedes([.1, .55, .9])] },
+  { h: [6.8], y: deEscena('samsam', [.2, .5, .9]) },
+  { h: [7.4], y: deEscena('creditop', [.3, .7, .95]) },
+];
+async function calienta(vez, falta) {
+  if (apagado || sinTarjeta()) return;
+  E.tibio &= 2;
+  const L = PRUEBAS.flatMap(g => g.y.map(y => ({ h: g.h, y })));
+  while (L.length) {
+    await aLaVista(); await quieta(); await new Promise(libre); if (vez !== armaN || !anima()) return;
+    if (!sinMover()) { await cuadros(1); continue; }
+    const o = L.reduce((a, b) => falta(b) < falta(a) ? b : a); L.splice(L.indexOf(o), 1);
+    await prueba(o.y); if (apagado || vez !== armaN) return;
+  }
+  E.tibio |= 1; if (!(navigator.connection && navigator.connection.saveData)) yaTibias();
+}
+async function calientaApps() {
+  if (apagado || sinTarjeta()) return;
+  const L = [.03, .1, .17, .24, .31, .4, .5, .6, .7, .8, .9, .985];
+  while (L.length && !(PRO.op > 0)) { await aLaVista(); await quieta(); await new Promise(libre); if (!sinMover()) { await cuadros(1); continue; } if (PRO.op > 0) break;
+    await prueba(() => { PRO.mod.pinta(L.shift()); PRO.f = ''; return createImageBitmap($('canvas', PRO.el), 0, 0, 1, 1).then(b => b.close(), () => {}); }); if (apagado) return; }
+  E.tibio |= 2;
+}
 let armaN = 0;
 function arma() {
   window.ESCENAS_ARMANDO = true; setTimeout(() => { window.ESCENAS_ARMANDO = false; }, 20000);
   const D = E.D = E.D || {}, lee = id => (window.DATOS && DATOS[id]) || JSON.parse($('#' + id).textContent), avisa = e => { console.info('sin dibujo:', e.message); return !e.red; }, seguro = f => () => { try { return Promise.resolve(f()).then(() => true, avisa); } catch (e) { return Promise.resolve(avisa(e)); } };
   const con = (quien, f) => { turno(MESA, quien); return limpio(lienzo, f); };
+  respalda();
   const vez = ++armaN, mio = f => x => { if (vez === armaN) return f(x); };
   const trae = (n, f) => carga(n).then(mio(f));
-  const crea = k => () => { const e = ESCENAS[k]; e.cayo = false; e.mod = ON(e.parte) ? con(k, e.crea) : null; cola = cola.then(prep(k)); };
+  const crea = k => () => { const e = ESCENAS[k]; e.cayo = false; e.mod = ON(e.parte) ? con(k, e.crea) : null; juntas.push(va.then(prep(k))); };
   const fin = () => { ROBOT.firma = REDES.firma = E.firma = ''; for (const k in ESCENAS) ESCENAS[k].firma = ''; remide(); };
   const prep = k => mio(() => { const e = ESCENAS[k]; return e.mod ? Promise.resolve(e.mod.prepara()).then(mio(ok => { e.lista = ok !== false; fin(); }), mio(() => { e.cayo = true; fin(); })) : null; });
   const une = () => { if (SIM.mod && INI.mod) SIM.mod.une(INI.mod); };
-  let cola = Promise.resolve();
+  const juntas = [], va = Promise.resolve();
   const pasos = [
-    () => { MESA.g = lienzo.getContext('webgl2', GL); },
+    () => { MESA.g = creaLienzo(); if (!MESA.g) sin3D(); },
     () => trae('simbolo3d', () => { if (ON('portada')) SIM.mod = con('simbolo', () => Simbolo3D(lienzo, { gl: MESA.g })); une();
-      cola = cola.then(mio(() => SIM.mod && SIM.mod.prepara())).then(mio(ok => { if (!ok) SIM.mod = null; else { SIM.lista = true; TOPE.meta = INI.lista ? 1 : .3; } fin(); }), mio(() => { SIM.mod = null; fin(); })); }),
+      juntas.push(va.then(mio(() => SIM.mod && SIM.mod.prepara())).then(mio(ok => { if (!ok) SIM.mod = null; else { SIM.lista = true; TOPE.meta = INI.lista ? 1 : .3; } fin(); }), mio(() => { SIM.mod = null; fin(); }))); }),
     () => trae('canaima3d', () => { if (ON('canaima')) INI.mod = con('canaima', () => Canaima3D(lienzo, { transparente: true, gl: MESA.g })); une();
-      cola = cola.then(mio(() => INI.mod && INI.mod.prepara())).then(mio(ok => { if (ok === false) INI.mod = null; INI.lista = !!INI.mod; if (SIM.lista && INI.lista) TOPE.meta = 1; fin(); }), mio(() => { INI.mod = null; fin(); })); }),
+      juntas.push(va.then(mio(() => INI.mod && INI.mod.prepara())).then(mio(ok => { if (ok === false) INI.mod = null; INI.lista = !!INI.mod; if (SIM.lista && INI.lista) TOPE.meta = 1; fin(); }), mio(() => { INI.mod = null; fin(); }))); }),
     () => trae('edificio3d', crea('edificio')),
     () => trae('gpu3d', crea('gpu')),
     () => carga('m-colivri').then(() => { D.colivri = D.colivri || lee('m-colivri'); }),
     () => carga('m-redes').then(() => { if (D.redes) return; D.redes = lee('m-redes'); for (const k of ['v', 't', 'e']) D.redes[k] = new Int16Array(Uint8Array.from(atob(D.redes[k]), x => x.charCodeAt(0)).buffer); }),
     () => trae('lab3d', () => { l = con('lab', () => Lab3D(lienzo, [D.redes, D.colivri])); }),
     () => Promise.all([carga('m-real'), carga('m-nuestro')]).then(() => { D.real = D.real || lee('m-real'); D.nuestro = D.nuestro || lee('m-nuestro'); }),
-    () => trae('robot3d', () => { if (ON('robot')) ROBOT.mod = con('robot', () => Robot3D(lienzo, { real: D.real, nuestro: D.nuestro, lab: D.colivri, transparente: true, gl: MESA.g })); cola = cola.then(mio(() => ROBOT.mod && ROBOT.mod.prepara())).then(mio(ok => { ROBOT.lista = !!ROBOT.mod && ok !== false; }), () => {}).then(mio(fin)); }),
-    () => trae('redes3d', () => { if (ON('tesis')) REDES.mod = con('redes', () => Redes3D(lienzo, { datos: D.redes, transparente: true, gl: MESA.g })); cola = cola.then(mio(() => REDES.mod && REDES.mod.prepara())).then(mio(ok => { REDES.lista = !!REDES.mod && ok !== false; }), () => {}).then(mio(fin)); }),
+    () => trae('robot3d', () => { if (ON('robot')) ROBOT.mod = con('robot', () => Robot3D(lienzo, { real: D.real, nuestro: D.nuestro, lab: D.colivri, transparente: true, gl: MESA.g })); juntas.push(va.then(mio(() => ROBOT.mod && ROBOT.mod.prepara())).then(mio(ok => { ROBOT.lista = !!ROBOT.mod && ok !== false; }), () => {}).then(mio(fin))); }),
+    () => trae('redes3d', () => { if (ON('tesis')) REDES.mod = con('redes', () => Redes3D(lienzo, { datos: D.redes, transparente: true, gl: MESA.g })); juntas.push(va.then(mio(() => REDES.mod && REDES.mod.prepara())).then(mio(ok => { REDES.lista = !!REDES.mod && ok !== false; }), () => {}).then(mio(fin))); }),
     () => trae('samsam3d', crea('samsam')),
     () => trae('creditop3d', crea('creditop')),
-    () => { E.armado = true; window.ESCENAS_ARMANDO = false; },
+    () => { E.armado = true; window.ESCENAS_ARMANDO = false; calienta(vez, falta); },
   ].map(seguro);
   const GR = [{ p: 'portada', h: [-2, -1, 0, 1, 8.2, 9.5], i: [1, 2] }, { p: 'andes', h: [2.4, 4.3, 5.9], i: [3] }, { p: 'tienda', h: [3.5], i: [4] }, { p: 'robot', h: [5.3, 6.4], i: [5, 6, 7, 8, 9, 10] }, { p: 'samsam', h: [6.8], i: [11] }, { p: 'creditop', h: [7.4], i: [12] }];
   if (pasos.length !== 14) throw new Error('el orden de arma() no corresponde a sus pasos');
@@ -488,17 +588,18 @@ function arma() {
   (async () => { await hace(0);
     while (GR.length) {
       const L = listos();
-      if (!L.length) { window.ESCENAS_ARMANDO = false; vuelve(await espera(plazo())); if (vez !== armaN) return; window.ESCENAS_ARMANDO = true; continue; }
+      if (!L.length) { await Promise.all(juntas); if (vez !== armaN) return; if (listos().length) continue; window.ESCENAS_ARMANDO = false; vuelve(await espera(plazo())); if (vez !== armaN) return; window.ESCENAS_ARMANDO = true; continue; }
       const g = L.reduce((a, b) => falta(b) < falta(a) ? b : a), ya = g.p === 'portada';
       if (!ya) { let suelta; const deja = new Promise(si => { suelta = si; }), llega = [turnoDe(g.p, deja)]; if (L.length < GR.length) llega.push(espera(plazo(), deja).then(vuelve)); const otra = await Promise.race(llega); suelta(); if (otra || listos().some(o => falta(o) < falta(g))) continue; }
       const quedan = []; for (const i of g.i) { if (quedan.length && !ya) { quedan.push(i); continue; } if (!ya) await new Promise(libre); if (vez !== armaN) return; if (!await hace(i)) quedan.push(i); }
       if (quedan.length) { g.i = quedan; g.veces = (g.veces || 0) + 1; g.no = ahora() + tras(g.veces - 1); } else GR.splice(GR.indexOf(g), 1);
-      await cola; adelanta(); if (vez !== armaN) return;
+      adelanta(); if (ya || g.p === 'andes') await Promise.all(juntas); if (vez !== armaN) return;
     }
+    await Promise.all(juntas); if (vez !== armaN) return;
     await hace(13); })();
 }
 if (hayGL) {
-  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(arma, 0)));
+  alPintar(arma);
   lienzo.addEventListener('webglcontextlost', e => {
     e.preventDefault(); armaN++;
     l = null; ROBOT.mod = REDES.mod = INI.mod = SIM.mod = null; ROBOT.lista = REDES.lista = false; INI.lista = SIM.lista = false; TOPE.v = TOPE.meta = 0; for (const k in ESCENAS) { ESCENAS[k].mod = null; ESCENAS[k].lista = false; }

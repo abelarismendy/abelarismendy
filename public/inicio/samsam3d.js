@@ -559,12 +559,13 @@ function Samsam3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},ad
   let P1,P2,P3,mallas;
   let pausa=0;
   const mueve=()=>{pausa=performance.now()+130};
-  const descanso=()=>new Promise(ok=>{const desde=performance.now(),frena=()=>pausa>performance.now()&&performance.now()-desde<34;
+  const descanso=()=>new Promise((ok,no)=>{const desde=performance.now(),frena=()=>pausa>performance.now()&&performance.now()-desde<34;
+    const fin=()=>frena()?ver():fijo?no(Error('contexto perdido')):ok();
     const ver=()=>{
       const falta=pausa-performance.now();
       if(frena())return void setTimeout(ver,falta+1);
-      if(window.requestIdleCallback)requestIdleCallback(()=>frena()?ver():ok(),{timeout:60});
-      else setTimeout(()=>frena()?ver():ok(),12);
+      if(window.requestIdleCallback)requestIdleCallback(fin,{timeout:60});
+      else setTimeout(fin,12);
     };
     ver();
   });
@@ -588,9 +589,9 @@ function Samsam3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},ad
   canvas.addEventListener('webglcontextlost',respaldo,{once:true});
   async function iniciar(){
     const cam=['q','mira','lente','centro'];
-    P1=await programa(solidoV,solidoF,[...cam,'ojo','luz','fuerza']);
-    P2=await programa(calcoV,calcoF,cam);
-    P3=await programa(cosaV,cosaF,[...cam,'ojo','fuerza','haz']);
+    [P1,P2,P3]=await Promise.all([
+      programa(solidoV,solidoF,[...cam,'ojo','luz','fuerza']),programa(calcoV,calcoF,cam),programa(cosaV,cosaF,[...cam,'ojo','fuerza','haz'])
+    ]);
     const sube=(tipo,d,uso=gl.STATIC_DRAW)=>{const b=gl.createBuffer();gl.bindBuffer(tipo,b);gl.bufferData(tipo,d,uso);return b};
     const monta=g=>{
       const vao=gl.createVertexArray();gl.bindVertexArray(vao);
@@ -841,7 +842,7 @@ function Samsam3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},ad
     const {t:valor=0,camara:externa,redes,transparente:alfa=transparente,forzar,...ajustes}=op;
     const t=lim(valor),o={...encuadre(t),...externa,...ajustes};
     const [w,h]=tamano();
-    const dpr=min(devicePixelRatio||1,w<h?2:1.5,sqrt(2.5e6/(w*h)))*calidad;
+    const dpr=min(devicePixelRatio||1,w<h?2:1.5,sqrt(2.5e6/(w*h)))*(window.ESCENAS_NITIDO||calidad);
     const W=max(1,floor(w*dpr)),H=max(1,floor(h*dpr)),clave=JSON.stringify([W,H,t,o,alfa,redes]);
     if(clave===anterior&&!forzar&&!externo)return;
     anterior=clave;
@@ -851,8 +852,8 @@ function Samsam3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},ad
     if(adaptar&&!espera)espera=requestAnimationFrame(()=>{
       espera=0;
       if(document.hidden)return;
-      lentos=window.ESCENAS_ARMANDO?0:performance.now()-ini>(calidad<1?110:45)?lentos+1:0;
-      if(lentos>=10){lentos=0;if(calidad===1)calidad=.67;else respaldo()}
+      lentos=window.ESCENAS_ARMANDO||window.ESCENAS_NITIDO>=1?0:performance.now()-ini>(calidad<1?110:45)?lentos+1:0;
+      if(lentos>=10){lentos=0;if(calidad===1){calidad=.67;window.ESCENAS_BAJA=true}else respaldo()}
     });
   }
   if(!externo)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ultima){anterior='';pinta(ultima)}});

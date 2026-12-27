@@ -483,13 +483,14 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
       k+=(ruido(gl_FragCoord.xy)-.5)/255.*step(.002,k.b);
       k=max(k,0.);color=vec4(k,k.b);
     }`];
-  let inicializacion,dibuja,pendiente,pausaHasta=0;
+  let inicializacion,dibuja,pendiente,pausaHasta=0,murio=false;
+  canvas.addEventListener('webglcontextlost',()=>{murio=true},{once:true});
   const desplaza=()=>{pausaHasta=performance.now()+130};
-  const descanso=()=>new Promise(ok=>{const desde=performance.now(),frena=()=>pausaHasta>performance.now()&&performance.now()-desde<34;
+  const descanso=()=>new Promise((ok,no)=>{const desde=performance.now(),frena=()=>pausaHasta>performance.now()&&performance.now()-desde<34;
     const revisa=()=>{
       const demora=pausaHasta-performance.now();
       if(frena()){setTimeout(revisa,demora+1);return}
-      const fin=()=>frena()?revisa():ok();
+      const fin=()=>frena()?revisa():murio?no(Error('contexto perdido')):ok();
       if(window.requestIdleCallback)requestIdleCallback(fin,{timeout:60});else setTimeout(fin,14);
     };
     revisa();
@@ -556,7 +557,7 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
       if(cambio){estado();gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);conRespaldo()}
       return;
     }
-    escala=Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*calidad;
+    escala=Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*(window.ESCENAS_NITIDO||calidad);
     const clave=JSON.stringify([w,h,escala,o]);
     if(!cambio&&!externo&&clave===ultimo)return;
     ultimo=clave;const inicio=performance.now();
@@ -564,8 +565,8 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
     if(canvas.style.background!==fondoInicial)canvas.style.background=fondoInicial;
     requestAnimationFrame(()=>{
       if(document.hidden||canvas[turno]!==pinta)return;
-      lentos=window.ESCENAS_ARMANDO?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
-      if(lentos>=10){if(calidad<1)fijo=true;else calidad=.68;lentos=0}
+      lentos=window.ESCENAS_ARMANDO||window.ESCENAS_NITIDO>=1?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
+      if(lentos>=10){if(calidad<1)fijo=true;else{calidad=.68;window.ESCENAS_BAJA=true}lentos=0}
     });
   }
   if(!externo){
@@ -589,6 +590,7 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
   }
   return {pinta,prepara,camara:(t,tramo)=>tramo?camaraDe[tramo](t):camara(t),tercerPiso,oasis,radio:R};
   async function iniciar(){
+    const programas=Promise.all([VOL,LIN,HAL,CER,PIE,PLA,BAN].map(programa));programas.catch(()=>{});
     const imagen=new Image();imagen.src=mapaDeLuz;await imagen.decode();cuentaVentanas();
     const TW=imagen.naturalWidth,TH=imagen.naturalHeight,FR=6,franjas=[];
     for(let i=0;i<FR;i++){
@@ -596,7 +598,7 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
       franjas.push([y0,await createImageBitmap(imagen,0,y0,TW,y1-y0,{premultiplyAlpha:'none',colorSpaceConversion:'none'})]);
     }
     await descanso();
-    const vol=await programa(VOL),lin=await programa(LIN),hal=await programa(HAL),cer=await programa(CER),pie=await programa(PIE),pla=await programa(PLA),ban=await programa(BAN);
+    const [vol,lin,hal,cer,pie,pla,ban]=await programas;
     await descanso();
     const total=M.Q.length+2,V=new Float32Array(total*76),I=new Uint16Array(total*6),caras='xXyYzZ';
     let nv=0,ni=0;
@@ -643,8 +645,8 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
       const partes=[0,1].map(i=>vao(()=>{bufer(datos);for(let j=0;j<3;j++)atr(j,4,12,j*4+i*145*12,1)}));
       juegos.push({tx,partes,R2});
     }
-    await descanso();
     const im=new Image();im.src=imagenPiezas;await im.decode();
+    await descanso();
     const lz=document.createElement('canvas');lz.width=192;lz.height=176;const l2=lz.getContext('2d',{willReadFrequently:true});l2.drawImage(im,0,0);
     const texPiezas=[[128,64,64],[0,128,88]].map(([x,a,b])=>{
       const c=l2.getImageData(x,0,a,b),f=l2.getImageData(x,88,a,b).data,t=gl.createTexture();for(let i=3;i<f.length;i+=4)c.data[i]=f[i-3];
