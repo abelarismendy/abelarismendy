@@ -43,7 +43,7 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
         const demora=pausaHasta-performance.now();
         if(demora>0&&performance.now()-desde<34){setTimeout(revisa,Math.min(demora,34-(performance.now()-desde))+1);return}
         if(window.requestIdleCallback)requestIdleCallback(fin,{timeout:60});
-        else setTimeout(fin,14);
+        else(window.ESCENAS_TIC||setTimeout)(fin,14);
       }
       revisa();
     });

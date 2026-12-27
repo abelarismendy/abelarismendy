@@ -392,7 +392,7 @@ function Canaima3D(canvas,{transparente=true,gl=null}={}){
   }
   let inicializacion, dibuja, tarjeta, pendiente, murio=false;
   canvas.addEventListener('webglcontextlost',()=>{murio=true},{once:true});
-  const descanso=()=>new Promise((ok,no)=>{const fin=()=>murio?no(Error('contexto perdido')):ok();window.requestIdleCallback?requestIdleCallback(fin,{timeout:60}):setTimeout(fin,14)});
+  const descanso=()=>new Promise((ok,no)=>{const fin=()=>murio?no(Error('contexto perdido')):ok();window.requestIdleCallback?requestIdleCallback(fin,{timeout:60}):(window.ESCENAS_TIC||setTimeout)(fin,14)});
   async function compilar(v,f){
     const clave=v+'\n'+f;
     const mapa=programas;

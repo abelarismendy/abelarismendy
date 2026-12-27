@@ -70,3 +70,31 @@ test("la sala de redes solo ahorra muestras mientras se mueve sin tarjeta", () =
   assert.equal(step(0), 1, "con tarjeta y sin suavizado");
   assert.equal(step(1), 1, "con tarjeta lenta, al parar");
 });
+
+// La luz de las apps ocupa casi toda la pantalla. Con `filter`, el navegador arma en cada cuadro otra imagen de ese tamaño solo para apagarla.
+test("la luz de las apps se apaga sin filtro y se mueve en píxeles enteros", () => {
+  const rules = [...readFileSync(join(OUT, "index.html"), "utf8").matchAll(/\.al-lamp\s*\{([^}]*)\}/g)].map((rule) => rule[1]);
+  assert.ok(rules.length, "no se encuentra la luz de las apps");
+  for (const rule of rules) assert.doesNotMatch(rule, /filter/, "la luz lleva filtro");
+  for (const file of ["pagina.en.js", "pagina.es.js"]) {
+    const code = read(file);
+    const start = code.indexOf("function propios(v)");
+    const body = code.slice(start, code.indexOf("\n}", start) + 2);
+    for (const devicePixelRatio of [1, 1.25, 1.5, 2]) {
+      const light = { style: {} };
+      // Como el módulo de las apps: en cada dibujo deja la luz encendida y en su sitio, en fracciones de píxel.
+      const mod = { viva: true, pinta: (t) => Object.assign(light.style, { opacity: "1.000", transform: `translate(${(901.3 + t).toFixed(1)}px, ${(-40.7 - t).toFixed(1)}px)` }) };
+      const PRO = { mod, el: { style: { setProperty: () => {} } }, op: -1, lista: true, f: "" };
+      const draw = new Function("PRO", "E", "anima", "tramo", "sm", "$", "devicePixelRatio", `${body}; return propios;`)(
+        PRO, { vw: 1440, vh: 900 }, () => true, (a, b, v) => Math.min(1, Math.max(0, (v - a) / (b - a))),
+        (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }, (query) => (query === ".al-lamp" ? light : null), devicePixelRatio);
+      const at = (t) => { draw(8.02 + t * 0.98); return Number(light.style.opacity); };
+      assert.equal(at(0.5), 1, `${file}: a media sección la luz no está entera`);
+      for (const moved of light.style.transform.match(/-?[\d.]+/g).map(Number)) assert.ok(Math.abs(moved * devicePixelRatio - Math.round(moved * devicePixelRatio)) < 0.01, `${file}: ${moved} px a ${devicePixelRatio}`);
+      const leaving = at(0.95);
+      assert.ok(leaving > 0 && leaving < 1, `${file}: al final no se apaga poco a poco (${leaving})`);
+      assert.equal(at(0.998), 0, `${file}: queda encendida al terminar`);
+      assert.equal(at(0.6), 1, `${file}: al volver no se enciende`);
+    }
+  }
+});

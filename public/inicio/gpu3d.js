@@ -510,7 +510,7 @@ function Gpu3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,antialias:true}
     return [centro[0],centro[1]+y*o.zoom*paso(.80,.962,t)];
   }
   const espera=()=>new Promise(ok=>{
-    const libre=()=>window.requestIdleCallback?window.requestIdleCallback(ok,{timeout:380}):setTimeout(ok,1);
+    const libre=()=>window.requestIdleCallback?window.requestIdleCallback(ok,{timeout:380}):(window.ESCENAS_TIC||setTimeout)(ok,1);
     libre();
   });
   const paralelo=gl.getExtension('KHR_parallel_shader_compile');

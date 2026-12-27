@@ -491,7 +491,7 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
       const demora=pausaHasta-performance.now();
       if(frena()){setTimeout(revisa,Math.min(demora,34-(performance.now()-desde))+1);return}
       const fin=()=>frena()?revisa():murio?no(Error('contexto perdido')):ok();
-      if(window.requestIdleCallback)requestIdleCallback(fin,{timeout:60});else setTimeout(fin,14);
+      if(window.requestIdleCallback)requestIdleCallback(fin,{timeout:60});else(window.ESCENAS_TIC||setTimeout)(fin,14);
     };
     revisa();
   });
