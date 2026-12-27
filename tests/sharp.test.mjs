@@ -47,7 +47,8 @@ function engine(file, { lowered = false, card = true } = {}) {
     return drawn.splice(0);
   };
   enMarcha();
-  return { run, window, FINO, MOVIDO, scroll: (y) => ((world.scrollY = y), pide()), point: (x) => ((mouse.meta = x), pide()) };
+  return { run, window, FINO, MOVIDO, scroll: (y) => ((world.scrollY = y), pide()), point: (x) => ((mouse.meta = x), pide()),
+    measure: (width) => { world.mide = () => { world.E.medir = false; world.E.vw = width; }; world.E.medir = true; pide(); } };
 }
 
 for (const file of ["pagina.en.js", "pagina.es.js"]) {
@@ -87,6 +88,18 @@ for (const file of ["pagina.en.js", "pagina.es.js"]) {
     page.scroll(1600);
     page.run(64);
     assert.equal(page.window.ESCENAS_NITIDO, page.MOVIDO);
+  });
+
+  test(`${file}: sin tarjeta gráfica, mientras se arrastra el borde de la ventana la escena va a la medida corta`, () => {
+    const page = engine(file, { card: false });
+    page.measure(1440);
+    assert.equal(page.run(2000).at(-1), "sharp");
+    const drag = [];
+    for (let i = 1; i <= 20; i++) { page.measure(1440 - i * 8); drag.push(...page.run(16)); }
+    assert.ok(drag.length >= 20 && drag.every((one) => one === "short"), "cada paso del arrastre se dibujó completo");
+    assert.deepEqual(page.run(3000).slice(-2), ["forget", "sharp"], "al soltar no volvió a verse nítida");
+    page.measure(1280);      // medir otra vez sin que cambie el tamaño no es moverse
+    assert.deepEqual(page.run(3000), ["sharp"]);
   });
 }
 
