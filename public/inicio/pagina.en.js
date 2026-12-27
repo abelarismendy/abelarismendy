@@ -271,7 +271,7 @@ function preparaApps() {
 }
 const armaPropios = veces => carga('apps').then(debajo).then(() => { PRO.el.classList.remove('al-no'); return preparaApps(); })
   .catch(e => { PRO.el.classList.add('al-no'); remide(); console.info('sin proyectos:', e.message); if (e.red) espera(tras(veces)).then(() => armaPropios(veces + 1)); });
-if (ON('apps') && raiz.classList.contains('gl')) cerca('apps').then(() => armaPropios(0));
+if (ON('apps') && raiz.classList.contains('gl')) cerca('apps').then(() => hayGL && armaPropios(0));
 else PRO.el.classList.add('al-no');
 function propios(v) {
   const m = PRO.mod; if (!m || !m.viva) return;
@@ -291,7 +291,15 @@ function cierre(v) {
   if (f === FIN.f) return; FIN.f = f; m.pinta({ t });
 }
 let l = null, F = null;
-const hayGL = raiz.classList.contains('gl');
+let hayGL = raiz.classList.contains('gl');
+function desanima() {
+  for (const p of piezas) { p.op = p.sube = p.od = null; for (const q of p.pies) q.o = null;
+    for (const el of [p.pega, p.dice, ...p.pies.map(q => q.el)]) for (const k of ['opacity', 'visibility', 'transform', 'fontSize']) el.style[k] = ''; }
+  for (const el of [...(GRIS.el || []), ...(CR.b || [])]) { el._q = null; el.style.color = ''; }
+}
+function sin3D() { hayGL = false; armaN++; window.ESCENAS_ARMANDO = false; raiz.classList.remove('gl', 'anima'); PRO.el.classList.add('al-no'); desanima(); try { localStorage.setItem('abel-sin-3d', '1'); } catch (e) {} calla(); remide(); }
+const alPintar = f => { const dos = g => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(g, 0))), P = window.PerformanceObserver; if (!P || !window.requestIdleCallback || !(P.supportedEntryTypes || []).includes('paint')) return dos(f);
+  let va = false; const ya = () => { if (va) return; va = true; o.disconnect(); setTimeout(f, 0); }, o = new P(() => { if (performance.getEntriesByName('first-contentful-paint').length) ya(); }); o.observe({ type: 'paint', buffered: true }); setTimeout(() => dos(ya), 3000); };
 const LADO = 8, N = 9 * LADO + 1;
 const bezier = (a, b, c, d) => Array.from({ length: N }, (_, i) => { const t = i / (N - 1), u = 1 - t; return [u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]; });
 const caja = q => { const o = []; for (let i = 0; i < 9; i++) for (let j = 0; j < LADO; j++) o.push(entre(q[i], q[i + 1], j / LADO)); o.push(q[9]); return o; };
@@ -439,7 +447,7 @@ window.cambiaIdioma = recarga => {
 };
 addEventListener('scroll', () => { E.rodo = performance.now(); M.on.meta = 0; pide(); }, { passive: true });
 addEventListener('resize', remide);
-calma.addEventListener('change', () => { raiz.classList.toggle('anima', !calma.matches && hayGL); remide(); });
+calma.addEventListener('change', () => { raiz.classList.toggle('anima', !calma.matches && hayGL); if (!anima()) desanima(); remide(); });
 new ResizeObserver(remide).observe(document.body);
 document.fonts && document.fonts.ready.then(remide);
 addEventListener('pointermove', e => {
@@ -475,7 +483,7 @@ function arma() {
   const une = () => { if (SIM.mod && INI.mod) SIM.mod.une(INI.mod); };
   let cola = Promise.resolve();
   const pasos = [
-    () => { MESA.g = lienzo.getContext('webgl2', GL); },
+    () => { MESA.g = lienzo.getContext('webgl2', GL); if (!MESA.g) sin3D(); },
     () => trae('simbolo3d', () => { if (ON('portada')) SIM.mod = con('simbolo', () => Simbolo3D(lienzo, { gl: MESA.g })); une();
       cola = cola.then(mio(() => SIM.mod && SIM.mod.prepara())).then(mio(ok => { if (!ok) SIM.mod = null; else { SIM.lista = true; TOPE.meta = INI.lista ? 1 : .3; } fin(); }), mio(() => { SIM.mod = null; fin(); })); }),
     () => trae('canaima3d', () => { if (ON('canaima')) INI.mod = con('canaima', () => Canaima3D(lienzo, { transparente: true, gl: MESA.g })); une();
@@ -511,7 +519,7 @@ function arma() {
     await hace(13); })();
 }
 if (hayGL) {
-  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(arma, 0)));
+  alPintar(arma);
   lienzo.addEventListener('webglcontextlost', e => {
     e.preventDefault(); armaN++;
     l = null; ROBOT.mod = REDES.mod = INI.mod = SIM.mod = null; ROBOT.lista = REDES.lista = false; INI.lista = SIM.lista = false; TOPE.v = TOPE.meta = 0; for (const k in ESCENAS) { ESCENAS[k].mod = null; ESCENAS[k].lista = false; }
