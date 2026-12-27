@@ -565,7 +565,7 @@ function Samsam3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},ad
       const falta=pausa-performance.now();
       if(frena())return void setTimeout(ver,falta+1);
       if(window.requestIdleCallback)requestIdleCallback(fin,{timeout:60});
-      else setTimeout(fin,12);
+      else(window.ESCENAS_TIC||setTimeout)(fin,12);
     };
     ver();
   });

@@ -249,7 +249,7 @@ test("una escena que esperaba a la tarjeta gráfica no pregunta para siempre si 
       let asked = 0;
       const gl = { getProgramParameter: () => (asked < answers.length ? answers[asked++] : (asked++, answers.at(-1))) };
       const ext = { COMPLETION_STATUS_KHR: 1 };
-      const done = new Function("gl", "ext", "paralelo", "p", "id", "descanso", `return (async () => { ${wait} return true; })();`)(gl, ext, ext, {}, {}, tick);
+      const done = new Function("gl", "ext", "paralelo", "p", "id", "descanso", "window", `return (async () => { ${wait} return true; })();`)(gl, ext, ext, {}, {}, tick, {});
       return Promise.race([done, tick(400).then(() => false)]).finally(() => (answers.length = 0, answers.push(true))).then((ended) => ({ ended, asked }));
     };
     assert.deepEqual(await run([false, false, true]), { ended: true, asked: 3 }, `${file}: ya no espera a que termine de compilar`);
