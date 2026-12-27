@@ -37,7 +37,7 @@ function builder(file, { load = async () => {}, ready = {}, near = async () => {
     addEventListener: (kind, run) => events.add(run) && (run.kind = kind),
     removeEventListener: (kind, run) => events.delete(run),
     RUTAS: {}, $: (query) => (query.startsWith("#") ? { textContent: '{"v":"","t":"","e":""}' } : { getBoundingClientRect: () => ({ top: far.some((part) => query.includes(part)) ? 1e6 : 0 }) }),
-    E: { v: -2, armado: false }, MESA: { g: null }, GL: {}, TOPE: {}, lienzo: { getContext: () => context() }, sin3D: () => without3d(),
+    E: { v: -2, armado: false }, MESA: { g: null }, GL: {}, TOPE: {}, lienzo: { getContext: () => context() }, creaLienzo: () => context(), sin3D: () => without3d(),
     SIM: { mod: null, lista: false }, INI: { mod: null, lista: false }, ROBOT: { mod: null, lista: false }, REDES: { mod: null, lista: false },
     ESCENAS: Object.fromEntries(["edificio", "gpu", "samsam", "creditop"].map((name) => [name, entry(name)])),
     Simbolo3D: scene("simbolo"), Canaima3D: scene("canaima"), Lab3D: scene("lab"), Robot3D: scene("robot"), Redes3D: scene("redes"),

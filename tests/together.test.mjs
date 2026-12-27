@@ -33,7 +33,7 @@ function builder(file, prepare) {
     ON: () => true, turno() {}, limpio: (_, run) => run(), remide() {}, adelanta() {},
     libre: (run) => setTimeout(run, 0), quieta: async () => {}, turnoDe: async () => {}, carga: async () => {},
     // Lo que otros cambios de esta serie agregan a arma(): aquí no hacen nada.
-    respalda() {}, calienta() {}, sin3D() {},
+    respalda() {}, calienta() {}, sin3D() {}, creaLienzo: () => ({}),
   };
   const names = Object.keys(world);
   const arma = new Function(...names, `${waits}\n${build}\nreturn arma;`)(...names.map((name) => world[name]));
@@ -131,7 +131,7 @@ const SCENES = [
   ["edificio3d.js", "Edificio3D", 7],
   ["gpu3d.js", "Gpu3D", 3],
   ["robot3d.js", "Robot3D", 5, { real: {}, nuestro: model, lab: model }],
-  ["redes3d.js", "Redes3D", 6, { datos: model }],
+  ["redes3d.js", "Redes3D", 7, { datos: model }],
   ["samsam3d.js", "Samsam3D", 3],
   ["creditop3d.js", "Creditop3D", 2],
 ];

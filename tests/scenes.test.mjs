@@ -140,3 +140,28 @@ test("el laboratorio deja que la tarjeta se salte lo tapado y no frena la págin
   for (const shader of shaders) assert.doesNotMatch(shader, /\bdiscard\b/);
   assert.equal(calls.filter(({ name }) => name === "getAttribLocation").length, 0);
 });
+
+// Sus muebles se tapan unos a otros y el color de cada punto lee doce veces la sombra: primero qué queda delante, después el color.
+test("el cuarto de redes colorea cada punto una sola vez", async () => {
+  const { redes, frame } = await openRooms();
+  for (const t of [0.2, 0.5]) {
+    let color = true;
+    const passes = [];
+    for (const { name, args, onScreen } of frame(redes, t)) {
+      if (name === "colorMask") color = args[0];
+      else if (name === "clear" && onScreen) passes.push({ order: "", depth: 0, color: 0 });
+      else if (name === "drawElements" && onScreen) {
+        const pass = passes.at(-1);
+        pass.order += color ? "c" : "d";
+        pass[color ? "color" : "depth"] += args[1];
+      }
+    }
+    const rooms = passes.filter(({ order }) => order);
+    assert.equal(rooms.length, 2, `t=${t}: el reflejo y el cuarto`);
+    for (const pass of rooms) {
+      assert.match(pass.order, /^d+c+$/, `t=${t}: el color va después de saber qué queda delante`);
+      assert.equal(pass.depth, pass.color, `t=${t}: las dos pasadas llevan las mismas piezas`);
+    }
+    assert.ok(color, "el siguiente que dibuje se queda sin color");
+  }
+});

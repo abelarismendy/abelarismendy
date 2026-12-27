@@ -340,7 +340,7 @@ function Canaima3D(canvas,{transparente=true,gl=null}={}){
     g.restore();
   }
   function densidad(w,h){
-    return Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*calidad;
+    return Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*(window.ESCENAS_NITIDO||calidad);
   }
   const turno=Symbol.for('abel.escena.visible');
   function pinta(opciones={}){
@@ -386,8 +386,8 @@ function Canaima3D(canvas,{transparente=true,gl=null}={}){
   function cuida(inicio){
     requestAnimationFrame(()=>{
       if(document.hidden||gl&&canvas[turno]!==pinta)return;
-      lentos=window.ESCENAS_ARMANDO?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
-      if(lentos>=10){if(calidad<1)congelado=true;else calidad=.68;lentos=0}
+      lentos=window.ESCENAS_ARMANDO||window.ESCENAS_NITIDO>=1?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
+      if(lentos>=10){if(calidad<1)congelado=true;else{calidad=.68;window.ESCENAS_BAJA=true}lentos=0}
     });
   }
   let inicializacion, dibuja, tarjeta, pendiente, murio=false;

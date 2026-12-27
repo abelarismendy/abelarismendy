@@ -120,7 +120,7 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
       if(cambio){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);respaldo()}
       return;
     }
-    escala=Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*calidad;
+    escala=Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*(window.ESCENAS_NITIDO||calidad);
     const clave=JSON.stringify([w,h,escala,o]);
     const solo=o.solo||o.camara?.solo,solido=o.solido||o.camara?.solido;
     if(!cambio&&!externo&&clave===ultimo&&anteriorSolo===solo&&anteriorSolido===solido)return;
@@ -131,9 +131,9 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
     if(canvas.style.background!==fondoInicial)canvas.style.background=fondoInicial;
     requestAnimationFrame(()=>{
       if(document.hidden||canvas[turno]!==pinta)return;
-      lentos=window.ESCENAS_ARMANDO?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
+      lentos=window.ESCENAS_ARMANDO||window.ESCENAS_NITIDO>=1?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
       if(lentos>=10){
-        if(calidad<1)fijo=true;else calidad=.68;
+        if(calidad<1)fijo=true;else{calidad=.68;window.ESCENAS_BAJA=true}
         lentos=0;
       }
     });
@@ -168,7 +168,14 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
   const pideProfundidad=programa(proyector+`
     layout(location=0) in vec3 p;
     void main(){gl_Position=proy(p);}`,`void main(){}`);
+  const pideDelante=programa(cam+`
+    layout(location=0) in vec3 p;
+    uniform bool espejo;
+    invariant gl_Position;
+    void main(){gl_Position=cam(espejo?vec3(p.x,10.-p.y,p.z):p);}`,`void main(){}`);
+  const sinTarjeta=gl.getContextAttributes()?.antialias===false;
   const pideMaterial=programa(cam+`
+    invariant gl_Position;
     layout(location=0) in vec3 p;
     layout(location=1) in vec3 centro;
     layout(location=2) in vec3 radio;
@@ -185,6 +192,7 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
     uniform highp sampler2DShadow sombras;
     uniform sampler2D reflejo;
     uniform vec2 px;
+    `+(sinTarjeta?'uniform int salto;':'const int salto=1;')+`
     out vec4 color;
     const vec3 lila=vec3(.77,.69,1.);
     float ruido(vec2 p){
@@ -195,12 +203,12 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
     float sombra(vec3 p,float radio){
       vec3 t=proy(p).xyz*.5+.5;
       float s=0.;
-      for(int i=0;i<12;i++){
+      for(int i=0;i<12;i+=salto){
         float a=float(i)*2.4;
         vec2 o=vec2(cos(a),sin(a))*sqrt(float(i)+.5)*radio;
         s+=texture(sombras,vec3(t.xy+o/vec2(812.,1408.),t.z-.005));
       }
-      return s/12.;
+      return s/float(12/salto);
     }
     float junta(float x,float n){
       float e=max(.16,fwidth(x)*.65);
@@ -265,7 +273,7 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
       }else if(pieza==5){
         vec2 coord=gl_FragCoord.xy*px;
         vec3 rebote=vec3(0.);
-        for(int i=0;i<13;i++){
+        for(int i=0;i<13;i+=salto){
           float a=2.4*float(i);
           rebote+=texture(reflejo,coord+vec2(cos(a),sin(a))*sqrt(float(i))*px*1.7).rgb;
         }
@@ -273,7 +281,7 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
         float pulido=.95+.07*ruido(floor(pos.xz*2.))-.18*juntas;
         float contacto=mix(vis,sombra(pos,.6),.36);
         k=(vec3(.055,.052,.08)+lila*c*(.29+.17*espec))*pulido*(.31+.69*contacto);
-        k+=rebote*(.28+.27*fres)/13.;
+        k+=rebote*(.28+.27*fres)/float(12/salto+1);
         k+=lila*(.028*borde);
         ao=1.;
       }else{
@@ -321,7 +329,7 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
       float f=a*mix(.54*exp(-24.*d*d),.91,nucleo);
       color=vec4(mix(lila,vec3(.98,.96,1.),nucleo)*f,f);
     }`);
-  const [gemelo,profundidad,material,barrido,puntos]=await Promise.all([pideGemelo,pideProfundidad,pideMaterial,pideBarrido,pidePuntos]);
+  const [gemelo,profundidad,delante,material,barrido,puntos]=await Promise.all([pideGemelo,pideProfundidad,pideDelante,pideMaterial,pideBarrido,pidePuntos]);
   const V=new Float32Array(datos.v),T=new Uint16Array(datos.t);
   const padre=Int32Array.from({length:V.length/3},(_,i)=>i);
   function raiz(i){while(padre[i]!==i){padre[i]=padre[padre[i]];i=padre[i]}return i}
@@ -414,11 +422,15 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
       function objetos(piso){
         for(const q of grupos){
           if((q.k==='piso')!==piso)continue;
-          if(!pasadaSombra)g.uniform1i(u(material,'pieza'),['muro','rack','mesa','equipo','pantalla','piso','silla'].indexOf(q.k));
+          if(!sinColor)g.uniform1i(u(material,'pieza'),['muro','rack','mesa','equipo','pantalla','piso','silla'].indexOf(q.k));
           g.drawElements(g.TRIANGLES,q.t[1]-q.t[0],g.UNSIGNED_SHORT,q.t[0]*2);
         }
       }
-      let pasadaSombra=true;
+      let sinColor=true;
+      function pinta1(espejo){
+        sinColor=true;g.colorMask(false,false,false,false);uniforme(delante);g.uniform1i(u(delante,'espejo'),espejo);objetos(false);if(!espejo)objetos(true);
+        sinColor=false;g.colorMask(true,true,true,true);g.useProgram(material);g.uniform1i(u(material,'espejo'),espejo);objetos(false);if(!espejo)objetos(true);
+      }
       g.disable(g.BLEND);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.depthMask(true);g.bindVertexArray(mueble);
       const clave=o.solo||o.solido?null:o.luz[0]+','+o.luz[2];
       if(!clave||clave!==luzAnterior){
@@ -426,19 +438,18 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
         g.useProgram(profundidad);g.uniform3fv(u(profundidad,'luz'),o.luz);objetos(false);
         luzAnterior=clave;
       }
-      pasadaSombra=false;
       g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h);
       uniforme(material);g.uniform3fv(u(material,'luz'),o.luz);
       g.uniform1f(u(material,'alcance'),o.alcance);g.uniform1f(u(material,'brillo'),o.brillo);
       g.uniform1i(u(material,'reflejo'),0);g.uniform1i(u(material,'sombras'),3);
-      g.uniform2f(u(material,'px'),1/w,1/h);
+      g.uniform2f(u(material,'px'),1/w,1/h);if(sinTarjeta)g.uniform1i(u(material,'salto'),window.ESCENAS_NITIDO>=1?1:3);
       const reflejo=franja?zona(corte-ALCANCE,1,8):[0,0,w,h];
       if(franja)recorta(reflejo);
       g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-      g.uniform1i(u(material,'espejo'),1);objetos(false);copia(0,reflejo);
+      pinta1(1);copia(0,reflejo);
       if(franja)recorta(ladoCuarto);
       g.clearColor(0,0,0,alpha?0:1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-      g.uniform1i(u(material,'espejo'),0);objetos(false);objetos(true);
+      pinta1(0);
       if(t<=.35)return;
       copia(1,franja?cruce:undefined);
     }

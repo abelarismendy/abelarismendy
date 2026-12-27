@@ -861,7 +861,7 @@ function Creditop3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},
     const {t:valor=0,camara:externa,transparente:alfa=transparente,forzar,...ajustes}=op;
     const t=reloj(valor),o={...encuadre(t),...externa,...ajustes};
     const [w,h]=tamano();
-    const dpr=min(devicePixelRatio||1,w<h?2:1.5,sqrt(2.5e6/(w*h)))*calidad;
+    const dpr=min(devicePixelRatio||1,w<h?2:1.5,sqrt(2.5e6/(w*h)))*(window.ESCENAS_NITIDO||calidad);
     const W=max(1,floor(w*dpr)),H=max(1,floor(h*dpr)),clave=JSON.stringify([W,H,t,o,alfa]);
     if(clave===anterior&&!forzar&&!externo)return;
     anterior=clave;
@@ -871,8 +871,8 @@ function Creditop3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},
     if(adaptar&&!espera)espera=requestAnimationFrame(()=>{
       espera=0;
       if(document.hidden)return;
-      lentos=window.ESCENAS_ARMANDO?0:performance.now()-ini>(calidad<1?110:45)?lentos+1:0;
-      if(lentos>=10){lentos=0;if(calidad===1)calidad=.67;else respaldo()}
+      lentos=window.ESCENAS_ARMANDO||window.ESCENAS_NITIDO>=1?0:performance.now()-ini>(calidad<1?110:45)?lentos+1:0;
+      if(lentos>=10){lentos=0;if(calidad===1){calidad=.67;window.ESCENAS_BAJA=true}else respaldo()}
     });
   }
   if(!externo)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ultima){anterior='';pinta(ultima)}});

@@ -651,7 +651,7 @@ function Gpu3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,antialias:true}
     if(!activo)return;
     const t=sat(opciones.t??0),o={...camara(t),...opciones.camara};
     if(opciones.luz)o.luz=opciones.luz;
-    const dpr=min(window.devicePixelRatio||1,m?2:1.5,Math.sqrt(2500000/(w*h)))*calidad;
+    const dpr=min(window.devicePixelRatio||1,m?2:1.5,Math.sqrt(2500000/(w*h)))*(window.ESCENAS_NITIDO||calidad);
     const W=max(1,Math.floor(w*dpr)),H=max(1,Math.floor(h*dpr)),alpha=opciones.transparente??transparente;
     const clave=JSON.stringify([t,o,W,H,alpha]);
     if(!cambio&&clave===anterior&&!opciones.forzar)return;
@@ -721,8 +721,8 @@ function Gpu3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,antialias:true}
       requestAnimationFrame(()=>{
         midiendo=false;
         if(document.hidden||canvas[turnos]!==pinta)return;
-        lentos=window.ESCENAS_ARMANDO?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
-        if(lentos>=10){lentos=0;if(calidad===1)calidad=.67;else respaldo()}
+        lentos=window.ESCENAS_ARMANDO||window.ESCENAS_NITIDO>=1?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
+        if(lentos>=10){lentos=0;if(calidad===1){calidad=.67;window.ESCENAS_BAJA=true}else respaldo()}
       });
     }
   }
