@@ -278,6 +278,7 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
   const [sala,figura,estudio,alumbra,compone]=await Promise.all([pideSala,pideFigura,pideEstudio,pideAlumbra,pideCompone]);
   await descanso();
   function bytes(a){
+    if(Uint8Array.fromBase64)return Uint8Array.fromBase64(a);
     const texto=atob(a), resultado=new Uint8Array(texto.length);
     for(let i=0;i<texto.length;i++)resultado[i]=texto.charCodeAt(i);
     return resultado;

@@ -1,7 +1,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const raiz = document.documentElement, calma = matchMedia('(prefers-reduced-motion: reduce)');
 const anima = () => raiz.classList.contains('anima');
-const RUTAS = {"OASIS_imagotipo-gradient-white.svg":"/inicio/OASIS_imagotipo-gradient-white.svg?v=1503d9c701","OASIS_isotipo-gradient-17.svg":"/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a","agentes.svg":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyLjUiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjUyIiByPSIyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEyLjUiLz48Y2lyY2xlIGN4PSI3MCIgY3k9IjMwIiByPSIxNC41IiBmaWxsPSIjMDAwIi8+PGNpcmNsZSBjeD0iNzAiIGN5PSIzMCIgcj0iOS41IiBmaWxsPSIjZjZiNjU2Ii8+PC9zdmc+Cg==","arismendy-store-simbolo.png":"/inicio/arismendy-store-simbolo.png?v=bb72324b28","canaima.webp":"/inicio/canaima.webp?v=49440066ca","codigo.svg":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyLjUiIGZpbGw9IiMwMDAiLz48ZyBmaWxsPSIjZmZmIj48cmVjdCB4PSIyNSIgeT0iMjUiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxMi41IiByeD0iNi4yNSIvPjxyZWN0IHg9IjI1IiB5PSI0NCIgd2lkdGg9IjUwIiBoZWlnaHQ9IjEyLjUiIHJ4PSI2LjI1Ii8+PHJlY3QgeD0iMjUiIHk9IjYzIiB3aWR0aD0iNTAiIGhlaWdodD0iMTIuNSIgcng9IjYuMjUiLz48L2c+PGNpcmNsZSBjeD0iNzAiIGN5PSIzMCIgcj0iMTQuNSIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iMzAiIHI9IjkuNSIgZmlsbD0iI2Y2YjY1NiIvPjwvc3ZnPgo=","colivri-celular.webp":"/inicio/colivri-celular.webp?v=6aee09118f","colivri.webp":"/inicio/colivri.webp?v=8196185a5b","creditop-capas.webp":"/inicio/creditop-capas.webp?v=a209559cf1","creditop-componentes.webp":"/inicio/creditop-componentes.webp?v=43b02dcc3a","creditop-isotipo.svg":"/inicio/creditop-isotipo.svg?v=5fd78ad6d2","creditop-telefono.webp":"/inicio/creditop-telefono.webp?v=f58e2778c9","dinero.svg":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyLjUiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNMzAgMjdhNSA1IDAgMCAxIDUtNWgzMGE1IDUgMCAwIDEgNSA1djUybC02LjY3LTUtNi42NiA1LTYuNjctNS02LjY3IDUtNi42Ni01LTYuNjcgNXoiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMzkuNSA0OGgyMU0zOS41IDYwLjVoMTIiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSI2LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iMzAiIHI9IjE0LjUiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSI3MCIgY3k9IjMwIiByPSI5LjUiIGZpbGw9IiNmNmI2NTYiLz48L3N2Zz4K","edificio.webp":"/inicio/edificio.webp?v=9621a0afa3","gpu.webp":"/inicio/gpu.webp?v=63a0608d35","imagine-favicon.ico":"/inicio/imagine-favicon.ico?v=cde12f64d0","inter-latin-opsz.woff2":"/inicio/inter-latin-opsz.woff2?v=bedb874fcb","pepper.svg":"/inicio/pepper.svg?v=2c18d09177","redes-barrido.webp":"/inicio/redes-barrido.webp?v=1045c5d079","redes-vertical.webp":"/inicio/redes-vertical.webp?v=d07ef724d9","robot-real.webp":"/inicio/robot-real.webp?v=df0c7ce77f","samsam-icon.png":"/inicio/samsam-icon.png?v=4572ac0ee7","samsam.webp":"/inicio/samsam.webp?v=bce3688cf3","simbolo.webp":"/inicio/simbolo.webp?v=adc7faa221","uniandes-escudo.svg":"/inicio/uniandes-escudo.svg?v=ce837067f9","m-redes":"/inicio/datos-redes.js?v=62ea39f4d6","m-colivri":"/inicio/datos-colivri.js?v=100ced89b9","m-real":"/inicio/datos-real.js?v=5b22ccbcb0","m-nuestro":"/inicio/datos-nuestro.js?v=76cd16632c","canaima3d":"/inicio/canaima3d.js?v=d548d3c677","simbolo3d":"/inicio/simbolo3d.js?v=d27ea7dc31","samsam3d":"/inicio/samsam3d.js?v=f0d9e8cf4a","edificio3d":"/inicio/edificio3d.js?v=06dc6c6e57","gpu3d":"/inicio/gpu3d.js?v=8c5927afb7","creditop3d":"/inicio/creditop3d.js?v=c3bddaef74","lab3d":"/inicio/lab3d.js?v=01b388d3d6","redes3d":"/inicio/redes3d.js?v=38042edb78","robot3d":"/inicio/robot3d.js?v=7b41b54719","apps":"/inicio/apps.js?v=08c8f2017d"}, cargas = {}, fallo = {};
+const RUTAS = {"OASIS_imagotipo-gradient-white.svg":"/inicio/OASIS_imagotipo-gradient-white.svg?v=1503d9c701","OASIS_isotipo-gradient-17.svg":"/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a","agentes.svg":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyLjUiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjUyIiByPSIyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEyLjUiLz48Y2lyY2xlIGN4PSI3MCIgY3k9IjMwIiByPSIxNC41IiBmaWxsPSIjMDAwIi8+PGNpcmNsZSBjeD0iNzAiIGN5PSIzMCIgcj0iOS41IiBmaWxsPSIjZjZiNjU2Ii8+PC9zdmc+Cg==","arismendy-store-simbolo.png":"/inicio/arismendy-store-simbolo.png?v=bb72324b28","canaima.webp":"/inicio/canaima.webp?v=49440066ca","codigo.svg":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyLjUiIGZpbGw9IiMwMDAiLz48ZyBmaWxsPSIjZmZmIj48cmVjdCB4PSIyNSIgeT0iMjUiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxMi41IiByeD0iNi4yNSIvPjxyZWN0IHg9IjI1IiB5PSI0NCIgd2lkdGg9IjUwIiBoZWlnaHQ9IjEyLjUiIHJ4PSI2LjI1Ii8+PHJlY3QgeD0iMjUiIHk9IjYzIiB3aWR0aD0iNTAiIGhlaWdodD0iMTIuNSIgcng9IjYuMjUiLz48L2c+PGNpcmNsZSBjeD0iNzAiIGN5PSIzMCIgcj0iMTQuNSIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iMzAiIHI9IjkuNSIgZmlsbD0iI2Y2YjY1NiIvPjwvc3ZnPgo=","colivri-celular.webp":"/inicio/colivri-celular.webp?v=6aee09118f","colivri.webp":"/inicio/colivri.webp?v=8196185a5b","creditop-capas.webp":"/inicio/creditop-capas.webp?v=a209559cf1","creditop-componentes.webp":"/inicio/creditop-componentes.webp?v=43b02dcc3a","creditop-isotipo.svg":"/inicio/creditop-isotipo.svg?v=5fd78ad6d2","creditop-telefono.webp":"/inicio/creditop-telefono.webp?v=f58e2778c9","dinero.svg":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyLjUiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNMzAgMjdhNSA1IDAgMCAxIDUtNWgzMGE1IDUgMCAwIDEgNSA1djUybC02LjY3LTUtNi42NiA1LTYuNjctNS02LjY3IDUtNi42Ni01LTYuNjcgNXoiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMzkuNSA0OGgyMU0zOS41IDYwLjVoMTIiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSI2LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iMzAiIHI9IjE0LjUiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSI3MCIgY3k9IjMwIiByPSI5LjUiIGZpbGw9IiNmNmI2NTYiLz48L3N2Zz4K","edificio.webp":"/inicio/edificio.webp?v=9621a0afa3","gpu.webp":"/inicio/gpu.webp?v=63a0608d35","imagine-favicon.ico":"/inicio/imagine-favicon.ico?v=cde12f64d0","inter-latin-opsz.woff2":"/inicio/inter-latin-opsz.woff2?v=bedb874fcb","pepper.svg":"/inicio/pepper.svg?v=2c18d09177","redes-barrido.webp":"/inicio/redes-barrido.webp?v=1045c5d079","redes-vertical.webp":"/inicio/redes-vertical.webp?v=d07ef724d9","robot-real.webp":"/inicio/robot-real.webp?v=df0c7ce77f","samsam-icon.png":"/inicio/samsam-icon.png?v=4572ac0ee7","samsam.webp":"/inicio/samsam.webp?v=bce3688cf3","simbolo.webp":"/inicio/simbolo.webp?v=adc7faa221","uniandes-escudo.svg":"/inicio/uniandes-escudo.svg?v=ce837067f9","m-redes":"/inicio/datos-redes.js?v=62ea39f4d6","m-colivri":"/inicio/datos-colivri.js?v=100ced89b9","m-real":"/inicio/datos-real.js?v=5b22ccbcb0","m-nuestro":"/inicio/datos-nuestro.js?v=76cd16632c","canaima3d":"/inicio/canaima3d.js?v=d548d3c677","simbolo3d":"/inicio/simbolo3d.js?v=d27ea7dc31","samsam3d":"/inicio/samsam3d.js?v=f0d9e8cf4a","edificio3d":"/inicio/edificio3d.js?v=06dc6c6e57","gpu3d":"/inicio/gpu3d.js?v=8c5927afb7","creditop3d":"/inicio/creditop3d.js?v=c3bddaef74","lab3d":"/inicio/lab3d.js?v=01b388d3d6","redes3d":"/inicio/redes3d.js?v=38042edb78","robot3d":"/inicio/robot3d.js?v=f0e58c0e84","apps":"/inicio/apps.js?v=08c8f2017d"}, cargas = {}, fallo = {};
 const espera = (ms, deja) => new Promise(si => { const ya = red => { clearTimeout(r); removeEventListener('online', con); si(red); }, con = () => ya(true), r = setTimeout(ya, ms, false); addEventListener('online', con); if (deja) deja.then(() => ya(false)); }), tras = veces => Math.min(30000, 1000 * 2 ** veces);
 const ATASCO = 8000;
 function baja(u, veces) {
@@ -37,6 +37,15 @@ const correo = { p: [0, 0], arriba: 0 };
 const GL = { antialias: true, alpha: true, premultipliedAlpha: true };
 const FINO = 1.5, MOVIDO = .68, enMarcha = () => { window.ESCENAS_NITIDO = GL.antialias ? 0 : MOVIDO; };
 const creaLienzo = () => lienzo.getContext('webgl2', { ...GL, failIfMajorPerformanceCaveat: true }) || (GL.antialias = false, enMarcha(), lienzo.getContext('webgl2', GL));
+const conAviso = g => {
+  const aviso = 'KHR_parallel_shader_compile'; if (!g || g.getExtension(aviso)) return g;
+  const { getExtension, linkProgram, getProgramParameter } = g, ext = { COMPLETION_STATUS_KHR: 0x91B1 }; let marca = null, desde = 0, vista = 0;
+  const llego = () => { const t = performance.now(); if (marca && !g.isContextLost()) { if (t - vista < 16) return false; vista = t; if (g.getSyncParameter(marca, g.SYNC_STATUS) !== g.SIGNALED && t - desde < 1e4) return false; g.deleteSync(marca); } marca = null; return true; };
+  g.getExtension = n => n === aviso ? ext : getExtension.call(g, n);
+  g.linkProgram = p => { linkProgram.call(g, p); if (marca) g.deleteSync(marca); marca = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); desde = performance.now(); g.flush(); };
+  g.getProgramParameter = (p, q) => q === ext.COMPLETION_STATUS_KHR ? llego() : getProgramParameter.call(g, p, q);
+  return g;
+};
 const MESA = { c: lienzo, g: null, de: null, tex: new Map() }, VISIBLE = Symbol.for('abel.escena.visible');
 function turno(mesa, quien) {
   const g = mesa.g; if (!g || mesa.de === quien) return;
@@ -225,8 +234,10 @@ function escenas(v) {
   if (!fija && !act && anima() && F && !INI.lista && ON('canaima') && v >= -1.1 && v < .6) fija = `${F.ancha ? 'right 3vw center / auto 64vh' : 'center 78% / 88% auto'} no-repeat url("${rec('canaima.webp')}")|0|${(sm(-1.1, -1, v) * (1 - sm(.5, .6, v))).toFixed(2)}`;
   E.resLab = false;
   if (!fija && !act && anima() && F && v >= 5.42 && v < 6.8 && !(E.sam > 0)) { const pasa = E.pas > 0 && E.pas < 1;
-    if (!l || (REDES.mod && !REDES.lista) || (pasa && ESCENAS.edificio.mod && !ESCENAS.edificio.lista)) { E.resLab = true;
-      const fase = pasa ? (E.pas < pasA() ? 0 : E.pas < pasB() ? 1 : 2) : v < 5.9 ? 0 : 2;
+    const retirado = E.fijo && v >= W1 + 1 && (E.pas < 0 ? v < 5.9 : E.pas < pasA());
+    E.resLab = !l || (REDES.mod && !REDES.lista) || (pasa && ESCENAS.edificio.mod && !ESCENAS.edificio.lista);
+    if (E.resLab || retirado) {
+      const fase = retirado ? 0 : pasa ? (E.pas < pasA() ? 0 : E.pas < pasB() ? 1 : 2) : v < 5.9 ? 0 : 2;
       fija = (fase === 0 ? `center / contain no-repeat url("${rec(F.ancha ? 'colivri.webp' : 'colivri-celular.webp')}")` : fase === 1 ? `${F.ancha ? 'center / contain' : '0 72% / 160% auto'} no-repeat url("${rec('edificio.webp')}")` : F.ancha ? `calc(50% + 14vw) 28% / 62% auto no-repeat url("${rec('redes-barrido.webp')}")` : VERTICAL) + '|0|1'; } }
   if (fija !== E.fija) { E.fija = fija; const [bg, negro, op] = fija.split('|'); resp.style.visibility = fija ? 'visible' : 'hidden'; if (fija) { if (bg !== E.bg) E.bg = resp.style.background = bg; resp.classList.toggle('negro', negro === '1'); resp.style.opacity = op;
     const m = negro === '2' ? 'linear-gradient(#000 62%, transparent 96%) ' + bg.slice(0, bg.indexOf(' no-repeat')) + ' no-repeat' : ''; resp.style.webkitMask = resp.style.mask = m; } }
@@ -275,10 +286,11 @@ function preparaApps() {
     PRO.lista = true; if (!mod.viva) PRO.el.classList.add('al-no'); remide();
   });
 }
-const armaPropios = veces => carga('apps').then(debajo).then(() => { PRO.el.classList.remove('al-no'); return preparaApps(); }).then(() => { if (PRO.mod.viva) calientaApps(); })
+const armaPropios = veces => carga('apps').then(debajo).then(enMovimiento).then(() => { PRO.el.classList.remove('al-no'); return preparaApps(); }).then(() => { if (PRO.mod.viva) calientaApps(); })
   .catch(e => { PRO.el.classList.add('al-no'); remide(); console.info('sin proyectos:', e.message); if (e.red) espera(tras(veces)).then(() => armaPropios(veces + 1)); });
+const enMovimiento = () => new Promise(si => { const mira = () => { if (calma.matches) return; calma.removeEventListener('change', mira); si(); }; calma.addEventListener('change', mira); mira(); });
 let yaTibias; const tibias = new Promise(si => { yaTibias = si; });
-if (ON('apps') && raiz.classList.contains('gl')) Promise.race([cerca('apps'), tibias]).then(() => hayGL && armaPropios(0));
+if (ON('apps') && raiz.classList.contains('gl')) Promise.race([cerca('apps'), tibias]).then(enMovimiento).then(() => hayGL && armaPropios(0));
 else PRO.el.classList.add('al-no');
 function propios(v) {
   const m = PRO.mod; if (!m || !m.viva) return;
@@ -312,7 +324,9 @@ const bezier = (a, b, c, d) => Array.from({ length: N }, (_, i) => { const t = i
 const caja = q => { const o = []; for (let i = 0; i < 9; i++) for (let j = 0; j < LADO; j++) o.push(entre(q[i], q[i + 1], j / LADO)); o.push(q[9]); return o; };
 const marco = (a, b, c, d) => caja([a, b, c, d, a, a, b, c, d, a]);
 function mide() {
-  E.medir = false; E.vw = raiz.clientWidth; E.vh = escena.clientHeight || innerHeight;
+  const ancho = raiz.clientWidth, alto = escena.clientHeight || innerHeight;
+  if (ancho !== E.vw || alto !== E.vh) E.uno = false;
+  E.medir = false; E.vw = ancho; E.vh = alto;
   const vw = E.vw, vh = E.vh, ancha = vw / vh > 1.15; E.corta = vw < vh ? lim((760 - vh) / 120) : 0; INI.firma = '';
   if (anima()) for (const p of piezas) { p.dice.style.fontSize = ''; const X = parseFloat(getComputedStyle(p.pega).top) || 0, base = parseFloat(getComputedStyle(p.dice).fontSize); for (let k = .92; X + p.pega.offsetHeight > vh - 12 && k > .5; k -= .08) p.dice.style.fontSize = (base * k).toFixed(1) + 'px'; }
   for (const p of piezas) { const r = pag(p.el); p.top = r.y; p.h = r.h; p.X = parseFloat(getComputedStyle(p.pega).top) || 0; p.alto = p.pega.offsetHeight; p.s = Math.max(0, p.top - p.X); p.e = p.top + p.h - p.X - p.alto; }
@@ -415,10 +429,12 @@ function cuadro(ahora) {
   E.raf = 0; clearTimeout(E.afina);
   if (E.t && anima()) mideCuadro(ahora - E.t);
   const paso = E.t ? ahora - E.t : 16, dt = Math.min(100, paso), quieto = calma.matches || paso > 250; E.t = ahora;
+  E.anterior = E.y;
   const y = E.y = scrollY;
   if (E.medir) mide();
-  if (!E.uno) { E.uno = true; E.ys = y; }
-  const antes = E.ys; E.ys = quieto || Math.abs(y - E.ys) < .4 ? y : E.ys + (y - E.ys) * (1 - Math.exp(-dt / 95));
+  const salto = Math.abs(y - E.anterior) > 3 * E.vh, antes = E.ys;
+  if (!E.uno || salto) { E.uno = true; E.ys = y; }
+  E.ys = quieto || Math.abs(y - E.ys) < .4 ? y : E.ys + (y - E.ys) * (1 - Math.exp(-dt / 95));
   let sigue = E.ys !== y;
   if (window.ESCENAS_NITIDO >= 1 && (antes !== E.ys || sueltos.some(o => o.meta !== o.v))) enMarcha();
   for (const o of sueltos) { const d = o.meta - o.v; if (!d) continue; if (quieto || Math.abs(d) < o.eps) o.v = o.meta; else { o.v += d * (1 - Math.exp(-dt / o.tau)); sigue = true; } }
@@ -443,9 +459,10 @@ function cuadro(ahora) {
   if (M.on.v > 0) L = [mix(L[0], M.x.v, M.on.v), mix(L[1], M.y.v, M.on.v)];
   E.lx = L[0]; E.ly = L[1]; E.w = w;
   const px = n => +(Math.round(n * devicePixelRatio) / devicePixelRatio).toFixed(3), tr = `translate(${px(L[0])}px, ${px(L[1])}px)` + (rec !== 1 ? ` scale(${rec.toFixed(3)})` : '');
-  if (tr !== E.luz) lamp.style.transform = E.luz = tr;
+  if (tr !== E.luz && !(calma.matches && !l && v >= 2 && w < W2)) lamp.style.transform = E.luz = tr;
   { const o = anima() ? (sm(-1.3, -1.02, v) * (1 - sm(8.03, 8.11, v)) * (1 - sm(1.89, 1.96, v) * (1 - sm(2.02, 2.16, v))) * (TAR ? 1 - sm(2.7, 2.74, v) * (1 - sm(2.98, 3.06, v)) : 1) * (1 - sm(3.9, 3.98, v) * (1 - sm(5.02, 5.14, v))) * (SAM.on ? 1 - sm(0, .06, E.sam) * (1 - sm(.94, 1, E.sam)) : 1)).toFixed(2) : '1'; if (o !== E.lop) { E.lop = o; lamp.style.opacity = o === '1.00' || o === '1' ? '' : o; } }
   cuartos(w, S, L); resplandor(anima() ? E.velo : 0);
+  if (salto) { clearTimeout(llegaT); raiz.classList.remove('llega'); }
   if (sigue) pide(); else { E.t = 0; if ((window.ESCENAS_BAJA || !GL.antialias) && !(window.ESCENAS_NITIDO >= 1)) E.afina = setTimeout(afina, REPOSO); }
 }
 const pide = () => { if (!E.raf) E.raf = requestAnimationFrame(cuadro); };
@@ -548,6 +565,7 @@ async function calientaApps() {
     await prueba(() => { PRO.mod.pinta(L.shift()); PRO.f = ''; return createImageBitmap($('canvas', PRO.el), 0, 0, 1, 1).then(b => b.close(), () => {}); }); if (apagado) return; }
   E.tibio |= 2;
 }
+const bytes = t => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t); const x = atob(t), b = new Uint8Array(x.length); for (let i = 0; i < b.length; i++) b[i] = x.charCodeAt(i); return b; };
 let armaN = 0;
 function arma() {
   window.ESCENAS_ARMANDO = true; setTimeout(() => { window.ESCENAS_ARMANDO = false; }, 20000);
@@ -562,7 +580,7 @@ function arma() {
   const une = () => { if (SIM.mod && INI.mod) SIM.mod.une(INI.mod); };
   const juntas = [], va = Promise.resolve();
   const pasos = [
-    () => { MESA.g = creaLienzo(); if (!MESA.g) sin3D(); },
+    () => { MESA.g = conAviso(creaLienzo()); if (!MESA.g) sin3D(); },
     () => trae('simbolo3d', () => { if (ON('portada')) SIM.mod = con('simbolo', () => Simbolo3D(lienzo, { gl: MESA.g })); une();
       juntas.push(va.then(mio(() => SIM.mod && SIM.mod.prepara())).then(mio(ok => { if (!ok) SIM.mod = null; else { SIM.lista = true; TOPE.meta = INI.lista ? 1 : .3; } fin(); }), mio(() => { SIM.mod = null; fin(); }))); }),
     () => trae('canaima3d', () => { if (ON('canaima')) INI.mod = con('canaima', () => Canaima3D(lienzo, { transparente: true, gl: MESA.g })); une();
@@ -570,7 +588,7 @@ function arma() {
     () => trae('edificio3d', crea('edificio')),
     () => trae('gpu3d', crea('gpu')),
     () => carga('m-colivri').then(() => { D.colivri = D.colivri || lee('m-colivri'); }),
-    () => carga('m-redes').then(() => { if (D.redes) return; D.redes = lee('m-redes'); for (const k of ['v', 't', 'e']) D.redes[k] = new Int16Array(Uint8Array.from(atob(D.redes[k]), x => x.charCodeAt(0)).buffer); }),
+    () => carga('m-redes').then(() => { if (D.redes) return; D.redes = lee('m-redes'); for (const k of ['v', 't', 'e']) D.redes[k] = new Int16Array(bytes(D.redes[k]).buffer); }),
     () => trae('lab3d', () => { l = con('lab', () => Lab3D(lienzo, [D.redes, D.colivri])); }),
     () => Promise.all([carga('m-real'), carga('m-nuestro')]).then(() => { D.real = D.real || lee('m-real'); D.nuestro = D.nuestro || lee('m-nuestro'); }),
     () => trae('robot3d', () => { if (ON('robot')) ROBOT.mod = con('robot', () => Robot3D(lienzo, { real: D.real, nuestro: D.nuestro, lab: D.colivri, transparente: true, gl: MESA.g })); juntas.push(va.then(mio(() => ROBOT.mod && ROBOT.mod.prepara())).then(mio(ok => { ROBOT.lista = !!ROBOT.mod && ok !== false; }), () => {}).then(mio(fin))); }),
@@ -599,7 +617,7 @@ function arma() {
     await hace(13); })();
 }
 if (hayGL) {
-  alPintar(arma);
+  enMovimiento().then(() => alPintar(arma));
   lienzo.addEventListener('webglcontextlost', e => {
     e.preventDefault(); armaN++;
     l = null; ROBOT.mod = REDES.mod = INI.mod = SIM.mod = null; ROBOT.lista = REDES.lista = false; INI.lista = SIM.lista = false; TOPE.v = TOPE.meta = 0; for (const k in ESCENAS) { ESCENAS[k].mod = null; ESCENAS[k].lista = false; }
