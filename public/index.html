@@ -207,7 +207,8 @@ html.anima .simq { display: none; }
 .credito .tok { color: inherit; white-space: normal; }
 @media (min-width: 900px) { html.anima .portada h1 { top: 26vh; top: 26svh; } html.anima .final .fija { align-items: center; padding-top: 0; } }
 #propios.al-anima, html.anima.gl #propios:not(.al-no) { height: 300vh; height: 300svh; }
-#propios .al-lamp { filter: opacity(var(--luz, 1)); }
+#propios .al-lamp { width: 72vmax; height: 72vmax; margin: -36vmax 0 0 -36vmax;
+  background: radial-gradient(closest-side, rgb(117 122 250 / .24), rgb(117 122 250 / .085) 58.3333%, rgb(117 122 250 / 0)); }
 .sinjs { width: min(100% - 2 * var(--pad), var(--col)); margin-inline: auto; padding-block: 12svh; }
 .sinjs h2 { margin: 0 0 .6em; font-weight: inherit; }
 .sinjs p { margin: 0 0 .8em; max-width: 34rem; }
@@ -284,7 +285,7 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
 </style>
 <script>(function (r) { r.classList.add('js'); if (!window.WebGL2RenderingContext) return; try { if (localStorage.getItem('abel-sin-3d')) { var g = document.createElement('canvas').getContext('webgl2'); if (!g) return; localStorage.removeItem('abel-sin-3d'); var x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); } } catch (e) {} r.classList.add('gl'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('anima'); })(document.documentElement);
 (function (d, r) {
-  var CLAVE = 'abel-locale', PUNTO = 'abel-punto', l = null, GUION = {"en":"/inicio/pagina.en.js?v=44a0c7fdd3","es":"/inicio/pagina.es.js?v=44a0c7fdd3"};
+  var CLAVE = 'abel-locale', PUNTO = 'abel-punto', l = null, GUION = {"en":"/inicio/pagina.en.js?v=ae924a30cc","es":"/inicio/pagina.es.js?v=ae924a30cc"};
   try { l = localStorage.getItem(CLAVE); } catch (e) {}
   if (l !== 'en' && l !== 'es') l = /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
   r.lang = l; if (l !== 'en') r.classList.add('otro');
@@ -370,7 +371,7 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
 })(document, document.documentElement);
 (function (d, r) {
   function pre(u, como) { var l = d.createElement('link'); l.rel = 'preload'; l.as = como; l.href = u; if (como === 'font') l.type = 'font/woff2'; if (como !== 'script') l.crossOrigin = 'anonymous'; d.head.appendChild(l); }
-  pre({"en":"/inicio/pagina.en.js?v=44a0c7fdd3","es":"/inicio/pagina.es.js?v=44a0c7fdd3"}[r.lang], 'script'); if (r.classList.contains('anima')) pre("/inicio/simbolo3d.js?v=d27ea7dc31", 'fetch');
+  pre({"en":"/inicio/pagina.en.js?v=ae924a30cc","es":"/inicio/pagina.es.js?v=ae924a30cc"}[r.lang], 'script'); if (r.classList.contains('anima')) pre("/inicio/simbolo3d.js?v=2ad1472194", 'fetch');
   if (!/Mac|iP(hone|ad|od)/.test(navigator.platform || '')) pre("/inicio/inter-latin-opsz.woff2?v=bedb874fcb", 'font');
 })(document, document.documentElement);
 </script>
