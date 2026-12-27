@@ -124,7 +124,9 @@ test("el símbolo se vuelve a pintar al llegar de golpe al final", () => {
     assert.equal(draws.length, 2, `${file}: la portada y el final pintan el símbolo`);
     // Al cambiar de manos el lienzo se borra: ahí el símbolo tiene que olvidar el cuadro que ya había pintado.
     const handover = page.match(/function toma\([\s\S]*?\n\}/)?.[0] ?? "";
-    assert.match(handover, /\.clear\([\s\S]*SIM\.mod\.olvida\(\)/, `${file}: el lienzo se borra y el símbolo no se entera`);
+    assert.match(handover, /\.clear\([\s\S]*olvidan\(\)/, `${file}: el lienzo se borra y las escenas no se enteran`);
+    const forget = page.match(/function olvidan\([\s\S]*?\n/)?.[0] ?? "";
+    assert.match(forget, /FIN\.f = ''[\s\S]*SIM\.mod\.olvida\(\)/, `${file}: el lienzo se borra y el símbolo no se entera`);
   }
 });
 

@@ -556,7 +556,7 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
       if(cambio){estado();gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);conRespaldo()}
       return;
     }
-    escala=Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*calidad;
+    escala=Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*(window.ESCENAS_NITIDO?1:calidad);
     const clave=JSON.stringify([w,h,escala,o]);
     if(!cambio&&!externo&&clave===ultimo)return;
     ultimo=clave;const inicio=performance.now();
@@ -564,8 +564,8 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
     if(canvas.style.background!==fondoInicial)canvas.style.background=fondoInicial;
     requestAnimationFrame(()=>{
       if(document.hidden||canvas[turno]!==pinta)return;
-      lentos=window.ESCENAS_ARMANDO?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
-      if(lentos>=10){if(calidad<1)fijo=true;else calidad=.68;lentos=0}
+      lentos=window.ESCENAS_ARMANDO||window.ESCENAS_NITIDO?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
+      if(lentos>=10){if(calidad<1)fijo=true;else{calidad=.68;window.ESCENAS_BAJA=true}lentos=0}
     });
   }
   if(!externo){

@@ -248,11 +248,11 @@ function Simbolo3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,premultipli
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!prog||!w||!h)return false;
     const {t=0}=op;
     if(canaima&&t>=1){ultimo='';canaima.pinta({t:0,transparente:true});return true}
-    const c=pose(op,w,h),clave=JSON.stringify([c,w,h,devicePixelRatio,calidad]);
+    const c=pose(op,w,h),q=window.ESCENAS_NITIDO?1:calidad,clave=JSON.stringify([c,w,h,devicePixelRatio,q]);
     if(clave===ultimo&&!op.fuerza)return true;ultimo=clave;
     const usaFoto=canaima&&c.halo>0;
     if(usaFoto&&capturada!==w+'x'+h+'x'+(devicePixelRatio||1))captura(w,h);
-    const dpr=Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*(usaFoto?1:calidad),W=Math.floor(w*dpr),H=Math.floor(h*dpr);
+    const dpr=Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*(usaFoto?1:q),W=Math.floor(w*dpr),H=Math.floor(h*dpr);
     if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
     const antes=performance.now();
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);
@@ -270,7 +270,7 @@ function Simbolo3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,premultipli
     if(!usaFoto){const m=5.4*lugar(w,h).u,x0=Math.max(0,Math.min(c.o[0],c.o2[0])-m),x1=Math.min(w,Math.max(c.o[0],c.o2[0])+m);gl.enable(gl.SCISSOR_TEST);gl.scissor(Math.floor(x0/w*W),0,Math.ceil((x1-x0)/w*W),H)}
     const cuantas=encaja(c,2*w/W/c.Z+.06);gl.uniform4fv(loc.cajas,datos);gl.uniform2f(loc.lado,w,h);
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.drawArraysInstanced(gl.TRIANGLES,0,18,cuantas);gl.disable(gl.DEPTH_TEST);gl.disable(gl.SCISSOR_TEST);
-    requestAnimationFrame(()=>{lentos=!window.ESCENAS_ARMANDO&&performance.now()-antes>45?lentos+1:0;if(lentos>=8&&calidad>.6){calidad=.66;lentos=0}});
+    requestAnimationFrame(()=>{lentos=!window.ESCENAS_ARMANDO&&!window.ESCENAS_NITIDO&&performance.now()-antes>45?lentos+1:0;if(lentos>=8&&calidad>.6){calidad=.66;window.ESCENAS_BAJA=true;lentos=0}});
     return true;
   }
   function une(c){canaima=c;capturada='';ultimo=''}

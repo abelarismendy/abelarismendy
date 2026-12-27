@@ -118,7 +118,7 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
       if(cambio){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);respaldo()}
       return;
     }
-    escala=Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*calidad;
+    escala=Math.min(devicePixelRatio||1,w<h?2:1.5,Math.sqrt(2500000/(w*h)))*(window.ESCENAS_NITIDO?1:calidad);
     const clave=JSON.stringify([w,h,escala,o]);
     const solo=o.solo||o.camara?.solo,solido=o.solido||o.camara?.solido;
     if(!cambio&&!externo&&clave===ultimo&&anteriorSolo===solo&&anteriorSolido===solido)return;
@@ -129,9 +129,9 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
     if(canvas.style.background!==fondoInicial)canvas.style.background=fondoInicial;
     requestAnimationFrame(()=>{
       if(document.hidden||canvas[turno]!==pinta)return;
-      lentos=window.ESCENAS_ARMANDO?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
+      lentos=window.ESCENAS_ARMANDO||window.ESCENAS_NITIDO?0:performance.now()-inicio>(calidad<1?110:45)?lentos+1:0;
       if(lentos>=10){
-        if(calidad<1)fijo=true;else calidad=.68;
+        if(calidad<1)fijo=true;else{calidad=.68;window.ESCENAS_BAJA=true}
         lentos=0;
       }
     });
