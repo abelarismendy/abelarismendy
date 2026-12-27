@@ -419,8 +419,8 @@ function cuadro(ahora) {
   const paso = E.t ? ahora - E.t : 16, dt = Math.min(100, paso), quieto = calma.matches || paso > 250; E.t = ahora;
   const y = E.y = scrollY;
   if (E.medir) mide();
-  if (!E.uno) { E.uno = true; E.ys = y; }
-  const antes = E.ys; E.ys = quieto || Math.abs(y - E.ys) < .4 ? y : E.ys + (y - E.ys) * (1 - Math.exp(-dt / 95));
+  const antes = E.ys; if (!E.uno) { E.uno = true; E.ys = y; }
+  E.ys = quieto || Math.abs(y - E.ys) < .4 ? y : E.ys + (y - E.ys) * (1 - Math.exp(-dt / 95));
   let sigue = E.ys !== y;
   if (window.ESCENAS_NITIDO >= 1 && (antes !== E.ys || sueltos.some(o => o.meta !== o.v))) enMarcha();
   for (const o of sueltos) { const d = o.meta - o.v; if (!d) continue; if (quieto || Math.abs(d) < o.eps) o.v = o.meta; else { o.v += d * (1 - Math.exp(-dt / o.tau)); sigue = true; } }
