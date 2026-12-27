@@ -312,7 +312,9 @@ const bezier = (a, b, c, d) => Array.from({ length: N }, (_, i) => { const t = i
 const caja = q => { const o = []; for (let i = 0; i < 9; i++) for (let j = 0; j < LADO; j++) o.push(entre(q[i], q[i + 1], j / LADO)); o.push(q[9]); return o; };
 const marco = (a, b, c, d) => caja([a, b, c, d, a, a, b, c, d, a]);
 function mide() {
-  E.medir = false; E.vw = raiz.clientWidth; E.vh = escena.clientHeight || innerHeight;
+  const ancho = raiz.clientWidth, alto = escena.clientHeight || innerHeight;
+  if (ancho !== E.vw || alto !== E.vh) E.uno = false;
+  E.medir = false; E.vw = ancho; E.vh = alto;
   const vw = E.vw, vh = E.vh, ancha = vw / vh > 1.15; E.corta = vw < vh ? lim((760 - vh) / 120) : 0; INI.firma = '';
   if (anima()) for (const p of piezas) { p.dice.style.fontSize = ''; const X = parseFloat(getComputedStyle(p.pega).top) || 0, base = parseFloat(getComputedStyle(p.dice).fontSize); for (let k = .92; X + p.pega.offsetHeight > vh - 12 && k > .5; k -= .08) p.dice.style.fontSize = (base * k).toFixed(1) + 'px'; }
   for (const p of piezas) { const r = pag(p.el); p.top = r.y; p.h = r.h; p.X = parseFloat(getComputedStyle(p.pega).top) || 0; p.alto = p.pega.offsetHeight; p.s = Math.max(0, p.top - p.X); p.e = p.top + p.h - p.X - p.alto; }
