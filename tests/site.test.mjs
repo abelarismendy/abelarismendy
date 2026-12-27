@@ -280,7 +280,11 @@ test("la portada en español no deja frases en inglés", () => {
   for (const text of ["engineer in Bogotá", "I design and code", "needs you", ">Components<", ">Permissions<", "Perception lead", "App that", "Let's build", "Let's%20build"]) {
     assert.ok(!spanish.includes(text), text);
   }
-  assert.doesNotMatch(read("inicio/pagina.es.js"), /Only one model|coworkers' code|needs you/);
+  for (const lang of ["en", "es"]) {
+    const apps = JSON.parse(read(`inicio/pagina.${lang}.js`).match(/const textosApps = (.+);/)[1]);
+    assert.match(JSON.stringify(apps.en), /coworkers' code/);
+    assert.doesNotMatch(JSON.stringify(apps.es), /Only one model|coworkers' code|needs you/);
+  }
 });
 
 test("un enlace externo no lleva el atributo download", () => {
