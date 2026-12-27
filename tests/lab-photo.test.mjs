@@ -22,12 +22,13 @@ for (const lang of ["en", "es"]) {
   test(`${lang} · con el laboratorio retirado se ve su foto, también al empezar a salir`, () => {
     for (const [at, wide, file] of [
       [{ v: 5.62 }, true, "colivri.webp"], [{ v: 5.8 }, true, "colivri.webp"], [{ v: 5.8 }, false, "colivri-celular.webp"],
+      [{ v: 5.8, pas: 0 }, true, "colivri.webp"], [{ v: 5.9, pas: 0 }, true, "colivri.webp"],      // el borde exacto del pasillo
       [{ v: 5.85, pas: 0.1 }, true, "colivri.webp"], [{ v: 5.95, pas: 0.2 }, false, "colivri-celular.webp"],
     ]) assert.equal(photo(lang, { ...at, wide }).file, file, JSON.stringify(at));
   });
 
   test(`${lang} · retirarlo no toca el robot, el edificio ni la sala de redes, que siguen en 3D`, () => {
-    for (const at of [{ v: 5.5 }, { v: 5.95, pas: 0.5 }, { v: 6, pas: 0.9 }, { v: 6.3 }]) {
+    for (const at of [{ v: 5.5 }, { v: 5.5, pas: 0 }, { v: 5.9, pas: 0.23 }, { v: 5.95, pas: 0.5 }, { v: 6, pas: 0.9 }, { v: 5.9, pas: 1 }, { v: 6.3, pas: 1 }, { v: 6.3 }]) {
       assert.deepEqual(photo(lang, at), { file: "", arming: false }, JSON.stringify(at));
     }
   });

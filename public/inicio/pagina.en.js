@@ -225,10 +225,10 @@ function escenas(v) {
   if (!fija && !act && anima() && F && !INI.lista && ON('canaima') && v >= -1.1 && v < .6) fija = `${F.ancha ? 'right 3vw center / auto 64vh' : 'center 78% / 88% auto'} no-repeat url("${rec('canaima.webp')}")|0|${(sm(-1.1, -1, v) * (1 - sm(.5, .6, v))).toFixed(2)}`;
   E.resLab = false;
   if (!fija && !act && anima() && F && v >= 5.42 && v < 6.8 && !(E.sam > 0)) { const pasa = E.pas > 0 && E.pas < 1;
-    const retirado = E.fijo && v >= W1 + 1 && (pasa ? E.pas < pasA() : v < 5.9);
+    const retirado = E.fijo && v >= W1 + 1 && (E.pas < 0 ? v < 5.9 : E.pas < pasA());
     E.resLab = !l || (REDES.mod && !REDES.lista) || (pasa && ESCENAS.edificio.mod && !ESCENAS.edificio.lista);
     if (E.resLab || retirado) {
-      const fase = pasa ? (E.pas < pasA() ? 0 : E.pas < pasB() ? 1 : 2) : v < 5.9 ? 0 : 2;
+      const fase = retirado ? 0 : pasa ? (E.pas < pasA() ? 0 : E.pas < pasB() ? 1 : 2) : v < 5.9 ? 0 : 2;
       fija = (fase === 0 ? `center / contain no-repeat url("${rec(F.ancha ? 'colivri.webp' : 'colivri-celular.webp')}")` : fase === 1 ? `${F.ancha ? 'center / contain' : '0 72% / 160% auto'} no-repeat url("${rec('edificio.webp')}")` : F.ancha ? `calc(50% + 14vw) 28% / 62% auto no-repeat url("${rec('redes-barrido.webp')}")` : VERTICAL) + '|0|1'; } }
   if (fija !== E.fija) { E.fija = fija; const [bg, negro, op] = fija.split('|'); resp.style.visibility = fija ? 'visible' : 'hidden'; if (fija) { if (bg !== E.bg) E.bg = resp.style.background = bg; resp.classList.toggle('negro', negro === '1'); resp.style.opacity = op;
     const m = negro === '2' ? 'linear-gradient(#000 62%, transparent 96%) ' + bg.slice(0, bg.indexOf(' no-repeat')) + ' no-repeat' : ''; resp.style.webkitMask = resp.style.mask = m; } }
