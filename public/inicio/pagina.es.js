@@ -275,11 +275,11 @@ function preparaApps() {
     PRO.lista = true; if (!mod.viva) PRO.el.classList.add('al-no'); remide();
   });
 }
-const armaPropios = veces => carga('apps').then(debajo).then(() => { PRO.el.classList.remove('al-no'); return preparaApps(); }).then(() => { if (PRO.mod.viva) calientaApps(); })
+const armaPropios = veces => carga('apps').then(debajo).then(enMovimiento).then(() => { PRO.el.classList.remove('al-no'); return preparaApps(); }).then(() => { if (PRO.mod.viva) calientaApps(); })
   .catch(e => { PRO.el.classList.add('al-no'); remide(); console.info('sin proyectos:', e.message); if (e.red) espera(tras(veces)).then(() => armaPropios(veces + 1)); });
-const enMovimiento = new Promise(si => { const mira = () => { if (calma.matches) return; calma.removeEventListener('change', mira); si(); }; calma.addEventListener('change', mira); mira(); });
+const enMovimiento = () => new Promise(si => { const mira = () => { if (calma.matches) return; calma.removeEventListener('change', mira); si(); }; calma.addEventListener('change', mira); mira(); });
 let yaTibias; const tibias = new Promise(si => { yaTibias = si; });
-if (ON('apps') && raiz.classList.contains('gl')) Promise.race([cerca('apps'), tibias]).then(() => enMovimiento).then(() => hayGL && armaPropios(0));
+if (ON('apps') && raiz.classList.contains('gl')) Promise.race([cerca('apps'), tibias]).then(enMovimiento).then(() => hayGL && armaPropios(0));
 else PRO.el.classList.add('al-no');
 function propios(v) {
   const m = PRO.mod; if (!m || !m.viva) return;
@@ -600,7 +600,7 @@ function arma() {
     await hace(13); })();
 }
 if (hayGL) {
-  enMovimiento.then(() => alPintar(arma));
+  enMovimiento().then(() => alPintar(arma));
   lienzo.addEventListener('webglcontextlost', e => {
     e.preventDefault(); armaN++;
     l = null; ROBOT.mod = REDES.mod = INI.mod = SIM.mod = null; ROBOT.lista = REDES.lista = false; INI.lista = SIM.lista = false; TOPE.v = TOPE.meta = 0; for (const k in ESCENAS) { ESCENAS[k].mod = null; ESCENAS[k].lista = false; }

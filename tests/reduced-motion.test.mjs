@@ -7,7 +7,7 @@ import { test } from "node:test";
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
 // Corre las líneas del arranque tal como salieron publicadas, con un navegador de mentira.
-function open(lang, reduced) {
+function open(lang, reduced, download = Promise.resolve()) {
   const code = readFileSync(join(process.env.OUT ?? "out", "inicio", `pagina.${lang}.js`), "utf8");
   const listeners = [], log = [];
   const calma = {
@@ -15,12 +15,14 @@ function open(lang, reduced) {
     addEventListener: (_, run, options) => listeners.push({ run, once: options?.once }),
     removeEventListener: (_, run) => { const at = listeners.findIndex((item) => item.run === run); if (at >= 0) listeners.splice(at, 1); },
   };
-  const lines = code.split("\n").filter((line) => /^(const enMovimiento|let yaTibias|if \(ON\('apps'\)|else PRO\.el)/.test(line));
+  const lines = code.split("\n").filter((line) => /^(const enMovimiento|let yaTibias|if \(ON\('apps'\)|else PRO\.el|const armaPropios|  \.catch\(e => \{ PRO\.el)/.test(line));
   const start = code.slice(code.lastIndexOf("\nif (hayGL) {"));
   const scope = {
-    calma, hayGL: true, E: {}, armaN: 0, PRO: { mod: null, el: { classList: { add() {} } } }, ON: () => true,
+    calma, hayGL: true, E: {}, armaN: 0, PRO: { mod: null, el: { classList: { add() {}, remove() {} } } }, ON: () => true,
     raiz: { classList: { contains: () => true } }, lienzo: { addEventListener() {} }, pide() {},
-    cerca: async () => {}, alPintar: (run) => queueMicrotask(run), arma: () => log.push("3d"), armaPropios: () => log.push("apps"),
+    cerca: async () => {}, alPintar: (run) => queueMicrotask(run), arma: () => log.push("3d"),
+    carga: () => download, debajo: async () => {}, preparaApps: async () => { log.push(calma.matches ? "apps quietas" : "apps"); scope.PRO.mod = { viva: !calma.matches }; }, calientaApps() {},
+    remide() {}, console, espera: async () => {}, tras: () => 0,
   };
   new Function(...Object.keys(scope), `${lines.join("\n")}\n${start}`)(...Object.values(scope));
   return {
@@ -45,6 +47,20 @@ for (const lang of ["en", "es"]) {
     assert.deepEqual([...page.log].sort(), ["3d", "apps"]);
     for (let i = 0; i < 3; i++) { await page.reduce(true); await page.reduce(false); }
     assert.equal(page.log.length, 2);
+  });
+
+  test(`${lang} · si vuelve a pedir calma mientras las apps bajan, se arman cuando la quite y sí se mueven`, async () => {
+    for (const reduced of [true, false]) {
+      let arrive;
+      const page = open(lang, reduced, new Promise((resolve) => { arrive = resolve; }));
+      await page.reduce(false);
+      await page.reduce(true);
+      arrive();
+      await tick();
+      assert.ok(!page.log.includes("apps quietas"), "las apps quedaron quietas para siempre");
+      await page.reduce(false);
+      assert.equal(page.log.filter((entry) => entry === "apps").length, 1);
+    }
   });
 
   test(`${lang} · una visita normal arma el 3D sin esperar nada`, async () => {
