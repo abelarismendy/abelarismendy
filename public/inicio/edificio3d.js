@@ -489,7 +489,7 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
   const descanso=()=>new Promise((ok,no)=>{const desde=performance.now(),frena=()=>pausaHasta>performance.now()&&performance.now()-desde<34;
     const revisa=()=>{
       const demora=pausaHasta-performance.now();
-      if(frena()){setTimeout(revisa,demora+1);return}
+      if(frena()){setTimeout(revisa,Math.min(demora,34-(performance.now()-desde))+1);return}
       const fin=()=>frena()?revisa():murio?no(Error('contexto perdido')):ok();
       if(window.requestIdleCallback)requestIdleCallback(fin,{timeout:60});else setTimeout(fin,14);
     };
