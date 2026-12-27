@@ -519,6 +519,7 @@ function Gpu3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,antialias:true}
   async function descanso(){
     const desde=performance.now(),frena=()=>performance.now()<pausa&&performance.now()-desde<34;
     do{await espera();if(frena())await new Promise(ok=>setTimeout(ok,118))}while(frena());
+    if(fijo)throw Error('contexto perdido');
   }
   async function programa(v,f,nombres){
     await descanso();
@@ -596,9 +597,11 @@ function Gpu3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,antialias:true}
     return tex;
   }
   async function iniciar(){
-    p=await programa(vertex,frag,'matriz esc centro fase desliza persp luz brillo nace');
-    l=await programa(aristas,trazo,'matriz esc centro media persp frente');
-    q=await programa(plaqueta,imagen,'tam pantalla origen foco escala avance modo textura recorte');
+    [p,l,q]=await Promise.all([
+      programa(vertex,frag,'matriz esc centro fase desliza persp luz brillo nace'),
+      programa(aristas,trazo,'matriz esc centro media persp frente'),
+      programa(plaqueta,imagen,'tam pantalla origen foco escala avance modo textura recorte')
+    ]);
     for(const tarea of [base,soporte,carcasa,()=>helices(-1),()=>helices(1)]){
       await descanso();tarea();
     }

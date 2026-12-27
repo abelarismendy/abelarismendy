@@ -28,6 +28,7 @@ function fakePage(rejects = () => false) {
     createRadialGradient: () => ({ addColorStop() {} })
   });
   const canvas = {
+    addEventListener() {},
     style: {},
     clientWidth: 1440,
     clientHeight: 900,

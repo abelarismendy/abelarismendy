@@ -390,8 +390,9 @@ function Canaima3D(canvas,{transparente=true,gl=null}={}){
       if(lentos>=10){if(calidad<1)congelado=true;else calidad=.68;lentos=0}
     });
   }
-  let inicializacion, dibuja, tarjeta, pendiente;
-  const descanso=()=>new Promise(ok=>window.requestIdleCallback?requestIdleCallback(ok,{timeout:60}):setTimeout(ok,14));
+  let inicializacion, dibuja, tarjeta, pendiente, murio=false;
+  canvas.addEventListener('webglcontextlost',()=>{murio=true},{once:true});
+  const descanso=()=>new Promise((ok,no)=>{const fin=()=>murio?no(Error('contexto perdido')):ok();window.requestIdleCallback?requestIdleCallback(fin,{timeout:60}):setTimeout(fin,14)});
   async function compilar(v,f){
     const clave=v+'\n'+f;
     const mapa=programas;
@@ -438,7 +439,7 @@ function Canaima3D(canvas,{transparente=true,gl=null}={}){
     if(!gl)return Promise.resolve(true);
     if(!inicializacion){
       inicializacion=enTarjeta().then(fn=>{tarjeta=fn},async e=>{
-        if(gl.isContextLost()||!usa2D())throw e;
+        if(murio||gl.isContextLost()||!usa2D())throw e;
         console.warn('El portátil sigue en 2D',e);dibuja=await iniciar();
       }).then(()=>{
         if(pendiente&&visible()&&canvas[turno]===pinta)pinta(pendiente);

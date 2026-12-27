@@ -15,7 +15,7 @@ const until = async (done, what) => {
 
 // El arma() de verdad de la página, con escenas y archivos de mentira. `load(name)` responde por cada archivo;
 // `ready[scene]` es lo que contesta prepara().
-function builder(file, { load = async () => {}, ready = {}, near = async () => {}, saveData = false, far = [] } = {}) {
+function builder(file, { load = async () => {}, ready = {}, near = async () => {}, saveData = false, far = [], context = () => ({}), without3d = () => {} } = {}) {
   const code = read(file);
   const waits = code.slice(code.indexOf("const espera ="), code.indexOf("const ATASCO"));
   const turns = code.match(/^const cerca = .*$/m)[0] + "\n" + code.match(/^const turnoDe = .*$/m)[0];
@@ -37,11 +37,11 @@ function builder(file, { load = async () => {}, ready = {}, near = async () => {
     addEventListener: (kind, run) => events.add(run) && (run.kind = kind),
     removeEventListener: (kind, run) => events.delete(run),
     RUTAS: {}, $: (query) => (query.startsWith("#") ? { textContent: '{"v":"","t":"","e":""}' } : { getBoundingClientRect: () => ({ top: far.some((part) => query.includes(part)) ? 1e6 : 0 }) }),
-    E: { v: -2, armado: false }, MESA: { g: null }, GL: {}, TOPE: {}, lienzo: { getContext: () => ({}) },
+    E: { v: -2, armado: false }, MESA: { g: null }, GL: {}, TOPE: {}, lienzo: { getContext: () => context() }, sin3D: () => without3d(),
     SIM: { mod: null, lista: false }, INI: { mod: null, lista: false }, ROBOT: { mod: null, lista: false }, REDES: { mod: null, lista: false },
     ESCENAS: Object.fromEntries(["edificio", "gpu", "samsam", "creditop"].map((name) => [name, entry(name)])),
     Simbolo3D: scene("simbolo"), Canaima3D: scene("canaima"), Lab3D: scene("lab"), Robot3D: scene("robot"), Redes3D: scene("redes"),
-    ON: () => true, turno() {}, limpio: (_, run) => run(), remide() {}, adelanta() {}, l: null,
+    ON: () => true, turno() {}, limpio: (_, run) => run(), remide() {}, adelanta() {}, respalda() {}, l: null,
     libre: (run) => setTimeout(run, 0), quieta: near, carga: load
   };
   const names = Object.keys(world);
@@ -51,6 +51,119 @@ function builder(file, { load = async () => {}, ready = {}, near = async () => {
 }
 
 const lost = (name) => Object.assign(new Error(`no llegó ${name}`), { red: true });
+
+// Lo que corre en el <head>, con un navegador de mentira. Devuelve las clases que quedan y cuántos contextos 3D creó.
+function head({ knows = true, works = true, calm = false, stored = {} } = {}) {
+  const code = read("index.html").match(/<script>(\(function \(r\) \{ r\.classList\.add\('js'\);[\s\S]*?\}\)\(document\.documentElement\);)/)[1];
+  const classes = new Set();
+  let contexts = 0;
+  const document = {
+    documentElement: { classList: { add: (name) => classes.add(name) } },
+    createElement: () => ({ getContext: () => (contexts++, works ? { getExtension: () => null } : null) })
+  };
+  const localStorage = { getItem: (key) => stored[key] ?? null, removeItem: (key) => delete stored[key] };
+  new Function("document", "window", "localStorage", "matchMedia", code)(document, knows ? { WebGL2RenderingContext: class {} } : {}, localStorage, () => ({ matches: calm }));
+  return { classes: [...classes], contexts, stored };
+}
+
+test("abrir la página no crea un contexto 3D antes de mostrar el texto", () => {
+  assert.deepEqual(head(), { classes: ["js", "gl", "anima"], contexts: 0, stored: {} });
+  assert.deepEqual(head({ calm: true }).classes, ["js", "gl"]);
+  assert.deepEqual(head({ knows: false }), { classes: ["js"], contexts: 0, stored: {} });
+});
+
+test("un equipo que no pudo con el 3D empieza quieto la próxima vez, y vuelve si ya puede", () => {
+  assert.deepEqual(head({ works: false, stored: { "abel-sin-3d": "1" } }), { classes: ["js"], contexts: 1, stored: { "abel-sin-3d": "1" } });
+  assert.deepEqual(head({ stored: { "abel-sin-3d": "1" } }), { classes: ["js", "gl", "anima"], contexts: 1, stored: {} });
+});
+
+test("si el navegador no puede crear el contexto, la página pasa a su versión quieta y no arma nada", async () => {
+  for (const file of PAGES) {
+    let quiet = 0;
+    const page = builder(file, { context: () => null, without3d: () => (quiet++, page.pierde()) });
+    page.arma();
+    await until(() => quiet, "la versión quieta");
+    await tick(60);
+    assert.equal(quiet, 1, file);
+    assert.deepEqual(page.made, {}, `${file}: armó escenas sin contexto`);
+
+    // Y la versión quieta de verdad: sin las clases que animan, y con la seña para la próxima vez.
+    const code = read(file).match(/^function sin3D\(\).*$/m)[0];
+    const classes = new Set(["js", "gl", "anima"]);
+    const apps = new Set();
+    const stored = {};
+    const done = [];
+    const state = new Function("raiz", "PRO", "window", "localStorage", "calla", "remide", `let hayGL = true, armaN = 1; const desanima = () => remide("desanima"); ${code}\nsin3D(); return { hayGL, armaN };`)(
+      { classList: { remove: (...names) => names.forEach((name) => classes.delete(name)) } }, { el: { classList: apps } }, {},
+      { setItem: (key, value) => (stored[key] = value) }, () => done.push("calla"), (name) => done.push(name ?? "remide"));
+    assert.deepEqual(state, { hayGL: false, armaN: 2 }, file);
+    assert.deepEqual([...classes], ["js"], file);
+    assert.deepEqual([...apps], ["al-no"], file);
+    assert.deepEqual(stored, { "abel-sin-3d": "1" }, file);
+    assert.deepEqual(done, ["desanima", "calla", "remide"], file);
+  }
+});
+
+test("al quedar quieta con la página abierta, ningún texto se queda oculto", () => {
+  for (const file of PAGES) {
+    const code = read(file);
+    const listener = code.match(/^calma\.addEventListener\('change', .*$/m)[0];
+    const clean = code.match(/^function desanima\(\) \{[\s\S]*?^\}/m)?.[0] ?? "";
+    const text = (style = {}) => ({ style: { opacity: "0", visibility: "hidden", transform: "translateY(-9px)", fontSize: "20px", ...style } });
+    const word = { _q: 0.4, style: { color: "rgb(9 9 9)" } };
+    const piece = { op: 0, sube: 9, od: 0, pega: text(), dice: text(), pies: [{ o: 0, el: text() }] };
+    let change;
+    let moving = true;
+    const calma = { matches: true, addEventListener: (_, run) => (change = run) };
+    const raiz = { classList: { toggle: (_, on) => (moving = on) } };
+    new Function("calma", "raiz", "piezas", "GRIS", "CR", "anima", "remide", "hayGL", `${clean}\n${listener}`)(calma, raiz, [piece], { el: [word] }, { b: null }, () => moving, () => {}, true);
+    change();
+    for (const { style } of [piece.pega, piece.dice, piece.pies[0].el]) assert.deepEqual(Object.values(style), ["", "", "", ""], file);
+    assert.equal(word.style.color, "", file);
+    // Lo recordado se borra: al volver la animación, el primer cuadro vuelve a escribirlo todo.
+    assert.deepEqual([piece.op, piece.sube, piece.od, piece.pies[0].o, word._q], [null, null, null, null, null], file);
+  }
+});
+
+test("las escenas se arman cuando el texto ya se pintó, y aunque el navegador no avise", async () => {
+  for (const file of PAGES) {
+    const code = read(file).match(/^const alPintar = [\s\S]*?^(?=\S)/m)[0];
+    const run = ({ api = true, idle = true, painted = false } = {}) => {
+      const log = { built: 0, frames: 0, notify: null, stopped: 0 };
+      let entries = painted ? ["first-contentful-paint"] : [];
+      class Observer {
+        static supportedEntryTypes = ["paint"];
+        constructor(seen) { log.notify = (name) => (entries.push(name), seen()); }
+        observe() { if (painted) setTimeout(() => log.notify("first-contentful-paint"), 0); }
+        disconnect() { log.stopped++; }
+      }
+      const frame = (done) => setTimeout(() => (log.frames++, done()), 1);
+      new Function("window", "performance", "requestAnimationFrame", "setTimeout", "build", `${code}\nalPintar(build);`)(
+        { ...(api && { PerformanceObserver: Observer }), ...(idle && { requestIdleCallback() {} }) }, { getEntriesByName: (name) => entries.filter((entry) => entry === name) }, frame, (done, ms) => setTimeout(done, ms / FAST), () => log.built++);
+      return log;
+    };
+    const page = run();
+    await tick(8);
+    page.notify("first-paint");
+    await tick(2);
+    assert.equal(page.built, 0, `${file}: armó antes de que se viera el texto`);
+    page.notify("first-contentful-paint");
+    await until(() => page.built === 1, "arma al pintarse el texto");
+    await tick(40);
+    assert.equal(page.built, 1, `${file}: armó dos veces`);
+    assert.equal(page.stopped, 1, file);
+    const silent = run();
+    await until(() => silent.built === 1, "arma aunque el navegador no avise");
+    const old = run({ api: false });
+    await until(() => old.built === 1, "arma en un navegador sin ese aviso");
+    assert.equal(old.frames, 2, file);
+    // Safari sí tiene el aviso, pero lo entrega tarde: no se espera.
+    const safari = run({ idle: false });
+    await until(() => safari.built === 1, "arma en Safari");
+    assert.equal(safari.frames, 2, file);
+    assert.equal(safari.notify, null, `${file}: espera el aviso tardío de Safari`);
+  }
+});
 
 test("un archivo que llega después de perder el contexto no crea la escena dos veces", async () => {
   for (const file of PAGES) {
@@ -164,4 +277,59 @@ test("la página se vuelve a pedir si se cuelga, y si falla siempre no insiste s
   assert.equal(broken.asked.length, 8, "sigue pidiendo una página que no está");
   broken.online();
   assert.equal(broken.asked.length, 9, "volvió la red y no lo intentó");
+});
+
+test("la imagen fija de una escena solo se baja si alguien empieza a bajar antes de que la escena esté lista", async () => {
+  for (const file of PAGES) {
+    const code = read(file);
+    const source = code.match(/^const FIJAS = \[[\s\S]*?^function adelanta\(\)[\s\S]*?^(?=const QUIETA)/m)?.[0];
+    assert.ok(source, `${file}: no se encontró quién pide las imágenes fijas`);
+    const isImage = (name) => name.endsWith(".webp");
+    const visit = ({ ready = false, near = [], moved = false } = {}) => {
+      const asked = [];
+      const scene = { lista: ready };
+      let scroll = () => {};
+      const world = {
+        RUTAS: {}, ON: () => true, rec: (name) => name, E: { vw: 400, vh: 800, rodo: moved ? 1 : 0 }, F: { ancha: false }, l: ready ? {} : null, ROBOT: scene, REDES: scene,
+        ESCENAS: { edificio: scene, gpu: scene, samsam: scene, creditop: scene }, navigator: {}, espera: tick,
+        libre: (run) => setTimeout(run, 0), carga: async (name) => asked.push(name),
+        addEventListener: (_, run) => (scroll = run), cerca: (part) => (near.includes(part) ? Promise.resolve() : new Promise(() => {})),
+        Image: class { set src(name) { asked.push(name); setTimeout(this.onload, 0); } }
+      };
+      new Function(...Object.keys(world), `${source}\nrespalda(); adelanta();`)(...Object.values(world));
+      return { asked, scene, scroll: () => ((world.E.rodo = 1), scroll()) };
+    };
+    const scripts = 12;
+    const images = 9;
+
+    // Nadie se mueve: bajan las escenas y ninguna imagen. Al bajar con todo listo, tampoco.
+    const still = visit();
+    await until(() => still.asked.length === scripts, "los archivos de las escenas");
+    await tick(30);
+    assert.deepEqual(still.asked.filter(isImage), [], `${file}: bajó imágenes sin que nadie se moviera`);
+    const done = visit({ ready: true, near: ["andes", "tienda", "robot", "tesis", "samsam", "creditop"] });
+    await until(() => done.asked.length === scripts, "los archivos de las escenas");
+    done.scroll();
+    await tick(30);
+    assert.deepEqual(done.asked.filter(isImage), [], `${file}: bajó imágenes de escenas que ya estaban listas`);
+
+    // Alguien baja y las escenas no están: se piden las que quedaron pendientes.
+    still.scroll();
+    await until(() => still.asked.length === scripts + images, "las imágenes pendientes");
+
+    // Alguien baja desde el comienzo: en la misma fila, cada imagen antes de su escena.
+    const early = visit({ moved: true });
+    await until(() => early.asked.length === scripts + images, "todo");
+    assert.deepEqual(early.asked.slice(0, 5), ["edificio.webp", "edificio3d", "gpu.webp", "gpu3d", "robot-real.webp"], file);
+    const files = readdirSync(join(OUT, "inicio"));
+    for (const name of early.asked.filter(isImage)) assert.ok(files.includes(name), name);
+
+    // La que está cerca se pide de una vez, y ninguna dos veces.
+    const jump = visit({ near: ["samsam"] });
+    await until(() => jump.asked.length === scripts + 1, "la de cerca");
+    assert.deepEqual(jump.asked.filter(isImage), ["samsam.webp"], file);
+    jump.scroll();
+    await until(() => jump.asked.length === scripts + images, "las demás");
+    assert.equal(new Set(jump.asked).size, scripts + images, file);
+  }
 });

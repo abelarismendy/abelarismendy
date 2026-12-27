@@ -282,9 +282,9 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
 @media (min-width: 900px) { html[lang="es"] #pz-tienda .dice { max-width: 10.4em; } html[lang="es"] #pz-tienda .dice b { white-space: normal; } }
 @media (max-width: 720px) { html[lang="es"] #pz-canaima .dice, html[lang="es"] #pz-tienda .dice, html[lang="es"] #pz-creditop .dice, html[lang="es"] #pz-tesis .dice { font-size: 1.71rem; max-width: none; } }
 </style>
-<script>(function (r) { r.classList.add('js'); try { var c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return; var x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); r.classList.add('gl'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('anima'); } catch (e) {} })(document.documentElement);
+<script>(function (r) { r.classList.add('js'); if (!window.WebGL2RenderingContext) return; try { if (localStorage.getItem('abel-sin-3d')) { var g = document.createElement('canvas').getContext('webgl2'); if (!g) return; localStorage.removeItem('abel-sin-3d'); var x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); } } catch (e) {} r.classList.add('gl'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('anima'); })(document.documentElement);
 (function (d, r) {
-  var CLAVE = 'abel-locale', PUNTO = 'abel-punto', l = null, GUION = {"en":"/inicio/pagina.en.js?v=0ee014f465","es":"/inicio/pagina.es.js?v=488282362d"};
+  var CLAVE = 'abel-locale', PUNTO = 'abel-punto', l = null, GUION = {"en":"/inicio/pagina.en.js?v=a9828979a1","es":"/inicio/pagina.es.js?v=a9828979a1"};
   try { l = localStorage.getItem(CLAVE); } catch (e) {}
   if (l !== 'en' && l !== 'es') l = /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
   r.lang = l; if (l !== 'en') r.classList.add('otro');
@@ -296,24 +296,64 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
   }
   function vuelve() {
     if (punto === null || movio) return; try { history.scrollRestoration = 'manual'; } catch (e) {}
+    situa(punto);
+  }
+  function situa(punto) {
     var q = punto.split('|'), el = q[0] && d.querySelector('[data-parte="' + q[0] + '"]'), c = el && el.getBoundingClientRect();
     scrollTo(0, c ? c.top + scrollY + q[1] * c.height : q[1] * Math.max(1, r.scrollHeight - innerHeight));
   }
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (k) { addEventListener(k, function () { movio = true; }, { passive: true }); });
+  function parejas(en, es, cambios) {
+    if (en.nodeType === 3) {
+      var ingles = en.data, espanol = es.data;
+      if (ingles !== espanol) cambios.push(function (l) { en.data = l === 'es' ? espanol : ingles; });
+      return;
+    }
+    if (en.nodeType !== 1 || en.isEqualNode(es)) return;
+    for (var attr of en.attributes) {
+      let k = attr.name, a = attr.value, b = es.getAttribute(k);
+      if (a !== b) cambios.push(function (l) { en.setAttribute(k, l === 'es' ? b : a); });
+    }
+    var x = en.childNodes, y = es.childNodes;
+    if (x.length !== y.length || Array.prototype.some.call(x, function (n, i) { return n.nodeName !== y[i].nodeName; })) {
+      var hijos = { en: Array.from(x), es: Array.from(y, function (n) { return n.cloneNode(true); }) };
+      cambios.push(function (l) { en.replaceChildren(...hijos[l]); });
+    } else for (var i = 0; i < x.length; i++) parejas(x[i], y[i], cambios);
+  }
   function arranca() {
+    var t = d.getElementById('es'), traduce;
     try {
-      var t = d.getElementById('es');
+      var m = d.querySelector('meta[name="description"]'), titulo = d.title, descripcion = m.content, cambios = [];
+      Array.from(t.content.children).forEach(function (el, i) { parejas(d.body.children[i], el, cambios); });
+      traduce = function (idioma) {
+        r.lang = l = idioma;
+        d.title = l === 'es' ? t.dataset.titulo : titulo;
+        m.content = l === 'es' ? t.dataset.descripcion : descripcion;
+        cambios.forEach(function (cambia) { cambia(l); });
+      };
+      if (l === 'es') traduce(l);
+    } catch (e) {
+      traduce = null;
       if (l === 'es' && t) {
         var a = d.createRange(); a.setStart(d.body, 0); a.setEndBefore(t); a.deleteContents(); d.body.insertBefore(t.content, t);
-        if (t.dataset.titulo) d.title = t.dataset.titulo;
-        var m = d.querySelector('meta[name="description"]'); if (m && t.dataset.descripcion) m.content = t.dataset.descripcion;
+        d.title = t.dataset.titulo; if (m) m.content = t.dataset.descripcion;
       }
-    } catch (e) {}
+    }
     r.classList.remove('otro'); vuelve();
     d.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.idioma'); if (!b) return;
-      try { localStorage.setItem(CLAVE, b.dataset.a); sessionStorage.setItem(PUNTO, guarda()); } catch (x) {}
-      location.reload();
+      var destino = b.dataset.a, donde;
+      try { localStorage.setItem(CLAVE, destino); } catch (x) {}
+      function recarga() {
+        try { if (donde) sessionStorage.setItem(PUNTO, donde); } catch (err) {}
+        location.reload();
+      }
+      try {
+        donde = guarda(); punto = null;
+        traduce(destino);
+        if (window.cambiaIdioma) window.cambiaIdioma(recarga);
+        situa(donde);
+      } catch (x) { recarga(); }
     });
     (function pon(n) {
       var s = d.createElement('script'), r, vino = false;
@@ -330,7 +370,7 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
 })(document, document.documentElement);
 (function (d, r) {
   function pre(u, como) { var l = d.createElement('link'); l.rel = 'preload'; l.as = como; l.href = u; if (como === 'font') l.type = 'font/woff2'; if (como !== 'script') l.crossOrigin = 'anonymous'; d.head.appendChild(l); }
-  pre({"en":"/inicio/pagina.en.js?v=0ee014f465","es":"/inicio/pagina.es.js?v=488282362d"}[r.lang], 'script'); if (r.classList.contains('anima')) pre("/inicio/simbolo3d.js?v=7b333510bc", 'fetch');
+  pre({"en":"/inicio/pagina.en.js?v=a9828979a1","es":"/inicio/pagina.es.js?v=a9828979a1"}[r.lang], 'script'); if (r.classList.contains('anima')) pre("/inicio/simbolo3d.js?v=7b333510bc", 'fetch');
   if (!/Mac|iP(hone|ad|od)/.test(navigator.platform || '')) pre("/inicio/inter-latin-opsz.woff2?v=bedb874fcb", 'font');
 })(document, document.documentElement);
 </script>
@@ -387,7 +427,7 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
     <img class="quieto ancha" src="/inicio/redes-barrido.webp?v=1045c5d079" alt="The networking lab drawn in lines of light: five racks in the middle and rows of desks around them." width="900" height="487" loading="lazy" decoding="async"></section>
   <section class="pz" id="pz-samsam" data-parte="samsam" data-w="6.8" style="--h:70;--y:30;--ym:7;--hm:70"><div class="pega"><p class="dice" aria-hidden="true">Meanwhile at <b><span class="nw"><img class="lg" style="--s:1" src="/inicio/samsam-icon.png?v=4572ac0ee7" alt="">Samsam,</span></b> I had AI sort outlet products by category.</p></div>
     <img class="quieto ancha negra" src="/inicio/samsam.webp?v=bce3688cf3" alt="" loading="lazy" decoding="async"></section>
-<section class="pz" id="pz-creditop" data-parte="creditop" data-w="7" data-entra="6.93" data-sale="7.86,7.95" style="--h:80;--y:30;--ym:12;--cola:70;--hm:98"><div class="pega"><p class="dice" aria-hidden="true">Now I turn <b>forms</b> into <b>signed loans</b> at <b><span class="nw"><img class="lg" style="--s:1.02" src="/inicio/creditop-isotipo.svg?v=5fd78ad6d2" alt="">Creditop,</span></b></p><p class="pie" data-de="99">Built by hand, before AI agents.</p><p class="vh">Screen, Components, Rules, Permissions.</p></div>
+<section class="pz" id="pz-creditop" data-parte="creditop" data-w="7" data-entra="6.93" data-sale="7.86,7.95" style="--h:80;--y:30;--ym:12;--cola:70;--hm:98"><div class="pega"><p class="dice" aria-hidden="true">Now I turn <b>forms</b> into <b>signed loans</b> at <b><span class="nw"><img class="lg" style="--s:1.02" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOCAyNSIgZmlsbD0ibm9uZSI+PHBhdGggZmlsbD0iIzA1ZDU4NyIgZD0iTTEuNDAzIDUuOWgxMi42NTNjLjcyMSAwIDEuMzE2LS41NDcgMS4zNTQtMS4yNDMuMDMtLjU0NS4wNDYtMS4wOTcuMDQ4LTEuNjQgMC0uNTg5LS4wMTUtMS4xODctLjA0OC0xLjc3N0MxNS4zNy41NDUgMTQuNzc1IDAgMTQuMDU2IDBIMS40MDNDLjY4MyAwIC4wODguNTQ1LjA0OSAxLjI0YTI5IDI5IDAgMCAwIDAgMy40MThjLjA0LjY5NS42MzQgMS4yNCAxLjM1NCAxLjI0ek0xNy45NTIgMjAuMzM1Yy0uMDQtLjY5NC0uNjM0LTEuMjM1LTEuMzU0LTEuMjM1SDEuNDA1Yy0uNzIgMC0xLjMxNS41NDgtMS4zNTYgMS4yNDhhMjkuMzk0IDI5LjM5NCAwIDAgMCAwIDMuNDA1Qy4wODkgMjQuNDUuNjg1IDI1IDEuNDA1IDI1aDE1LjE5M2MuNzIyIDAgMS4zMTctLjU1IDEuMzU2LTEuMjU0YTMxLjIzOSAzMS4yMzkgMCAwIDAtLjAwMi0zLjQxMU0xLjQwNSAxNS41ODdoOC4xMTdjLjcyMSAwIDEuMzE3LS41NSAxLjM1Ni0xLjI1NC4wMy0uNTQyLjA0Ni0xLjA5LjA0OC0xLjYzMiAwLS41OTEtLjAxNS0xLjE5LS4wNDgtMS43OC0uMDQtLjY5My0uNjM1LTEuMjM0LTEuMzU0LTEuMjM0SDEuNDA2Yy0uNzE5IDAtMS4zMTQuNTQ4LTEuMzU1IDEuMjQ4YTI5LjM5MiAyOS4zOTIgMCAwIDAgMCAzLjQwNWMuMDM5LjY5OC42MzYgMS4yNDcgMS4zNTUgMS4yNDd6Ii8+PC9zdmc+Cg==" alt="">Creditop,</span></b></p><p class="pie" data-de="99">Built by hand, before AI agents.</p><p class="vh">Screen, Components, Rules, Permissions.</p></div>
     <img class="quieto ancha negra" src="/inicio/creditop-capas.webp?v=a209559cf1" alt="" loading="lazy" decoding="async"><img class="quieto ancha negra" src="/inicio/creditop-componentes.webp?v=43b02dcc3a" alt="" loading="lazy" decoding="async"></section>
   <section id="propios" class="al al-quieta" data-parte="apps" data-w="8"><style>
 .al { position: relative; color: #a1a1ae; }
@@ -412,7 +452,7 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
 </div>
 <section class="cierre wrap" id="contact">
   <ul class="camino" aria-label="Experience">
-    <li><span class="n"><img class="lg" style="--s:1.02" src="/inicio/creditop-isotipo.svg?v=5fd78ad6d2" alt="">Creditop</span><span class="c"><span>Senior Software Engineer</span><time>2025 – Present</time></span></li>
+    <li><span class="n"><img class="lg" style="--s:1.02" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOCAyNSIgZmlsbD0ibm9uZSI+PHBhdGggZmlsbD0iIzA1ZDU4NyIgZD0iTTEuNDAzIDUuOWgxMi42NTNjLjcyMSAwIDEuMzE2LS41NDcgMS4zNTQtMS4yNDMuMDMtLjU0NS4wNDYtMS4wOTcuMDQ4LTEuNjQgMC0uNTg5LS4wMTUtMS4xODctLjA0OC0xLjc3N0MxNS4zNy41NDUgMTQuNzc1IDAgMTQuMDU2IDBIMS40MDNDLjY4MyAwIC4wODguNTQ1LjA0OSAxLjI0YTI5IDI5IDAgMCAwIDAgMy40MThjLjA0LjY5NS42MzQgMS4yNCAxLjM1NCAxLjI0ek0xNy45NTIgMjAuMzM1Yy0uMDQtLjY5NC0uNjM0LTEuMjM1LTEuMzU0LTEuMjM1SDEuNDA1Yy0uNzIgMC0xLjMxNS41NDgtMS4zNTYgMS4yNDhhMjkuMzk0IDI5LjM5NCAwIDAgMCAwIDMuNDA1Qy4wODkgMjQuNDUuNjg1IDI1IDEuNDA1IDI1aDE1LjE5M2MuNzIyIDAgMS4zMTctLjU1IDEuMzU2LTEuMjU0YTMxLjIzOSAzMS4yMzkgMCAwIDAtLjAwMi0zLjQxMU0xLjQwNSAxNS41ODdoOC4xMTdjLjcyMSAwIDEuMzE3LS41NSAxLjM1Ni0xLjI1NC4wMy0uNTQyLjA0Ni0xLjA5LjA0OC0xLjYzMiAwLS41OTEtLjAxNS0xLjE5LS4wNDgtMS43OC0uMDQtLjY5My0uNjM1LTEuMjM0LTEuMzU0LTEuMjM0SDEuNDA2Yy0uNzE5IDAtMS4zMTQuNTQ4LTEuMzU1IDEuMjQ4YTI5LjM5MiAyOS4zOTIgMCAwIDAgMCAzLjQwNWMuMDM5LjY5OC42MzYgMS4yNDcgMS4zNTUgMS4yNDd6Ii8+PC9zdmc+Cg==" alt="">Creditop</span><span class="c"><span>Senior Software Engineer</span><time>2025 – Present</time></span></li>
     <li><span class="n"><img class="lg" style="--s:1" src="/inicio/samsam-icon.png?v=4572ac0ee7" alt="">Samsam</span><span class="c"><span>Product Engineer</span><time>2024 – 2025</time></span></li>
     <li><span class="n"><span class="plaque" style="--s:1.16;--fit:74%"><img src="/inicio/imagine-favicon.ico?v=cde12f64d0" alt=""></span>IMAGINE</span><span class="c"><span>Research Assistant</span><time>2023 – 2024</time></span></li>
     <li><span class="n"><img class="lg" style="--s:1.26" src="/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a" alt="">Oasis</span><span class="c"><span>Co-founder &amp; Lead</span><time>2023 – 2024</time></span></li>
@@ -473,7 +513,7 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
     <img class="quieto ancha" src="/inicio/redes-barrido.webp?v=1045c5d079" alt="El laboratorio de redes dibujado con líneas de luz: cinco racks en el centro y filas de escritorios alrededor." width="900" height="487" loading="lazy" decoding="async"></section>
   <section class="pz" id="pz-samsam" data-parte="samsam" data-w="6.8" style="--h:70;--y:30;--ym:7;--hm:70"><div class="pega"><p class="dice" aria-hidden="true">Mientras tanto, en <b><span class="nw"><img class="lg" style="--s:1" src="/inicio/samsam-icon.png?v=4572ac0ee7" alt="">Samsam,</span></b> usé IA para ordenar los productos outlet por categoría.</p></div>
     <img class="quieto ancha negra" src="/inicio/samsam.webp?v=bce3688cf3" alt="" loading="lazy" decoding="async"></section>
-<section class="pz" id="pz-creditop" data-parte="creditop" data-w="7" data-entra="6.93" data-sale="7.86,7.95" style="--h:80;--y:30;--ym:12;--cola:70;--hm:98"><div class="pega"><p class="dice" aria-hidden="true">Hoy, en <b><span class="nw"><img class="lg" style="--s:1.02" src="/inicio/creditop-isotipo.svg?v=5fd78ad6d2" alt="">Creditop,</span></b> convierto <b>formularios</b> en <b>créditos firmados,</b></p><p class="pie" data-de="99">Escrito a mano, antes de los agentes de IA.</p><p class="vh">Pantalla, Componentes, Reglas, Permisos.</p></div>
+<section class="pz" id="pz-creditop" data-parte="creditop" data-w="7" data-entra="6.93" data-sale="7.86,7.95" style="--h:80;--y:30;--ym:12;--cola:70;--hm:98"><div class="pega"><p class="dice" aria-hidden="true">Hoy, en <b><span class="nw"><img class="lg" style="--s:1.02" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOCAyNSIgZmlsbD0ibm9uZSI+PHBhdGggZmlsbD0iIzA1ZDU4NyIgZD0iTTEuNDAzIDUuOWgxMi42NTNjLjcyMSAwIDEuMzE2LS41NDcgMS4zNTQtMS4yNDMuMDMtLjU0NS4wNDYtMS4wOTcuMDQ4LTEuNjQgMC0uNTg5LS4wMTUtMS4xODctLjA0OC0xLjc3N0MxNS4zNy41NDUgMTQuNzc1IDAgMTQuMDU2IDBIMS40MDNDLjY4MyAwIC4wODguNTQ1LjA0OSAxLjI0YTI5IDI5IDAgMCAwIDAgMy40MThjLjA0LjY5NS42MzQgMS4yNCAxLjM1NCAxLjI0ek0xNy45NTIgMjAuMzM1Yy0uMDQtLjY5NC0uNjM0LTEuMjM1LTEuMzU0LTEuMjM1SDEuNDA1Yy0uNzIgMC0xLjMxNS41NDgtMS4zNTYgMS4yNDhhMjkuMzk0IDI5LjM5NCAwIDAgMCAwIDMuNDA1Qy4wODkgMjQuNDUuNjg1IDI1IDEuNDA1IDI1aDE1LjE5M2MuNzIyIDAgMS4zMTctLjU1IDEuMzU2LTEuMjU0YTMxLjIzOSAzMS4yMzkgMCAwIDAtLjAwMi0zLjQxMU0xLjQwNSAxNS41ODdoOC4xMTdjLjcyMSAwIDEuMzE3LS41NSAxLjM1Ni0xLjI1NC4wMy0uNTQyLjA0Ni0xLjA5LjA0OC0xLjYzMiAwLS41OTEtLjAxNS0xLjE5LS4wNDgtMS43OC0uMDQtLjY5My0uNjM1LTEuMjM0LTEuMzU0LTEuMjM0SDEuNDA2Yy0uNzE5IDAtMS4zMTQuNTQ4LTEuMzU1IDEuMjQ4YTI5LjM5MiAyOS4zOTIgMCAwIDAgMCAzLjQwNWMuMDM5LjY5OC42MzYgMS4yNDcgMS4zNTUgMS4yNDd6Ii8+PC9zdmc+Cg==" alt="">Creditop,</span></b> convierto <b>formularios</b> en <b>créditos firmados,</b></p><p class="pie" data-de="99">Escrito a mano, antes de los agentes de IA.</p><p class="vh">Pantalla, Componentes, Reglas, Permisos.</p></div>
     <img class="quieto ancha negra" src="/inicio/creditop-capas.webp?v=a209559cf1" alt="" loading="lazy" decoding="async"><img class="quieto ancha negra" src="/inicio/creditop-componentes.webp?v=43b02dcc3a" alt="" loading="lazy" decoding="async"></section>
   <section id="propios" class="al al-quieta" data-parte="apps" data-w="8"><style>
 .al { position: relative; color: #a1a1ae; }
@@ -498,7 +538,7 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
 </div>
 <section class="cierre wrap" id="contact">
   <ul class="camino" aria-label="Experiencia">
-    <li><span class="n"><img class="lg" style="--s:1.02" src="/inicio/creditop-isotipo.svg?v=5fd78ad6d2" alt="">Creditop</span><span class="c"><span>Ingeniero de software sénior</span><time>2025 – Actualidad</time></span></li>
+    <li><span class="n"><img class="lg" style="--s:1.02" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOCAyNSIgZmlsbD0ibm9uZSI+PHBhdGggZmlsbD0iIzA1ZDU4NyIgZD0iTTEuNDAzIDUuOWgxMi42NTNjLjcyMSAwIDEuMzE2LS41NDcgMS4zNTQtMS4yNDMuMDMtLjU0NS4wNDYtMS4wOTcuMDQ4LTEuNjQgMC0uNTg5LS4wMTUtMS4xODctLjA0OC0xLjc3N0MxNS4zNy41NDUgMTQuNzc1IDAgMTQuMDU2IDBIMS40MDNDLjY4MyAwIC4wODguNTQ1LjA0OSAxLjI0YTI5IDI5IDAgMCAwIDAgMy40MThjLjA0LjY5NS42MzQgMS4yNCAxLjM1NCAxLjI0ek0xNy45NTIgMjAuMzM1Yy0uMDQtLjY5NC0uNjM0LTEuMjM1LTEuMzU0LTEuMjM1SDEuNDA1Yy0uNzIgMC0xLjMxNS41NDgtMS4zNTYgMS4yNDhhMjkuMzk0IDI5LjM5NCAwIDAgMCAwIDMuNDA1Qy4wODkgMjQuNDUuNjg1IDI1IDEuNDA1IDI1aDE1LjE5M2MuNzIyIDAgMS4zMTctLjU1IDEuMzU2LTEuMjU0YTMxLjIzOSAzMS4yMzkgMCAwIDAtLjAwMi0zLjQxMU0xLjQwNSAxNS41ODdoOC4xMTdjLjcyMSAwIDEuMzE3LS41NSAxLjM1Ni0xLjI1NC4wMy0uNTQyLjA0Ni0xLjA5LjA0OC0xLjYzMiAwLS41OTEtLjAxNS0xLjE5LS4wNDgtMS43OC0uMDQtLjY5My0uNjM1LTEuMjM0LTEuMzU0LTEuMjM0SDEuNDA2Yy0uNzE5IDAtMS4zMTQuNTQ4LTEuMzU1IDEuMjQ4YTI5LjM5MiAyOS4zOTIgMCAwIDAgMCAzLjQwNWMuMDM5LjY5OC42MzYgMS4yNDcgMS4zNTUgMS4yNDd6Ii8+PC9zdmc+Cg==" alt="">Creditop</span><span class="c"><span>Ingeniero de software sénior</span><time>2025 – Actualidad</time></span></li>
     <li><span class="n"><img class="lg" style="--s:1" src="/inicio/samsam-icon.png?v=4572ac0ee7" alt="">Samsam</span><span class="c"><span>Ingeniero de producto</span><time>2024 – 2025</time></span></li>
     <li><span class="n"><span class="plaque" style="--s:1.16;--fit:74%"><img src="/inicio/imagine-favicon.ico?v=cde12f64d0" alt=""></span>IMAGINE</span><span class="c"><span>Asistente de investigación</span><time>2023 – 2024</time></span></li>
     <li><span class="n"><img class="lg" style="--s:1.26" src="/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a" alt="">Oasis</span><span class="c"><span>Cofundador y líder</span><time>2023 – 2024</time></span></li>

@@ -121,10 +121,12 @@ test("el símbolo se vuelve a pintar al llegar de golpe al final", () => {
   for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
     const page = read(file);
     const draws = [...page.matchAll(/(?:SIM\.mod|FIN\.f = f; m)\.pinta\(\{[^}]*\}\)/g)];
-    assert.equal(draws.length, 2, `${file}: la portada y el final pintan el símbolo`);
+    assert.equal(draws.length, 3, `${file}: la portada, su dibujo de prueba y el final pintan el símbolo`);
     // Al cambiar de manos el lienzo se borra: ahí el símbolo tiene que olvidar el cuadro que ya había pintado.
     const handover = page.match(/function toma\([\s\S]*?\n\}/)?.[0] ?? "";
-    assert.match(handover, /\.clear\([\s\S]*SIM\.mod\.olvida\(\)/, `${file}: el lienzo se borra y el símbolo no se entera`);
+    assert.match(handover, /\.clear\([\s\S]*olvidan\(\)/, `${file}: el lienzo se borra y las escenas no se enteran`);
+    const forget = page.match(/function olvidan\([\s\S]*?\n/)?.[0] ?? "";
+    assert.match(forget, /FIN\.f = ''[\s\S]*SIM\.mod\.olvida\(\)/, `${file}: el lienzo se borra y el símbolo no se entera`);
   }
 });
 
@@ -280,7 +282,11 @@ test("la portada en español no deja frases en inglés", () => {
   for (const text of ["engineer in Bogotá", "I design and code", "needs you", ">Components<", ">Permissions<", "Perception lead", "App that", "Let's build", "Let's%20build"]) {
     assert.ok(!spanish.includes(text), text);
   }
-  assert.doesNotMatch(read("inicio/pagina.es.js"), /Only one model|coworkers' code|needs you/);
+  for (const lang of ["en", "es"]) {
+    const apps = JSON.parse(read(`inicio/pagina.${lang}.js`).match(/const textosApps = (.+);/)[1]);
+    assert.match(JSON.stringify(apps.en), /coworkers' code/);
+    assert.doesNotMatch(JSON.stringify(apps.es), /Only one model|coworkers' code|needs you/);
+  }
 });
 
 test("un enlace externo no lleva el atributo download", () => {
