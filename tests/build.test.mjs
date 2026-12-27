@@ -128,7 +128,7 @@ test("al quedar quieta con la página abierta, ningún texto se queda oculto", (
 test("las escenas se arman cuando el texto ya se pintó, y aunque el navegador no avise", async () => {
   for (const file of PAGES) {
     const code = read(file).match(/^const alPintar = [\s\S]*?^(?=\S)/m)[0];
-    const run = ({ api = true, painted = false } = {}) => {
+    const run = ({ api = true, idle = true, painted = false } = {}) => {
       const log = { built: 0, frames: 0, notify: null, stopped: 0 };
       let entries = painted ? ["first-contentful-paint"] : [];
       class Observer {
@@ -139,7 +139,7 @@ test("las escenas se arman cuando el texto ya se pintó, y aunque el navegador n
       }
       const frame = (done) => setTimeout(() => (log.frames++, done()), 1);
       new Function("window", "performance", "requestAnimationFrame", "setTimeout", "build", `${code}\nalPintar(build);`)(
-        api ? { PerformanceObserver: Observer } : {}, { getEntriesByName: (name) => entries.filter((entry) => entry === name) }, frame, (done, ms) => setTimeout(done, ms / FAST), () => log.built++);
+        { ...(api && { PerformanceObserver: Observer }), ...(idle && { requestIdleCallback() {} }) }, { getEntriesByName: (name) => entries.filter((entry) => entry === name) }, frame, (done, ms) => setTimeout(done, ms / FAST), () => log.built++);
       return log;
     };
     const page = run();
@@ -157,6 +157,11 @@ test("las escenas se arman cuando el texto ya se pintó, y aunque el navegador n
     const old = run({ api: false });
     await until(() => old.built === 1, "arma en un navegador sin ese aviso");
     assert.equal(old.frames, 2, file);
+    // Safari sí tiene el aviso, pero lo entrega tarde: no se espera.
+    const safari = run({ idle: false });
+    await until(() => safari.built === 1, "arma en Safari");
+    assert.equal(safari.frames, 2, file);
+    assert.equal(safari.notify, null, `${file}: espera el aviso tardío de Safari`);
   }
 });
 

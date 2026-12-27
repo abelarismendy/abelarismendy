@@ -290,7 +290,7 @@ function desanima() {
   for (const el of [...(GRIS.el || []), ...(CR.b || [])]) { el._q = null; el.style.color = ''; }
 }
 function sin3D() { hayGL = false; armaN++; window.ESCENAS_ARMANDO = false; raiz.classList.remove('gl', 'anima'); PRO.el.classList.add('al-no'); desanima(); try { localStorage.setItem('abel-sin-3d', '1'); } catch (e) {} calla(); remide(); }
-const alPintar = f => { const dos = g => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(g, 0))), P = window.PerformanceObserver; if (!P || !(P.supportedEntryTypes || []).includes('paint')) return dos(f);
+const alPintar = f => { const dos = g => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(g, 0))), P = window.PerformanceObserver; if (!P || !window.requestIdleCallback || !(P.supportedEntryTypes || []).includes('paint')) return dos(f);
   let va = false; const ya = () => { if (va) return; va = true; o.disconnect(); setTimeout(f, 0); }, o = new P(() => { if (performance.getEntriesByName('first-contentful-paint').length) ya(); }); o.observe({ type: 'paint', buffered: true }); setTimeout(() => dos(ya), 3000); };
 const LADO = 8, N = 9 * LADO + 1;
 const bezier = (a, b, c, d) => Array.from({ length: N }, (_, i) => { const t = i / (N - 1), u = 1 - t; return [u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]; });
