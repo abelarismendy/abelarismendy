@@ -198,7 +198,6 @@ const ESCENAS = {
     img: t => t < .5 ? 'creditop-telefono.webp' : t < .76 ? 'creditop-capas.webp' : 'creditop-componentes.webp', alta: ALTA, tras: ritmoCreditop, fuera: sinCreditop },
 };
 for (const k in ESCENAS) Object.assign(ESCENAS[k], { mod: null, lista: false, cayo: false, firma: '', dentro: false });
-if (RUTAS) for (const k in ESCENAS) { const e = ESCENAS[k]; if (e.parte) cerca(e.parte, 3).then(() => { try { new Image().src = rec(e.img(0)); } catch (x) {} }); }
 const cae = k => { ESCENAS[k].cayo = true; pide(); };
 const resp = $('#resp'), RESP_ROBOT = ['right 9vw top / auto 62vh', 'center 3vh / auto 32vh'];
 function escenas(v) {
@@ -461,11 +460,21 @@ function mideCuadro(paso) {
   if (++E.lentos < 10) return; E.lentos = 0;
   if (l && l.calidad === 1) { l.calidad = .68; E.firma = ''; } else if (!E.fijo) { E.fijo = true; E.firma = ''; }
 }
-let adelantado = false; const quietas = [];
+const FIJAS = [
+  ['andes', () => ESCENAS.edificio.lista, () => ['edificio.webp']], ['tienda', () => ESCENAS.gpu.lista, () => ['gpu.webp']], ['robot', () => ROBOT.lista, () => ['robot-real.webp']],
+  ['tesis', () => !!l, () => [F && F.ancha ? 'colivri.webp' : 'colivri-celular.webp']], ['tesis', () => REDES.lista, () => [E.vw < E.vh ? 'redes-vertical.webp' : 'redes-barrido.webp']], ['samsam', () => ESCENAS.samsam.lista, () => ['samsam.webp']],
+  ['creditop', () => ESCENAS.creditop.lista, () => ['creditop-telefono.webp', 'creditop-capas.webp', 'creditop-componentes.webp']],
+];
+const fijas = {}, traeFija = f => fijas[f] || (fijas[f] = new Promise(si => { const im = new Image(); im.onload = im.onerror = si; im.src = rec(f); }));
+function respalda() { if (RUTAS) for (const [parte, lista, fotos] of FIJAS) if (ON(parte)) cerca(parte, 3).then(() => { if (!lista()) fotos().forEach(traeFija); }); }
+let adelantado = false;
 function adelanta() { if (adelantado || !RUTAS || (navigator.connection && navigator.connection.saveData)) return; adelantado = true;
-  const alta = E.vw < E.vh, foto1 = f => new Promise(si => { const im = new Image(); im.onload = im.onerror = si; im.src = rec(f); quietas.push(im); });
-  const L = ['edificio.webp', 'edificio3d', 'gpu.webp', 'gpu3d', 'robot-real.webp', 'm-colivri', 'm-nuestro', 'robot3d', 'm-real', alta ? 'redes-vertical.webp' : 'redes-barrido.webp', 'lab3d', 'm-redes', 'redes3d', 'samsam.webp', 'samsam3d', 'creditop-telefono.webp', 'creditop-capas.webp', 'creditop-componentes.webp', 'creditop3d', 'apps'];
-  const uno = () => { const n = L.shift(); if (n) (/\.webp$/.test(n) ? foto1(n) : carga(n).catch(() => espera(2000))).then(() => libre(uno)); }; libre(uno); }
+  const foto = {}, de = p => FIJAS.filter(f => f[0] === p).flatMap(([, lista, fotos]) => fotos().map(f => (foto[f] = lista, f))), luego = [];
+  const L = [...de('andes'), 'edificio3d', ...de('tienda'), 'gpu3d', ...de('robot'), 'm-colivri', 'm-nuestro', 'robot3d', 'm-real', ...de('tesis'), 'lab3d', 'm-redes', 'redes3d', ...de('samsam'), 'samsam3d', ...de('creditop'), 'creditop3d', 'apps'];
+  const uno = () => { const n = E.rodo && luego.length ? luego.shift() : L.shift();
+    if (!n) { if (luego.length) addEventListener('scroll', () => libre(uno), { once: true, passive: true }); return; }
+    if (foto[n] && (foto[n]() || !E.rodo)) { if (!foto[n]()) luego.push(n); return uno(); }
+    (foto[n] ? traeFija(n) : carga(n).catch(() => espera(2000))).then(() => libre(uno)); }; libre(uno); }
 const QUIETA = 450, quieta = () => new Promise(si => { const mira = () => { const falta = QUIETA - (performance.now() - Math.max(E.rodo, 0)); falta <= 0 ? si() : setTimeout(mira, falta + 20); }; mira(); });
 const turnoDe = (n, deja) => navigator.connection && navigator.connection.saveData ? cerca(n, 2, deja) : Promise.race([cerca(n, 3, deja), quieta()]);
 const libre = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1200 }) : setTimeout(f, 80);
@@ -475,6 +484,7 @@ function arma() {
   window.ESCENAS_ARMANDO = true; setTimeout(() => { window.ESCENAS_ARMANDO = false; }, 20000);
   const D = E.D = E.D || {}, lee = id => (window.DATOS && DATOS[id]) || JSON.parse($('#' + id).textContent), avisa = e => { console.info('sin dibujo:', e.message); return !e.red; }, seguro = f => () => { try { return Promise.resolve(f()).then(() => true, avisa); } catch (e) { return Promise.resolve(avisa(e)); } };
   const con = (quien, f) => { turno(MESA, quien); return limpio(lienzo, f); };
+  respalda();
   const vez = ++armaN, mio = f => x => { if (vez === armaN) return f(x); };
   const trae = (n, f) => carga(n).then(mio(f));
   const crea = k => () => { const e = ESCENAS[k]; e.cayo = false; e.mod = ON(e.parte) ? con(k, e.crea) : null; cola = cola.then(prep(k)); };

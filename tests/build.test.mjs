@@ -41,7 +41,7 @@ function builder(file, { load = async () => {}, ready = {}, near = async () => {
     SIM: { mod: null, lista: false }, INI: { mod: null, lista: false }, ROBOT: { mod: null, lista: false }, REDES: { mod: null, lista: false },
     ESCENAS: Object.fromEntries(["edificio", "gpu", "samsam", "creditop"].map((name) => [name, entry(name)])),
     Simbolo3D: scene("simbolo"), Canaima3D: scene("canaima"), Lab3D: scene("lab"), Robot3D: scene("robot"), Redes3D: scene("redes"),
-    ON: () => true, turno() {}, limpio: (_, run) => run(), remide() {}, adelanta() {}, l: null,
+    ON: () => true, turno() {}, limpio: (_, run) => run(), remide() {}, adelanta() {}, respalda() {}, l: null,
     libre: (run) => setTimeout(run, 0), quieta: near, carga: load
   };
   const names = Object.keys(world);
@@ -277,4 +277,59 @@ test("la página se vuelve a pedir si se cuelga, y si falla siempre no insiste s
   assert.equal(broken.asked.length, 8, "sigue pidiendo una página que no está");
   broken.online();
   assert.equal(broken.asked.length, 9, "volvió la red y no lo intentó");
+});
+
+test("la imagen fija de una escena solo se baja si alguien empieza a bajar antes de que la escena esté lista", async () => {
+  for (const file of PAGES) {
+    const code = read(file);
+    const source = code.match(/^const FIJAS = \[[\s\S]*?^function adelanta\(\)[\s\S]*?^(?=const QUIETA)/m)?.[0];
+    assert.ok(source, `${file}: no se encontró quién pide las imágenes fijas`);
+    const isImage = (name) => name.endsWith(".webp");
+    const visit = ({ ready = false, near = [], moved = false } = {}) => {
+      const asked = [];
+      const scene = { lista: ready };
+      let scroll = () => {};
+      const world = {
+        RUTAS: {}, ON: () => true, rec: (name) => name, E: { vw: 400, vh: 800, rodo: moved ? 1 : 0 }, F: { ancha: false }, l: ready ? {} : null, ROBOT: scene, REDES: scene,
+        ESCENAS: { edificio: scene, gpu: scene, samsam: scene, creditop: scene }, navigator: {}, espera: tick,
+        libre: (run) => setTimeout(run, 0), carga: async (name) => asked.push(name),
+        addEventListener: (_, run) => (scroll = run), cerca: (part) => (near.includes(part) ? Promise.resolve() : new Promise(() => {})),
+        Image: class { set src(name) { asked.push(name); setTimeout(this.onload, 0); } }
+      };
+      new Function(...Object.keys(world), `${source}\nrespalda(); adelanta();`)(...Object.values(world));
+      return { asked, scene, scroll: () => ((world.E.rodo = 1), scroll()) };
+    };
+    const scripts = 12;
+    const images = 9;
+
+    // Nadie se mueve: bajan las escenas y ninguna imagen. Al bajar con todo listo, tampoco.
+    const still = visit();
+    await until(() => still.asked.length === scripts, "los archivos de las escenas");
+    await tick(30);
+    assert.deepEqual(still.asked.filter(isImage), [], `${file}: bajó imágenes sin que nadie se moviera`);
+    const done = visit({ ready: true, near: ["andes", "tienda", "robot", "tesis", "samsam", "creditop"] });
+    await until(() => done.asked.length === scripts, "los archivos de las escenas");
+    done.scroll();
+    await tick(30);
+    assert.deepEqual(done.asked.filter(isImage), [], `${file}: bajó imágenes de escenas que ya estaban listas`);
+
+    // Alguien baja y las escenas no están: se piden las que quedaron pendientes.
+    still.scroll();
+    await until(() => still.asked.length === scripts + images, "las imágenes pendientes");
+
+    // Alguien baja desde el comienzo: en la misma fila, cada imagen antes de su escena.
+    const early = visit({ moved: true });
+    await until(() => early.asked.length === scripts + images, "todo");
+    assert.deepEqual(early.asked.slice(0, 5), ["edificio.webp", "edificio3d", "gpu.webp", "gpu3d", "robot-real.webp"], file);
+    const files = readdirSync(join(OUT, "inicio"));
+    for (const name of early.asked.filter(isImage)) assert.ok(files.includes(name), name);
+
+    // La que está cerca se pide de una vez, y ninguna dos veces.
+    const jump = visit({ near: ["samsam"] });
+    await until(() => jump.asked.length === scripts + 1, "la de cerca");
+    assert.deepEqual(jump.asked.filter(isImage), ["samsam.webp"], file);
+    jump.scroll();
+    await until(() => jump.asked.length === scripts + images, "las demás");
+    assert.equal(new Set(jump.asked).size, scripts + images, file);
+  }
 });
