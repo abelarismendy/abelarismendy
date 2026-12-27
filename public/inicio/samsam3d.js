@@ -559,12 +559,13 @@ function Samsam3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},ad
   let P1,P2,P3,mallas;
   let pausa=0;
   const mueve=()=>{pausa=performance.now()+130};
-  const descanso=()=>new Promise(ok=>{const desde=performance.now(),frena=()=>pausa>performance.now()&&performance.now()-desde<34;
+  const descanso=()=>new Promise((ok,no)=>{const desde=performance.now(),frena=()=>pausa>performance.now()&&performance.now()-desde<34;
+    const fin=()=>frena()?ver():fijo?no(Error('contexto perdido')):ok();
     const ver=()=>{
       const falta=pausa-performance.now();
       if(frena())return void setTimeout(ver,falta+1);
-      if(window.requestIdleCallback)requestIdleCallback(()=>frena()?ver():ok(),{timeout:60});
-      else setTimeout(()=>frena()?ver():ok(),12);
+      if(window.requestIdleCallback)requestIdleCallback(fin,{timeout:60});
+      else setTimeout(fin,12);
     };
     ver();
   });
@@ -588,9 +589,9 @@ function Samsam3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},ad
   canvas.addEventListener('webglcontextlost',respaldo,{once:true});
   async function iniciar(){
     const cam=['q','mira','lente','centro'];
-    P1=await programa(solidoV,solidoF,[...cam,'ojo','luz','fuerza']);
-    P2=await programa(calcoV,calcoF,cam);
-    P3=await programa(cosaV,cosaF,[...cam,'ojo','fuerza','haz']);
+    [P1,P2,P3]=await Promise.all([
+      programa(solidoV,solidoF,[...cam,'ojo','luz','fuerza']),programa(calcoV,calcoF,cam),programa(cosaV,cosaF,[...cam,'ojo','fuerza','haz'])
+    ]);
     const sube=(tipo,d,uso=gl.STATIC_DRAW)=>{const b=gl.createBuffer();gl.bindBuffer(tipo,b);gl.bufferData(tipo,d,uso);return b};
     const monta=g=>{
       const vao=gl.createVertexArray();gl.bindVertexArray(vao);
