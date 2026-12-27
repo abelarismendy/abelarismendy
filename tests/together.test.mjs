@@ -32,6 +32,8 @@ function builder(file, prepare) {
     Simbolo3D: scene("simbolo"), Canaima3D: scene("canaima"), Lab3D: scene("lab"), Robot3D: scene("robot"), Redes3D: scene("redes"),
     ON: () => true, turno() {}, limpio: (_, run) => run(), remide() {}, adelanta() {},
     libre: (run) => setTimeout(run, 0), quieta: async () => {}, turnoDe: async () => {}, carga: async () => {},
+    // Lo que otros cambios de esta serie agregan a arma(): aquí no hacen nada.
+    respalda() {}, calienta() {}, sin3D() {},
   };
   const names = Object.keys(world);
   const arma = new Function(...names, `${waits}\n${build}\nreturn arma;`)(...names.map((name) => world[name]));
@@ -78,12 +80,17 @@ test("una escena que falla se queda sola con su respaldo", async () => {
 
 test("los archivos bajan de a cuatro, en el orden de la página", async () => {
   for (const file of PAGES) {
-    const code = read(file).match(/^let adelantado = false;[\s\S]*?^(?=const QUIETA)/m)[0];
+    const code = read(file).match(/^(?:const FIJAS = [\s\S]*?^)?let adelantado = false;[\s\S]*?^(?=const QUIETA)/m)[0];      // con la lista de imágenes fijas, si la página la tiene
     const asked = [];
     const arrivals = [];
     const ask = (name) => (asked.push(name), new Promise((resolve) => arrivals.push(resolve)));
     class Image { set src(name) { ask(name).then(() => this.onload()); } }
-    const adelanta = new Function("RUTAS", "navigator", "E", "Image", "rec", "carga", "espera", "libre", `${code}\nreturn adelanta;`)({}, {}, { vw: 1000, vh: 600 }, Image, (name) => name, ask, pause, setImmediate);
+    const late = { mod: null, lista: false };
+    const world = {
+      RUTAS: {}, navigator: {}, E: { vw: 1000, vh: 600 }, Image, rec: (name) => name, carga: ask, espera: pause, libre: setImmediate, addEventListener() {},
+      ON: () => true, cerca: () => new Promise(() => {}), ESCENAS: { edificio: late, gpu: late, samsam: late, creditop: late }, ROBOT: late, REDES: late, F: null, l: null,
+    };
+    const adelanta = new Function(...Object.keys(world), `${code}\nreturn adelanta;`)(...Object.values(world));
     adelanta();
     await pause(20);
     assert.equal(asked.length, 4, `${file}: pidió ${asked.length} a la vez`);
