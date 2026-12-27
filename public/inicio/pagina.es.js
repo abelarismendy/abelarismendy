@@ -285,7 +285,10 @@ function propios(v) {
   const op = Math.round((anima() ? sm(8, 8.02, v) : 1) * 50) / 50;
   if (op !== PRO.op) { PRO.op = op; PRO.el.style.opacity = op >= 1 ? '' : op; PRO.el.style.visibility = op ? 'visible' : 'hidden'; }
   if (!op || !PRO.lista) return;
-  const t = tramo(8.02, 9, v), f = t.toFixed(4) + E.vw + 'x' + E.vh; if (f === PRO.f) return; PRO.f = f; m.pinta(t); { const o = (1 - sm(.9, .995, t)).toFixed(2); if (o !== PRO.luz) { PRO.luz = o; PRO.el.style.setProperty('--luz', o); } }
+  const t = tramo(8.02, 9, v), f = t.toFixed(4) + E.vw + 'x' + E.vh; if (f === PRO.f) return; PRO.f = f; m.pinta(t);
+  const luz = $('.al-lamp', PRO.el), px = devicePixelRatio || 1, o = 1 - sm(.9, .995, t); if (!luz) return;
+  if (o < 1) luz.style.opacity = o.toFixed(2);
+  luz.style.transform = luz.style.transform.replace(/-?[\d.]+/g, n => +(Math.round(n * px) / px).toFixed(3));
 }
 const FIN = { el: $('#cierre'), s: 1e9, rec: 1, f: '', ty: '' }, ARMA = .46;
 function cierre(v) {
