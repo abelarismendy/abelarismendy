@@ -415,9 +415,11 @@ function cuadro(ahora) {
   E.raf = 0; clearTimeout(E.afina);
   if (E.t && anima()) mideCuadro(ahora - E.t);
   const paso = E.t ? ahora - E.t : 16, dt = Math.min(100, paso), quieto = calma.matches || paso > 250; E.t = ahora;
+  E.anterior = E.y;
   const y = E.y = scrollY;
   if (E.medir) mide();
-  if (!E.uno) { E.uno = true; E.ys = y; }
+  const salto = Math.abs(y - E.anterior) > 3 * E.vh;
+  if (!E.uno || salto) { E.uno = true; E.ys = y; }
   const antes = E.ys; E.ys = quieto || Math.abs(y - E.ys) < .4 ? y : E.ys + (y - E.ys) * (1 - Math.exp(-dt / 95));
   let sigue = E.ys !== y;
   if (window.ESCENAS_NITIDO >= 1 && (antes !== E.ys || sueltos.some(o => o.meta !== o.v))) enMarcha();
@@ -446,6 +448,7 @@ function cuadro(ahora) {
   if (tr !== E.luz) lamp.style.transform = E.luz = tr;
   { const o = anima() ? (sm(-1.3, -1.02, v) * (1 - sm(8.03, 8.11, v)) * (1 - sm(1.89, 1.96, v) * (1 - sm(2.02, 2.16, v))) * (TAR ? 1 - sm(2.7, 2.74, v) * (1 - sm(2.98, 3.06, v)) : 1) * (1 - sm(3.9, 3.98, v) * (1 - sm(5.02, 5.14, v))) * (SAM.on ? 1 - sm(0, .06, E.sam) * (1 - sm(.94, 1, E.sam)) : 1)).toFixed(2) : '1'; if (o !== E.lop) { E.lop = o; lamp.style.opacity = o === '1.00' || o === '1' ? '' : o; } }
   cuartos(w, S, L); resplandor(anima() ? E.velo : 0);
+  if (salto) { clearTimeout(llegaT); raiz.classList.remove('llega'); }
   if (sigue) pide(); else { E.t = 0; if ((window.ESCENAS_BAJA || !GL.antialias) && !(window.ESCENAS_NITIDO >= 1)) E.afina = setTimeout(afina, REPOSO); }
 }
 const pide = () => { if (!E.raf) E.raf = requestAnimationFrame(cuadro); };
