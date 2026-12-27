@@ -1,10 +1,8 @@
-"use client";
-
 import type { ComponentType, SVGProps } from "react";
 import { AtSign, FileText } from "lucide-react";
 import { siteConfig } from "@/lib/profile";
 import { BehanceIcon, GitHubIcon, LinkedInIcon, VimeoIcon } from "@/components/site/brand-icons";
-import { useDict } from "@/components/i18n/language-provider";
+import { getDictionary, locales } from "@/lib/i18n";
 
 const socialIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   GitHub: GitHubIcon,
@@ -15,8 +13,6 @@ const socialIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
 };
 
 export function SiteFooter() {
-  const dict = useDict();
-
   return (
     <footer className="site-footer">
       <div className="section-shell site-footer__inner">
@@ -27,7 +23,9 @@ export function SiteFooter() {
           {siteConfig.cvPath ? (
             <a href={siteConfig.cvPath} target="_blank" rel="noreferrer">
               <FileText aria-hidden="true" />
-              {dict.actions.downloadCv}
+              {locales.map((locale) => (
+                <span key={locale} data-locale={locale}>{getDictionary(locale).actions.downloadCv}</span>
+              ))}
             </a>
           ) : null}
           {siteConfig.social.map((item) => {
