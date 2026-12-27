@@ -442,7 +442,7 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
       uniforme(material);g.uniform3fv(u(material,'luz'),o.luz);
       g.uniform1f(u(material,'alcance'),o.alcance);g.uniform1f(u(material,'brillo'),o.brillo);
       g.uniform1i(u(material,'reflejo'),0);g.uniform1i(u(material,'sombras'),3);
-      g.uniform2f(u(material,'px'),1/w,1/h);if(sinTarjeta)g.uniform1i(u(material,'salto'),window.ESCENAS_NITIDO>=1?1:3);
+      g.uniform2f(u(material,'px'),1/w,1/h);if(sinTarjeta)g.uniform1i(u(material,'salto'),window.ESCENAS_NITIDO>0&&window.ESCENAS_NITIDO<1?3:1);
       const reflejo=franja?zona(corte-ALCANCE,1,8):[0,0,w,h];
       if(franja)recorta(reflejo);
       g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
