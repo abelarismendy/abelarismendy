@@ -57,3 +57,16 @@ test("la luz se mueve en píxeles enteros de la pantalla", () => {
     }
   }
 });
+
+// Hay equipos con tarjeta donde el navegador tampoco suaviza bordes. Ahí la página no dibuja «en reposo» aparte, así que la sala de redes
+// tiene que leer todas las muestras siempre: si se guiara solo por el suavizado, las sombras quedarían incompletas también quieta.
+test("la sala de redes solo ahorra muestras mientras se mueve sin tarjeta", () => {
+  const code = read("redes3d.js").match(/'salto'\),([^;]+)\);/)?.[1];
+  assert.ok(code, "no se encuentra cuántas muestras lee");
+  const step = (ESCENAS_NITIDO) => new Function("window", `return ${code};`)({ ESCENAS_NITIDO });
+  assert.equal(step(0.68), 3, "sin tarjeta, en movimiento");
+  assert.equal(step(1.5), 1, "sin tarjeta, al parar");
+  assert.equal(step(undefined), 1, "con tarjeta y sin suavizado");
+  assert.equal(step(0), 1, "con tarjeta y sin suavizado");
+  assert.equal(step(1), 1, "con tarjeta lenta, al parar");
+});
