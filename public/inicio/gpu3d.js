@@ -518,7 +518,7 @@ function Gpu3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,antialias:true}
   function scroll(){pausa=performance.now()+115}
   async function descanso(){
     const desde=performance.now(),frena=()=>performance.now()<pausa&&performance.now()-desde<34;
-    do{await espera();if(frena())await new Promise(ok=>setTimeout(ok,118))}while(frena());
+    do{await espera();if(frena())await new Promise(ok=>setTimeout(ok,35))}while(frena());
     if(fijo)throw Error('contexto perdido');
   }
   async function programa(v,f,nombres){

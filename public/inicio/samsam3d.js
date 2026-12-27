@@ -563,7 +563,7 @@ function Samsam3D(canvas,{transparente=true,gl:externo=null,alRespaldo=()=>{},ad
     const fin=()=>frena()?ver():fijo?no(Error('contexto perdido')):ok();
     const ver=()=>{
       const falta=pausa-performance.now();
-      if(frena())return void setTimeout(ver,falta+1);
+      if(frena())return void setTimeout(ver,Math.min(falta,34-(performance.now()-desde))+1);
       if(window.requestIdleCallback)requestIdleCallback(fin,{timeout:60});
       else setTimeout(fin,12);
     };

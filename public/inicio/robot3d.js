@@ -55,7 +55,7 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
       const fin=()=>pausaHasta>performance.now()&&performance.now()-desde<34?revisa():murio?no(Error('contexto perdido')):ok();
       function revisa(){
         const demora=pausaHasta-performance.now();
-        if(demora>0&&performance.now()-desde<34){setTimeout(revisa,demora+1);return}
+        if(demora>0&&performance.now()-desde<34){setTimeout(revisa,Math.min(demora,34-(performance.now()-desde))+1);return}
         if(window.requestIdleCallback)requestIdleCallback(fin,{timeout:60});
         else setTimeout(fin,14);
       }
@@ -278,6 +278,7 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
   const [sala,figura,estudio,alumbra,compone]=await Promise.all([pideSala,pideFigura,pideEstudio,pideAlumbra,pideCompone]);
   await descanso();
   function bytes(a){
+    if(Uint8Array.fromBase64)return Uint8Array.fromBase64(a);
     const texto=atob(a), resultado=new Uint8Array(texto.length);
     for(let i=0;i<texto.length;i++)resultado[i]=texto.charCodeAt(i);
     return resultado;
