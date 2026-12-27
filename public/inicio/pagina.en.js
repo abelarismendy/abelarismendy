@@ -45,11 +45,11 @@ function turno(mesa, quien) {
   const t = mesa.tex.get(quien) || []; for (let i = 0; i < 8; i++) { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t[i] || null); }
   g.activeTexture(g.TEXTURE0); mesa.de = quien;
 }
+function olvidan() { lienzo[VISIBLE] = null; ROBOT.firma = REDES.firma = E.firma = INI.firma = SIM.f = FIN.f = ''; if (SIM.mod) SIM.mod.olvida(); for (const k in ESCENAS) ESCENAS[k].firma = ''; }
 function toma(quien, estado = quien) {
   turno(MESA, estado); if (E.en === quien) return; if (!E.en && Math.abs(E.y - E.ys) < 2) llega(); E.en = quien;
   const g = MESA.g; if (g && !g.isContextLost()) { g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); }
-  lienzo.style.background = ''; lienzo[VISIBLE] = null; lienzo.style.visibility = 'visible';
-  ROBOT.firma = REDES.firma = E.firma = INI.firma = SIM.f = ''; if (SIM.mod) SIM.mod.olvida(); for (const k in ESCENAS) ESCENAS[k].firma = '';
+  lienzo.style.background = ''; lienzo.style.visibility = 'visible'; olvidan();
 }
 let llegaT = 0;
 function llega() { if (!E.fija) E.bg = resp.style.background = 'none';
@@ -459,15 +459,24 @@ const limpio = (c, f) => { const b = c.style.background; c.style.background = ''
 const aLaVista = () => document.hidden ? new Promise(si => document.addEventListener('visibilitychange', si, { once: true })) : Promise.resolve();
 const sinMover = () => !document.hidden && !E.raf && performance.now() - Math.max(E.rodo, 0) >= QUIETA;
 const cuadros = n => new Promise(si => { const f = () => n-- > 0 ? requestAnimationFrame(f) : si(); f(); });
-const acaba = async () => { const g = MESA.g; if (!g || g.isContextLost()) return; const q = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush();
-  for (let n = 0; n < 240; n++) { await cuadros(1); if (g.isContextLost() || g.getSyncParameter(q, g.SYNC_STATUS) === g.SIGNALED) break; } g.deleteSync(q); };
+const acaba = async () => { const g = MESA.g, vez = armaN; if (!g || g.isContextLost()) return; const q = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush();
+  for (let n = 0; n < 240; n++) { await cuadros(1); if (vez !== armaN || g.isContextLost() || g.getSyncParameter(q, g.SYNC_STATUS) === g.SIGNALED) break; } g.deleteSync(q); };
+const DEMORA = 2500; let apagado = false, escondida = 0; document.addEventListener('visibilitychange', () => { escondida++; });
+async function prueba(f) {
+  const t0 = performance.now(), veces = escondida, vez = armaN; window.ESCENAS_ARMANDO = true;
+  try { await f(); await acaba(); if (performance.now() - t0 > DEMORA && veces === escondida) throw new Error('un ensayo tardó ' + Math.round(performance.now() - t0) + ' ms'); }
+  catch (e) { if (vez === armaN && !(MESA.g && MESA.g.isContextLost())) { apagado = true; console.info('sin calentar:', e.message); } }
+  if (E.en) { olvidan(); pide(); await cuadros(2); }
+  window.ESCENAS_ARMANDO = !E.armado;
+}
 const sinTarjeta = () => { const g = MESA.g, x = g && g.getExtension('WEBGL_debug_renderer_info'); return !!g && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); };
 function ensaya(quien, f) {
   const g = MESA.g, habia = E.en, fondo = lienzo.style.background; if (!g || g.isContextLost() || !F) return;
-  turno(MESA, quien); try { f(); } catch (e) { console.info('sin calentar:', e.message); }
-  lienzo.style.background = fondo; lienzo[VISIBLE] = null; turno(MESA, ''); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
-  ROBOT.firma = REDES.firma = E.firma = INI.firma = SIM.f = FIN.f = ''; for (const k in ESCENAS) ESCENAS[k].firma = '';
-  if (habia) { E.en = '·'; cancelAnimationFrame(E.raf); E.t = 0; cuadro(performance.now()); }
+  try { turno(MESA, quien); f(); }
+  finally {
+    lienzo.style.background = fondo; turno(MESA, ''); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); olvidan();
+    if (habia) { E.en = '·'; cancelAnimationFrame(E.raf); E.t = 0; cuadro(performance.now()); }
+  }
 }
 const deEscena = (k, ts, mas) => ts.map(t => () => { const e = ESCENAS[k], m = e.usa ? ESCENAS[e.usa] : e; if (m.mod && m.lista && !m.cayo) ensaya(e.usa || k, () => m.mod.pinta({ t, ...(typeof e.mas === 'function' ? e.mas(m, t) : e.mas), ...mas })); });
 const delSimbolo = ts => ts.map(t => () => SIM.lista && INI.lista && ensaya('simbolo', () => SIM.mod.pinta({ t, fuerza: true })));
@@ -477,7 +486,7 @@ const deRedes = ts => ts.map(t => () => l && REDES.lista && ensaya('redes', () =
 const delLab = () => l && ensaya('lab', () => { const o = { ...camara(4.8), separa: 300, velo: .5 }; o.luz = l.suelo(o, 0, 0, PEPPER[1]); l.pinta([o]); });
 const delMapa = hs => hs.map(h => async () => { if (!F || !ON('mapa') || (E.v > .55 && E.v < 1.95)) return; trazos(h, '.004'); await cuadros(2); INI.f = ''; trazos(E.v); });
 const PRUEBAS = [
-  { h: [-2, -1, 0], y: [...delSimbolo([.2, .5, .85]), ...deCanaima([0, .25, .45, .72, .9])] },
+  { h: [-2, -1, 0], y: [...delSimbolo([.2]), ...deCanaima([0, .25, .45, .72, .9]), ...delSimbolo([.5, .85])] },
   { h: [.7, 1.6], y: delMapa([.72, .82, 1.3, 1.6, 1.72]) },
   { h: [2.4, 4.3, 5.9], y: [...deEscena('edificio', [.5]), ...deEscena('tarjeta', [.5]), ...deEscena('ventanas', [.04, .35, .75]), ...deEscena('edificio', [.5], { tramo: 'pasillo' })] },
   { h: [3.5], y: deEscena('gpu', [.02, .07, .2, .6]) },
@@ -486,22 +495,22 @@ const PRUEBAS = [
   { h: [7.4], y: deEscena('creditop', [.3, .7, .95]) },
 ];
 async function calienta(vez, falta) {
-  if (sinTarjeta()) return;
+  if (apagado || sinTarjeta()) return;
   E.tibio &= 2;
   const L = PRUEBAS.flatMap(g => g.y.map(y => ({ h: g.h, y })));
   while (L.length) {
     await aLaVista(); await quieta(); await new Promise(libre); if (vez !== armaN || !anima()) return;
     if (!sinMover()) { await cuadros(1); continue; }
     const o = L.reduce((a, b) => falta(b) < falta(a) ? b : a); L.splice(L.indexOf(o), 1);
-    window.ESCENAS_ARMANDO = true; await o.y(); await acaba(); if (vez !== armaN) return; window.ESCENAS_ARMANDO = false;
+    await prueba(o.y); if (apagado || vez !== armaN) return;
   }
   E.tibio |= 1; if (!(navigator.connection && navigator.connection.saveData)) yaTibias();
 }
 async function calientaApps() {
-  if (sinTarjeta()) return;
+  if (apagado || sinTarjeta()) return;
   const L = [.03, .1, .17, .24, .31, .4, .5, .6, .7, .8, .9, .985];
   while (L.length && !(PRO.op > 0)) { await aLaVista(); await quieta(); await new Promise(libre); if (!sinMover()) { await cuadros(1); continue; } if (PRO.op > 0) break;
-    PRO.mod.pinta(L.shift()); PRO.f = ''; await createImageBitmap($('canvas', PRO.el), 0, 0, 1, 1).then(b => b.close(), () => {}); await acaba(); }
+    await prueba(() => { PRO.mod.pinta(L.shift()); PRO.f = ''; return createImageBitmap($('canvas', PRO.el), 0, 0, 1, 1).then(b => b.close(), () => {}); }); if (apagado) return; }
   E.tibio |= 2;
 }
 let armaN = 0;

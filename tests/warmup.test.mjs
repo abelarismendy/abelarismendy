@@ -17,7 +17,7 @@ function page({ shown = "", saveData = false, renderer = "Apple GPU" } = {}) {
   const gl = new Proxy({ SIGNALED: 1 }, {
     get: (target, key) => target[key] ?? (key === "isContextLost" ? () => false : key === "getParameter" ? () => renderer : key === "getSyncParameter" ? () => 1 : key === "clear" ? () => log.push("clear") : () => {})
   });
-  const E = { v: -2, rodo: 0, raf: 0, en: shown, tibio: 0 };
+  const E = { v: -2, rodo: 0, raf: 0, en: shown, tibio: 0, armado: true };
   const canvas = { style: { background: "before" } };
   const scope = {
     E,
@@ -48,6 +48,8 @@ function page({ shown = "", saveData = false, renderer = "Apple GPU" } = {}) {
     anima: () => true,
     turno: (mesa, who) => log.push(`turn ${who}`),
     cuadro: () => log.push(`repaint ${E.en}`),
+    olvidan() {},
+    pide() {},
     trazos: (hour, faint) => log.push(faint ? "draw map" : "map back"),
     camRobot: () => ({}),
     camRedes: () => ({}),
