@@ -12,12 +12,13 @@ const WIDTH = 1000;
 const HEIGHT = 600;
 
 // ── La página: su cuadro() de verdad. Lo que no importa aquí responde 0. ──
-function engine(file, { lowered = false } = {}) {
+function engine(file, { lowered = false, card = true } = {}) {
   const code = read(file);
   const from = code.indexOf("const REPOSO");
   const start = from < 0 ? code.indexOf("function cuadro(ahora)") : from;
   const source = code.slice(start, code.indexOf("const remide", start));
-  const window = { ESCENAS_BAJA: lowered, ESCENAS_NITIDO: false };
+  const window = { ESCENAS_BAJA: lowered, ESCENAS_NITIDO: 0 };
+  const rules = code.slice(code.indexOf("const FINO ="), code.indexOf("\n", code.indexOf("const FINO =")));
   const drawn = [];
   const timers = new Map();
   const mouse = { v: 0, meta: 0, eps: 0.001, tau: 80 };
@@ -25,18 +26,18 @@ function engine(file, { lowered = false } = {}) {
   let next = null;
   const zero = () => 0;
   const world = {
-    window, document: { hidden: false }, calma: { matches: false }, VEN: null, TAR: false, F: null, PRO: { mod: null },
+    window, GL: { antialias: card }, document: { hidden: false }, calma: { matches: false }, VEN: null, TAR: false, F: null, PRO: { mod: null },
     E: { y: 0, ys: 0, t: 0, uno: true, raf: 0, vh: HEIGHT, tramos: [{ s: 0, len: 5000, de: 0, a: 1, n: "x" }] },
     sueltos: [mouse], piezas: [], scrollY: 0, PAS: { px: 0 }, SAM: { i: -1 }, HR: { velo: [4, 5] }, ESCENAS: {},
     M: { on: { v: 0 } }, H1: { style: {} }, lamp: { style: {} }, SIM: { mod: null }, anima: () => false,
     lim: (x) => Math.min(1, Math.max(0, x)), mix: (a, b, k) => a + (b - a) * k, sm: zero, comienzo: zero, dibuja: () => ({ L: [0, 0] }),
-    cuartos: () => drawn.push(window.ESCENAS_NITIDO ? "sharp" : "short"), olvidan: () => drawn.push("forget"),
+    cuartos: () => drawn.push(window.ESCENAS_NITIDO >= 1 ? "sharp" : "short"), olvidan: () => drawn.push("forget"),
     requestAnimationFrame: (run) => ((next = run), 1),
     setTimeout: (run, ms) => { const id = timers.size + 1; timers.set(id, { run, at: clock + ms }); return id; },
     clearTimeout: (id) => timers.delete(id),
   };
   const names = new Proxy(world, { has: (_, key) => key !== "undefined" && !(key in globalThis && !(key in world)), get: (target, key) => (key === Symbol.unscopables ? undefined : key in target ? target[key] : zero) });
-  const pide = new Function("world", `with (world) { ${source}; return pide; }`)(names);
+  const { pide, enMarcha, FINO, MOVIDO } = new Function("world", `with (world) { ${rules}; ${source}; return { pide, enMarcha, FINO, MOVIDO }; }`)(names);
   // Pasan `ms` milisegundos, con un cuadro cada 16.
   const run = (ms) => {
     for (const end = clock + ms; clock < end; clock += 16) {
@@ -45,7 +46,8 @@ function engine(file, { lowered = false } = {}) {
     }
     return drawn.splice(0);
   };
-  return { run, window, scroll: (y) => ((world.scrollY = y), pide()), point: (x) => ((mouse.meta = x), pide()) };
+  enMarcha();
+  return { run, window, FINO, MOVIDO, scroll: (y) => ((world.scrollY = y), pide()), point: (x) => ((mouse.meta = x), pide()) };
 }
 
 for (const file of ["pagina.en.js", "pagina.es.js"]) {
@@ -72,6 +74,19 @@ for (const file of ["pagina.en.js", "pagina.es.js"]) {
     page.scroll(800);
     const drawn = page.run(3000);
     assert.ok(drawn.length > 10 && drawn.every((one) => one === "short"));
+  });
+
+  test(`${file}: sin tarjeta gráfica, al parar se dibuja más grande de lo que se ve, porque el lienzo no suaviza bordes`, () => {
+    const page = engine(file, { card: false });
+    assert.ok(page.MOVIDO < 1 && page.FINO > 1);
+    page.scroll(800);
+    page.run(64);
+    assert.equal(page.window.ESCENAS_NITIDO, page.MOVIDO, "se mueve con menos resolución desde el primer cuadro");
+    assert.deepEqual(page.run(3000).slice(-2), ["forget", "sharp"]);
+    assert.equal(page.window.ESCENAS_NITIDO, page.FINO);
+    page.scroll(1600);
+    page.run(64);
+    assert.equal(page.window.ESCENAS_NITIDO, page.MOVIDO);
   });
 }
 
@@ -136,7 +151,7 @@ test("todas las escenas que bajan la resolución avisan y saben volver", () => {
   assert.ok(scenes.length >= 9, `solo ${scenes.length} escenas`);
   for (const name of scenes) {
     const code = read(name);
-    assert.match(code, /ESCENAS_NITIDO ?\? ?1 ?: ?(this\.)?calidad/, `${name}: no sabe dibujarse completa`);
+    assert.match(code, /ESCENAS_NITIDO ?\|\| ?(this\.)?calidad/, `${name}: no sabe dibujarse completa`);
     for (const [, rest] of code.matchAll(/calidad=\.6\d;(.{0,40})/g)) assert.match(rest, /^window\.ESCENAS_BAJA=true/, `${name}: baja sin avisar`);
   }
 });

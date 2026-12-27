@@ -1,7 +1,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const raiz = document.documentElement, calma = matchMedia('(prefers-reduced-motion: reduce)');
 const anima = () => raiz.classList.contains('anima');
-const RUTAS = {"OASIS_imagotipo-gradient-white.svg":"/inicio/OASIS_imagotipo-gradient-white.svg?v=1503d9c701","OASIS_isotipo-gradient-17.svg":"/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a","agentes.svg":"/inicio/agentes.svg?v=584e18874b","arismendy-store-simbolo.png":"/inicio/arismendy-store-simbolo.png?v=bb72324b28","canaima.webp":"/inicio/canaima.webp?v=49440066ca","codigo.svg":"/inicio/codigo.svg?v=393d79918b","colivri-celular.webp":"/inicio/colivri-celular.webp?v=6aee09118f","colivri.webp":"/inicio/colivri.webp?v=8196185a5b","creditop-capas.webp":"/inicio/creditop-capas.webp?v=a209559cf1","creditop-componentes.webp":"/inicio/creditop-componentes.webp?v=43b02dcc3a","creditop-isotipo.svg":"/inicio/creditop-isotipo.svg?v=5fd78ad6d2","creditop-telefono.webp":"/inicio/creditop-telefono.webp?v=f58e2778c9","dinero.svg":"/inicio/dinero.svg?v=bdefd25ed6","edificio.webp":"/inicio/edificio.webp?v=9621a0afa3","gpu.webp":"/inicio/gpu.webp?v=63a0608d35","imagine-favicon.ico":"/inicio/imagine-favicon.ico?v=cde12f64d0","inter-latin-opsz.woff2":"/inicio/inter-latin-opsz.woff2?v=bedb874fcb","pepper.svg":"/inicio/pepper.svg?v=2c18d09177","redes-barrido.webp":"/inicio/redes-barrido.webp?v=1045c5d079","redes-vertical.webp":"/inicio/redes-vertical.webp?v=d07ef724d9","robot-real.webp":"/inicio/robot-real.webp?v=df0c7ce77f","samsam-icon.png":"/inicio/samsam-icon.png?v=4572ac0ee7","samsam.webp":"/inicio/samsam.webp?v=bce3688cf3","simbolo.webp":"/inicio/simbolo.webp?v=adc7faa221","uniandes-escudo.svg":"/inicio/uniandes-escudo.svg?v=ce837067f9","m-redes":"/inicio/datos-redes.js?v=62ea39f4d6","m-colivri":"/inicio/datos-colivri.js?v=100ced89b9","m-real":"/inicio/datos-real.js?v=5b22ccbcb0","m-nuestro":"/inicio/datos-nuestro.js?v=76cd16632c","canaima3d":"/inicio/canaima3d.js?v=d3a1ea1393","simbolo3d":"/inicio/simbolo3d.js?v=d468219383","samsam3d":"/inicio/samsam3d.js?v=d91307171a","edificio3d":"/inicio/edificio3d.js?v=5a08257ebd","gpu3d":"/inicio/gpu3d.js?v=44da2abc62","creditop3d":"/inicio/creditop3d.js?v=f244b90c13","lab3d":"/inicio/lab3d.js?v=0c55454851","redes3d":"/inicio/redes3d.js?v=85666bd597","robot3d":"/inicio/robot3d.js?v=1ab7206aa8","apps":"/inicio/apps.js?v=08c8f2017d"}, cargas = {}, fallo = {};
+const RUTAS = {"OASIS_imagotipo-gradient-white.svg":"/inicio/OASIS_imagotipo-gradient-white.svg?v=1503d9c701","OASIS_isotipo-gradient-17.svg":"/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a","agentes.svg":"/inicio/agentes.svg?v=584e18874b","arismendy-store-simbolo.png":"/inicio/arismendy-store-simbolo.png?v=bb72324b28","canaima.webp":"/inicio/canaima.webp?v=49440066ca","codigo.svg":"/inicio/codigo.svg?v=393d79918b","colivri-celular.webp":"/inicio/colivri-celular.webp?v=6aee09118f","colivri.webp":"/inicio/colivri.webp?v=8196185a5b","creditop-capas.webp":"/inicio/creditop-capas.webp?v=a209559cf1","creditop-componentes.webp":"/inicio/creditop-componentes.webp?v=43b02dcc3a","creditop-isotipo.svg":"/inicio/creditop-isotipo.svg?v=5fd78ad6d2","creditop-telefono.webp":"/inicio/creditop-telefono.webp?v=f58e2778c9","dinero.svg":"/inicio/dinero.svg?v=bdefd25ed6","edificio.webp":"/inicio/edificio.webp?v=9621a0afa3","gpu.webp":"/inicio/gpu.webp?v=63a0608d35","imagine-favicon.ico":"/inicio/imagine-favicon.ico?v=cde12f64d0","inter-latin-opsz.woff2":"/inicio/inter-latin-opsz.woff2?v=bedb874fcb","pepper.svg":"/inicio/pepper.svg?v=2c18d09177","redes-barrido.webp":"/inicio/redes-barrido.webp?v=1045c5d079","redes-vertical.webp":"/inicio/redes-vertical.webp?v=d07ef724d9","robot-real.webp":"/inicio/robot-real.webp?v=df0c7ce77f","samsam-icon.png":"/inicio/samsam-icon.png?v=4572ac0ee7","samsam.webp":"/inicio/samsam.webp?v=bce3688cf3","simbolo.webp":"/inicio/simbolo.webp?v=adc7faa221","uniandes-escudo.svg":"/inicio/uniandes-escudo.svg?v=ce837067f9","m-redes":"/inicio/datos-redes.js?v=62ea39f4d6","m-colivri":"/inicio/datos-colivri.js?v=100ced89b9","m-real":"/inicio/datos-real.js?v=5b22ccbcb0","m-nuestro":"/inicio/datos-nuestro.js?v=76cd16632c","canaima3d":"/inicio/canaima3d.js?v=8659a996ff","simbolo3d":"/inicio/simbolo3d.js?v=d27ea7dc31","samsam3d":"/inicio/samsam3d.js?v=c2bb38aa27","edificio3d":"/inicio/edificio3d.js?v=8b09e0867d","gpu3d":"/inicio/gpu3d.js?v=a175b12b2a","creditop3d":"/inicio/creditop3d.js?v=a1ccf73505","lab3d":"/inicio/lab3d.js?v=01b388d3d6","redes3d":"/inicio/redes3d.js?v=6c15c0d867","robot3d":"/inicio/robot3d.js?v=1dfb552d78","apps":"/inicio/apps.js?v=08c8f2017d"}, cargas = {}, fallo = {};
 const espera = (ms, deja) => new Promise(si => { const ya = red => { clearTimeout(r); removeEventListener('online', con); si(red); }, con = () => ya(true), r = setTimeout(ya, ms, false); addEventListener('online', con); if (deja) deja.then(() => ya(false)); }), tras = veces => Math.min(30000, 1000 * 2 ** veces);
 const ATASCO = 8000;
 function baja(u, veces) {
@@ -35,6 +35,8 @@ const suelto = (tau, eps) => { const o = { v: 0, meta: 0, tau, eps }; sueltos.pu
 const M = { on: suelto(220, .003), x: suelto(90, .3), y: suelto(90, .3) };
 const correo = { p: [0, 0], arriba: 0 };
 const GL = { antialias: true, alpha: true, premultipliedAlpha: true };
+const FINO = 1.5, MOVIDO = .68, enMarcha = () => { window.ESCENAS_NITIDO = GL.antialias ? 0 : MOVIDO; };
+const creaLienzo = () => lienzo.getContext('webgl2', { ...GL, failIfMajorPerformanceCaveat: true }) || (GL.antialias = false, enMarcha(), lienzo.getContext('webgl2', GL));
 const MESA = { c: lienzo, g: null, de: null, tex: new Map() }, VISIBLE = Symbol.for('abel.escena.visible');
 function turno(mesa, quien) {
   const g = mesa.g; if (!g || mesa.de === quien) return;
@@ -387,7 +389,7 @@ function cuartos(w, S, L) {
   E.firma = f; l.pinta(lista);
 }
 const REPOSO = 180;
-function afina() { if (!E.raf && !document.hidden) { window.ESCENAS_NITIDO = true; olvidan(); pide(); } }
+function afina() { if (!E.raf && !document.hidden) { window.ESCENAS_NITIDO = GL.antialias ? 1 : FINO; olvidan(); pide(); } }
 function cuadro(ahora) {
   E.raf = 0; clearTimeout(E.afina);
   if (E.t && anima()) mideCuadro(ahora - E.t);
@@ -397,7 +399,7 @@ function cuadro(ahora) {
   if (!E.uno) { E.uno = true; E.ys = y; }
   const antes = E.ys; E.ys = quieto || Math.abs(y - E.ys) < .4 ? y : E.ys + (y - E.ys) * (1 - Math.exp(-dt / 95));
   let sigue = E.ys !== y;
-  if (window.ESCENAS_NITIDO && (antes !== E.ys || sueltos.some(o => o.meta !== o.v))) window.ESCENAS_NITIDO = false;
+  if (window.ESCENAS_NITIDO >= 1 && (antes !== E.ys || sueltos.some(o => o.meta !== o.v))) enMarcha();
   for (const o of sueltos) { const d = o.meta - o.v; if (!d) continue; if (quieto || Math.abs(d) < o.eps) o.v = o.meta; else { o.v += d * (1 - Math.exp(-dt / o.tau)); sigue = true; } }
   const n = piezas.length, TR = E.tramos; let i = 0; while (i < TR.length - 1 && E.ys >= TR[i + 1].s) i++;
   const tm = TR[i]; let xi = lim((E.ys - tm.s) / tm.len); E.pas = PAS.px > 0 ? (i > PAS.it ? 1 : 0) : -1;
@@ -419,11 +421,11 @@ function cuadro(ahora) {
   if (!VEN) { const o = sm(4.3, 4.42, v) * (1 - sm(4.7, 4.82, v)); logoOasis(null, 1, o); }
   if (M.on.v > 0) L = [mix(L[0], M.x.v, M.on.v), mix(L[1], M.y.v, M.on.v)];
   E.lx = L[0]; E.ly = L[1]; E.w = w;
-  const tr = `translate(${L[0].toFixed(1)}px, ${L[1].toFixed(1)}px)` + (rec !== 1 ? ` scale(${rec.toFixed(3)})` : '');
+  const px = n => +(Math.round(n * devicePixelRatio) / devicePixelRatio).toFixed(3), tr = `translate(${px(L[0])}px, ${px(L[1])}px)` + (rec !== 1 ? ` scale(${rec.toFixed(3)})` : '');
   if (tr !== E.luz) lamp.style.transform = E.luz = tr;
   { const o = anima() ? (sm(-1.3, -1.02, v) * (1 - sm(8.03, 8.11, v)) * (1 - sm(1.89, 1.96, v) * (1 - sm(2.02, 2.16, v))) * (TAR ? 1 - sm(2.7, 2.74, v) * (1 - sm(2.98, 3.06, v)) : 1) * (1 - sm(3.9, 3.98, v) * (1 - sm(5.02, 5.14, v))) * (SAM.on ? 1 - sm(0, .06, E.sam) * (1 - sm(.94, 1, E.sam)) : 1)).toFixed(2) : '1'; if (o !== E.lop) { E.lop = o; lamp.style.opacity = o === '1.00' || o === '1' ? '' : o; } }
   cuartos(w, S, L); resplandor(anima() ? E.velo : 0);
-  if (sigue) pide(); else { E.t = 0; if (window.ESCENAS_BAJA && !window.ESCENAS_NITIDO) E.afina = setTimeout(afina, REPOSO); }
+  if (sigue) pide(); else { E.t = 0; if ((window.ESCENAS_BAJA || !GL.antialias) && !(window.ESCENAS_NITIDO >= 1)) E.afina = setTimeout(afina, REPOSO); }
 }
 const pide = () => { if (!E.raf) E.raf = requestAnimationFrame(cuadro); };
 const remide = () => { E.medir = true; pide(); };
@@ -439,7 +441,7 @@ addEventListener('pointermove', e => {
 });
 document.addEventListener('pointerleave', () => { M.on.meta = 0; pide(); });
 function mideCuadro(paso) {
-  if (window.ESCENAS_ARMANDO || window.ESCENAS_NITIDO || paso <= (l && l.calidad < 1 ? 110 : 45) || paso > 400) { E.lentos = 0; return; }
+  if (window.ESCENAS_ARMANDO || window.ESCENAS_NITIDO >= 1 || paso <= (l && l.calidad < 1 ? 110 : 45) || paso > 400) { E.lentos = 0; return; }
   if (++E.lentos < 10) return; E.lentos = 0;
   if (l && l.calidad === 1) { l.calidad = .68; window.ESCENAS_BAJA = true; E.firma = ''; } else if (!E.fijo) { E.fijo = true; E.firma = ''; }
 }
@@ -465,7 +467,7 @@ function arma() {
   const une = () => { if (SIM.mod && INI.mod) SIM.mod.une(INI.mod); };
   let cola = Promise.resolve();
   const pasos = [
-    () => { MESA.g = lienzo.getContext('webgl2', GL); },
+    () => { MESA.g = creaLienzo(); },
     () => trae('simbolo3d', () => { if (ON('portada')) SIM.mod = con('simbolo', () => Simbolo3D(lienzo, { gl: MESA.g })); une();
       cola = cola.then(mio(() => SIM.mod && SIM.mod.prepara())).then(mio(ok => { if (!ok) SIM.mod = null; else { SIM.lista = true; TOPE.meta = INI.lista ? 1 : .3; } fin(); }), mio(() => { SIM.mod = null; fin(); })); }),
     () => trae('canaima3d', () => { if (ON('canaima')) INI.mod = con('canaima', () => Canaima3D(lienzo, { transparente: true, gl: MESA.g })); une();
