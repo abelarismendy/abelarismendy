@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import type { ReactNode } from "react";
 import { siteConfig } from "@/lib/profile";
 import { shareMetadata } from "@/lib/share";
-import { LanguageProvider } from "@/components/i18n/language-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -35,23 +33,31 @@ type RootLayoutProps = {
   children: ReactNode;
 };
 
+const chooseLocale = `(() => {
+  const supported = lang => lang === 'en' || lang === 'es';
+  let saved;
+  try { saved = localStorage.getItem('abel-locale'); } catch {}
+  document.documentElement.lang = supported(saved) ? saved :
+    navigator.languages.map(tag => tag.slice(0, 2)).find(supported) || 'en';
+})();`;
+
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en">
+      <head>
+        <script id="choose-locale" dangerouslySetInnerHTML={{ __html: chooseLocale }} />
+        <style>{`html[lang="en"] [data-locale="es"], html[lang="es"] [data-locale="en"],
+          .proposal [hidden] { display: none; }`}</style>
+      </head>
       <body>
-        <LanguageProvider>{children}</LanguageProvider>
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${siteConfig.analyticsId}`}
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${siteConfig.analyticsId}');
-          `}
-        </Script>
+        {children}
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${siteConfig.analyticsId}`} />
+        <script id="google-analytics" dangerouslySetInnerHTML={{ __html: `
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', '${siteConfig.analyticsId}');
+        ` }} />
       </body>
     </html>
   );

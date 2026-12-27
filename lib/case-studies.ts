@@ -15,6 +15,7 @@ export type Figure = { caption: string } & (
   | { kind: "odds"; head: [string, string, string]; rows: [string, string, string][] }
   | {
       kind: "proposal";
+      id: string;
       ask: string;
       proposal: string;
       detail: string;
@@ -108,6 +109,7 @@ const caseStudies = {
           figures: [
             {
               kind: "proposal",
+              id: "rappi",
               ask: "“The Rappi one was food”",
               proposal: "Move Rappi from Transport to Food",
               detail: "$45.000 · yesterday · credit card",
@@ -202,6 +204,7 @@ const caseStudies = {
           figures: [
             {
               kind: "proposal",
+              id: "rappi",
               ask: "«Lo de Rappi era comida»",
               proposal: "Pasar Rappi de Transporte a Comida",
               detail: "$45.000 · ayer · tarjeta de crédito",

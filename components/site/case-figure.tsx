@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
 import type { FieldTone, Figure } from "@/lib/case-studies";
 
 type FigureOf<K extends Figure["kind"]> = Extract<Figure, { kind: K }>;
@@ -28,58 +25,56 @@ export function FieldStates({ items }: { items: FigureOf<"states">["items"] }) {
 }
 
 function ProposalDemo({ figure }: { figure: FigureOf<"proposal"> }) {
-  const [step, setStep] = useState<"asking" | "done" | "undone" | "dismissed">("asking");
-  const nextButton = useRef<HTMLButtonElement>(null);
-  const touched = useRef(false);
-
-  // The pressed button disappears, so keyboard focus moves to the next available action.
-  useEffect(() => {
-    if (touched.current) nextButton.current?.focus();
-  }, [step]);
-
-  const go = (next: typeof step) => {
-    touched.current = true;
-    setStep(next);
-  };
-  const status = { asking: "", done: figure.done, undone: figure.undone, dismissed: figure.dismissed }[step];
-
   return (
-    <div className="proposal">
+    <div className="proposal" data-proposal={figure.id}>
       <p className="proposal__ask">{figure.ask}</p>
       <div className="proposal__card">
-        {step === "asking" ? (
-          <>
-            <p className="proposal__title">{figure.proposal}</p>
-            <p className="proposal__detail">{figure.detail}</p>
-          </>
-        ) : null}
-        <p className="proposal__status" role="status">
-          {status}
-        </p>
+        <p className="proposal__title" data-show="asking">{figure.proposal}</p>
+        <p className="proposal__detail" data-show="asking">{figure.detail}</p>
+        <p
+          className="proposal__status"
+          role="status"
+          data-done={figure.done}
+          data-undone={figure.undone}
+          data-dismissed={figure.dismissed}
+        />
         <div className="proposal__actions">
-          {step === "asking" ? (
-            <>
-              <button ref={nextButton} type="button" className="button-link button-link--primary" onClick={() => go("done")}>
-                {figure.confirm}
-              </button>
-              <button type="button" className="button-link button-link--quiet" onClick={() => go("dismissed")}>
-                {figure.dismiss}
-              </button>
-            </>
-          ) : (
-            <button
-              ref={nextButton}
-              type="button"
-              className="button-link button-link--quiet"
-              onClick={() => go(step === "done" ? "undone" : "asking")}
-            >
-              {step === "done" ? figure.undo : figure.restart}
-            </button>
-          )}
+          <button type="button" className="button-link button-link--primary" data-show="asking" value="done">
+            {figure.confirm}
+          </button>
+          <button type="button" className="button-link button-link--quiet" data-show="asking" value="dismissed">
+            {figure.dismiss}
+          </button>
+          <button type="button" className="button-link button-link--quiet" data-show="done" value="undone" hidden>
+            {figure.undo}
+          </button>
+          <button type="button" className="button-link button-link--quiet" data-show="undone dismissed" value="asking" hidden>
+            {figure.restart}
+          </button>
         </div>
       </div>
     </div>
   );
+}
+
+// Keep the translated copy at the same step, moving focus only in the active one.
+export function ProposalControls() {
+  const script = `document.addEventListener('click', event => {
+  const button = event.target.closest('.proposal button');
+  if (!button) return;
+  const step = button.value;
+  const active = button.closest('.proposal');
+  for (const demo of document.querySelectorAll('.proposal')) {
+    if (demo.dataset.proposal !== active.dataset.proposal) continue;
+    for (const item of demo.querySelectorAll('[data-show]')) {
+      item.hidden = !item.dataset.show.split(' ').includes(step);
+    }
+    const status = demo.querySelector('[role="status"]');
+    status.textContent = status.dataset[step] || '';
+  }
+  active.querySelector('button:not([hidden])').focus();
+});`;
+  return <script id="proposal-controls" dangerouslySetInnerHTML={{ __html: script }} />;
 }
 
 function FigureContent({ figure, priority }: { figure: Figure; priority: boolean }) {
@@ -100,7 +95,7 @@ function FigureContent({ figure, priority }: { figure: Figure; priority: boolean
             width={figure.width}
             height={figure.height}
             alt={figure.alt}
-            loading={priority ? "eager" : "lazy"}
+            loading="lazy"
             fetchPriority={priority ? "high" : "auto"}
             decoding={priority ? "auto" : "async"}
           />

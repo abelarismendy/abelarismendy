@@ -1,13 +1,11 @@
-"use client";
-
-import { useDict } from "@/components/i18n/language-provider";
+import { getDictionary, locales } from "@/lib/i18n";
 
 export function SkipLink() {
-  const dict = useDict();
-
   return (
     <a className="skip-link" href="#main">
-      {dict.actions.skip}
+      {locales.map((locale) => (
+        <span key={locale} data-locale={locale}>{getDictionary(locale).actions.skip}</span>
+      ))}
     </a>
   );
 }
