@@ -590,8 +590,9 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
   }
   return {pinta,prepara,camara:(t,tramo)=>tramo?camaraDe[tramo](t):camara(t),tercerPiso,oasis,radio:R};
   async function iniciar(){
+    const lee=im=>{const d=im.decode();return document.hidden?Promise.race([d,new Promise((ok,no)=>{im.onload=ok;im.onerror=no;if(im.complete&&im.naturalWidth)ok()}).then(()=>createImageBitmap(im)).then(b=>b.close(),()=>d)]):d};
     const programas=Promise.all([VOL,LIN,HAL,CER,PIE,PLA,BAN].map(programa));programas.catch(()=>{});
-    const imagen=new Image();imagen.src=mapaDeLuz;await imagen.decode();cuentaVentanas();
+    const imagen=new Image();imagen.src=mapaDeLuz;await lee(imagen);cuentaVentanas();
     const TW=imagen.naturalWidth,TH=imagen.naturalHeight,FR=6,franjas=[];
     for(let i=0;i<FR;i++){
       const y0=Math.floor(TH*i/FR),y1=Math.floor(TH*(i+1)/FR);
@@ -645,7 +646,7 @@ function Edificio3D(canvas,{transparente=true,gl:externo=null,colivri=Edificio3D
       const partes=[0,1].map(i=>vao(()=>{bufer(datos);for(let j=0;j<3;j++)atr(j,4,12,j*4+i*145*12,1)}));
       juegos.push({tx,partes,R2});
     }
-    const im=new Image();im.src=imagenPiezas;await im.decode();
+    const im=new Image();im.src=imagenPiezas;await lee(im);
     await descanso();
     const lz=document.createElement('canvas');lz.width=192;lz.height=176;const l2=lz.getContext('2d',{willReadFrequently:true});l2.drawImage(im,0,0);
     const texPiezas=[[128,64,64],[0,128,88]].map(([x,a,b])=>{

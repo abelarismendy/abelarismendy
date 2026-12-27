@@ -138,7 +138,7 @@ test("las escenas se arman cuando el texto ya se pintó, y aunque el navegador n
         disconnect() { log.stopped++; }
       }
       const frame = (done) => setTimeout(() => (log.frames++, done()), 1);
-      new Function("window", "performance", "requestAnimationFrame", "setTimeout", "build", `${code}\nalPintar(build);`)(
+      new Function("document", "window", "performance", "requestAnimationFrame", "setTimeout", "build", `${code}\nalPintar(build);`)({ hidden: false, addEventListener() {} },
         { ...(api && { PerformanceObserver: Observer }), ...(idle && { requestIdleCallback() {} }) }, { getEntriesByName: (name) => entries.filter((entry) => entry === name) }, frame, (done, ms) => setTimeout(done, ms / FAST), () => log.built++);
       return log;
     };
