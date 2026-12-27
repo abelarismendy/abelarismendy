@@ -37,6 +37,15 @@ const correo = { p: [0, 0], arriba: 0 };
 const GL = { antialias: true, alpha: true, premultipliedAlpha: true };
 const FINO = 1.5, MOVIDO = .68, enMarcha = () => { window.ESCENAS_NITIDO = GL.antialias ? 0 : MOVIDO; };
 const creaLienzo = () => lienzo.getContext('webgl2', { ...GL, failIfMajorPerformanceCaveat: true }) || (GL.antialias = false, enMarcha(), lienzo.getContext('webgl2', GL));
+const conAviso = g => {
+  const aviso = 'KHR_parallel_shader_compile'; if (!g || g.getExtension(aviso)) return g;
+  const { getExtension, linkProgram, getProgramParameter } = g, ext = { COMPLETION_STATUS_KHR: 0x91B1 }; let marca = null, desde = 0, vista = 0;
+  const llego = () => { const t = performance.now(); if (marca && !g.isContextLost()) { if (t - vista < 16) return false; vista = t; if (g.getSyncParameter(marca, g.SYNC_STATUS) !== g.SIGNALED && t - desde < 1e4) return false; g.deleteSync(marca); } marca = null; return true; };
+  g.getExtension = n => n === aviso ? ext : getExtension.call(g, n);
+  g.linkProgram = p => { linkProgram.call(g, p); if (marca) g.deleteSync(marca); marca = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); desde = performance.now(); g.flush(); };
+  g.getProgramParameter = (p, q) => q === ext.COMPLETION_STATUS_KHR ? llego() : getProgramParameter.call(g, p, q);
+  return g;
+};
 const MESA = { c: lienzo, g: null, de: null, tex: new Map() }, VISIBLE = Symbol.for('abel.escena.visible');
 function turno(mesa, quien) {
   const g = mesa.g; if (!g || mesa.de === quien) return;
@@ -562,7 +571,7 @@ function arma() {
   const une = () => { if (SIM.mod && INI.mod) SIM.mod.une(INI.mod); };
   const juntas = [], va = Promise.resolve();
   const pasos = [
-    () => { MESA.g = creaLienzo(); if (!MESA.g) sin3D(); },
+    () => { MESA.g = conAviso(creaLienzo()); if (!MESA.g) sin3D(); },
     () => trae('simbolo3d', () => { if (ON('portada')) SIM.mod = con('simbolo', () => Simbolo3D(lienzo, { gl: MESA.g })); une();
       juntas.push(va.then(mio(() => SIM.mod && SIM.mod.prepara())).then(mio(ok => { if (!ok) SIM.mod = null; else { SIM.lista = true; TOPE.meta = INI.lista ? 1 : .3; } fin(); }), mio(() => { SIM.mod = null; fin(); }))); }),
     () => trae('canaima3d', () => { if (ON('canaima')) INI.mod = con('canaima', () => Canaima3D(lienzo, { transparente: true, gl: MESA.g })); une();
