@@ -277,8 +277,9 @@ function preparaApps() {
 }
 const armaPropios = veces => carga('apps').then(debajo).then(() => { PRO.el.classList.remove('al-no'); return preparaApps(); }).then(() => { if (PRO.mod.viva) calientaApps(); })
   .catch(e => { PRO.el.classList.add('al-no'); remide(); console.info('sin proyectos:', e.message); if (e.red) espera(tras(veces)).then(() => armaPropios(veces + 1)); });
+const enMovimiento = new Promise(si => { const mira = () => { if (calma.matches) return; calma.removeEventListener('change', mira); si(); }; calma.addEventListener('change', mira); mira(); });
 let yaTibias; const tibias = new Promise(si => { yaTibias = si; });
-if (ON('apps') && raiz.classList.contains('gl')) Promise.race([cerca('apps'), tibias]).then(() => hayGL && armaPropios(0));
+if (ON('apps') && raiz.classList.contains('gl')) Promise.race([cerca('apps'), tibias]).then(() => enMovimiento).then(() => hayGL && armaPropios(0));
 else PRO.el.classList.add('al-no');
 function propios(v) {
   const m = PRO.mod; if (!m || !m.viva) return;
@@ -443,7 +444,7 @@ function cuadro(ahora) {
   if (M.on.v > 0) L = [mix(L[0], M.x.v, M.on.v), mix(L[1], M.y.v, M.on.v)];
   E.lx = L[0]; E.ly = L[1]; E.w = w;
   const px = n => +(Math.round(n * devicePixelRatio) / devicePixelRatio).toFixed(3), tr = `translate(${px(L[0])}px, ${px(L[1])}px)` + (rec !== 1 ? ` scale(${rec.toFixed(3)})` : '');
-  if (tr !== E.luz) lamp.style.transform = E.luz = tr;
+  if (tr !== E.luz && !(calma.matches && !l && v >= 2 && w < W2)) lamp.style.transform = E.luz = tr;
   { const o = anima() ? (sm(-1.3, -1.02, v) * (1 - sm(8.03, 8.11, v)) * (1 - sm(1.89, 1.96, v) * (1 - sm(2.02, 2.16, v))) * (TAR ? 1 - sm(2.7, 2.74, v) * (1 - sm(2.98, 3.06, v)) : 1) * (1 - sm(3.9, 3.98, v) * (1 - sm(5.02, 5.14, v))) * (SAM.on ? 1 - sm(0, .06, E.sam) * (1 - sm(.94, 1, E.sam)) : 1)).toFixed(2) : '1'; if (o !== E.lop) { E.lop = o; lamp.style.opacity = o === '1.00' || o === '1' ? '' : o; } }
   cuartos(w, S, L); resplandor(anima() ? E.velo : 0);
   if (sigue) pide(); else { E.t = 0; if ((window.ESCENAS_BAJA || !GL.antialias) && !(window.ESCENAS_NITIDO >= 1)) E.afina = setTimeout(afina, REPOSO); }
@@ -599,7 +600,7 @@ function arma() {
     await hace(13); })();
 }
 if (hayGL) {
-  alPintar(arma);
+  enMovimiento.then(() => alPintar(arma));
   lienzo.addEventListener('webglcontextlost', e => {
     e.preventDefault(); armaN++;
     l = null; ROBOT.mod = REDES.mod = INI.mod = SIM.mod = null; ROBOT.lista = REDES.lista = false; INI.lista = SIM.lista = false; TOPE.v = TOPE.meta = 0; for (const k in ESCENAS) { ESCENAS[k].mod = null; ESCENAS[k].lista = false; }
