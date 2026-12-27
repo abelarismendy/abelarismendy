@@ -119,9 +119,118 @@ test("un iPhone con ahorro de batería, que dibuja cada 33 ms, no congela las es
 
 test("el símbolo se vuelve a pintar al llegar de golpe al final", () => {
   for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
-    const draws = [...read(file).matchAll(/(?:SIM\.mod|FIN\.f = f; m)\.pinta\(\{[^}]*\}\)/g)].map(([call]) => call);
+    const page = read(file);
+    const draws = [...page.matchAll(/(?:SIM\.mod|FIN\.f = f; m)\.pinta\(\{[^}]*\}\)/g)];
     assert.equal(draws.length, 2, `${file}: la portada y el final pintan el símbolo`);
-    for (const call of draws) assert.match(call, /fuerza: true/, `${file}: ${call}`);
+    // Al cambiar de manos el lienzo se borra: ahí el símbolo tiene que olvidar el cuadro que ya había pintado.
+    const handover = page.match(/function toma\([\s\S]*?\n\}/)?.[0] ?? "";
+    assert.match(handover, /\.clear\([\s\S]*SIM\.mod\.olvida\(\)/, `${file}: el lienzo se borra y el símbolo no se entera`);
+  }
+});
+
+// El cargador de la portada, con una red de mentira. `net(url, times)` dice cómo termina cada pedido: "ok", "corta" o "cuelga".
+const loader = (file, net, { old = false } = {}) => {
+  const code = read(file);
+  const source = code.slice(code.indexOf("const RUTAS"), code.indexOf("const rec ="));
+  const asked = {};
+  const ends = (url) => net(url, (asked[url] = (asked[url] ?? 0) + 1));
+  // Un <script> con lo que ya bajó fetch (blob:) no sale a la red; con una dirección, sí.
+  const head = {
+    appendChild: (script) => {
+      const end = script.src.startsWith("blob:") ? "ok" : ends(script.src);
+      if (end !== "cuelga") queueMicrotask(end === "ok" ? script.onload : script.onerror);
+    }
+  };
+  const fetch = (url, { signal }) =>
+    new Promise((resolve, reject) => {
+      const end = ends(url);
+      if (end === "corta") reject(new TypeError("network error"));
+      if (end === "cuelga") signal.addEventListener("abort", () => reject(signal.reason));
+      if (end === "ok") resolve(new Response("x"));
+      if (end === "404") resolve(new Response("", { status: 404 }));
+    });
+  const later = (run, ms) => setTimeout(run, ms / 100); // el tiempo corre cien veces más rápido
+  const scope = {
+    window: old ? {} : { fetch, AbortController, ReadableStream },
+    document: { createElement: () => ({ remove() {} }), head },
+    fetch,
+    setTimeout: later,
+    addEventListener() {},
+    removeEventListener() {}
+  };
+  const load = new Function(...Object.keys(scope), `${source}; return carga;`)(...Object.values(scope));
+  // "nunca" es el equivalente a 30 s sin respuesta.
+  const result = (name) =>
+    Promise.race([load(name).then(() => "llegó", () => "falló"), new Promise((resolve) => later(() => resolve("nunca"), 30000))]);
+  return { result, load, asked };
+};
+
+test("si a una escena se le corta la red, su archivo se vuelve a pedir en vez de quedarse sin 3D", async () => {
+  for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
+    const { result } = loader(file, (url, times) => (times === 1 ? "corta" : "ok"));
+    assert.equal(await result("gpu3d"), "falló", file);
+    assert.equal(await result("gpu3d"), "llegó", `${file}: el fracaso quedó guardado`);
+  }
+});
+
+test("un archivo que se queda colgado se suelta y se puede volver a pedir", async () => {
+  for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
+    const { result } = loader(file, (url, times) => (times === 1 ? "cuelga" : "ok"));
+    assert.equal(await result("gpu3d"), "falló", `${file}: espera para siempre`);
+    assert.equal(await result("gpu3d"), "llegó", file);
+  }
+});
+
+test("un archivo que no existe no se pide para siempre", async () => {
+  for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
+    const { load } = loader(file, () => "404");
+    const again = [];
+    for (let i = 0; i < 4; i++) again.push(await load("gpu3d").then(() => "llegó", (error) => error.red));
+    assert.deepEqual(again, [true, true, true, false], file);
+    const { load: cut } = loader(file, () => "corta");
+    for (let i = 0; i < 8; i++) assert.equal(await cut("gpu3d").catch((error) => error.red), true, `${file}: un corte de red sí se reintenta`);
+  }
+});
+
+test("en un navegador sin fetch por trozos, un archivo colgado también se suelta", async () => {
+  for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
+    const { load, asked } = loader(file, (url, times) => (Object.keys(asked).length === 1 && times === 1 ? "cuelga" : "ok"), { old: true });
+    assert.equal(await Promise.race([load("gpu3d").then(() => "llegó", () => "falló"), new Promise((resolve) => setTimeout(resolve, 600, "nunca"))]), "falló", `${file}: espera para siempre`);
+    assert.equal(await load("gpu3d").then(() => "llegó", () => "falló"), "llegó", file);
+    assert.equal(Object.keys(asked).length, 2, `${file}: con la misma dirección el navegador se engancha a la descarga colgada`);
+  }
+});
+
+test("con buena red, cada archivo de la portada se baja una sola vez", async () => {
+  const { result, asked } = loader("inicio/pagina.en.js", () => "ok");
+  for (const name of ["simbolo3d", "gpu3d", "gpu3d", "m-real"]) assert.equal(await result(name), "llegó");
+  assert.deepEqual(Object.values(asked), [1, 1, 1]);
+});
+
+test("si se pierde el contexto de WebGL, el armado que iba a medias se abandona en ese momento", () => {
+  for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
+    const lost = read(file).match(/'webglcontextlost', e => (\{[\s\S]*?\n {2}\})\);/)?.[1];
+    assert.ok(lost, `${file}: nadie atiende la pérdida del contexto`);
+    const empty = () => ({ mod: {}, lista: true });
+    const turn = new Function("e", "E", "MESA", "ROBOT", "REDES", "INI", "SIM", "TOPE", "ESCENAS", "calla", `let l = {}, armaN = 1; ${lost} return armaN;`)(
+      { preventDefault() {} }, { armado: true }, { tex: new Map() }, empty(), empty(), empty(), empty(), {}, { gpu: empty() }, () => {}
+    );
+    assert.notEqual(turn, 1, `${file}: el armado viejo sigue y puede dar por lista una página vacía`);
+  }
+});
+
+test("mientras el archivo del robot no llega se ve su foto, no un hueco", () => {
+  for (const file of ["inicio/pagina.en.js", "inicio/pagina.es.js"]) {
+    const line = read(file).match(/^ *if \(.*\bfija = .*rec\('robot-real\.webp'\).*$/m)?.[0];
+    assert.ok(line, `${file}: el robot perdió su foto de respaldo`);
+    const still = (ROBOT, armado) =>
+      new Function("ROBOT", "E", "HR", "ON", "anima", "F", "RESP_ROBOT", "rec", "sm", "v", `let fija = "", act = ""; ${line} return fija;`)(
+        ROBOT, { armado }, { velo: [4.97, 5.1] }, () => true, () => true, {}, ["a", "b"], (name) => name, () => 0, 5.2
+      );
+    assert.match(still({ mod: null, lista: false }, false), /robot-real/, `${file}: aún no llega y no se ve nada`);
+    assert.match(still({ mod: {}, lista: false }, false), /robot-real/, `${file}: compila y no se ve nada`);
+    assert.equal(still({ mod: {}, lista: true }, true), "", `${file}: la foto tapa el 3D`);
+    assert.equal(still({ mod: null, lista: false }, true), "", `${file}: sin robot, ahí va el laboratorio`);
   }
 });
 

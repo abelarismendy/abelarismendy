@@ -528,7 +528,7 @@ function Gpu3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,antialias:true}
       gl.compileShader(shader);gl.attachShader(id,shader);gl.deleteShader(shader);
     }
     gl.linkProgram(id);
-    do{await descanso()}while(paralelo&&!gl.getProgramParameter(id,paralelo.COMPLETION_STATUS_KHR));
+    do{await descanso()}while(paralelo&&gl.getProgramParameter(id,paralelo.COMPLETION_STATUS_KHR)===false);
     if(!gl.getProgramParameter(id,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(id));
     const u={id};for(const k of nombres.split(' '))u[k]=gl.getUniformLocation(id,k);
     return u;
@@ -631,7 +631,7 @@ function Gpu3D(canvas,{gl=canvas.getContext('webgl2',{alpha:true,antialias:true}
   }
   let promesa,activo=false,ultimoPedido,anterior='',lentos=0,calidad=1,fijo=false,midiendo=false;
   function respaldo(){if(!fijo){fijo=true;alRespaldo()}}
-  canvas.addEventListener('webglcontextlost',respaldo);
+  canvas.addEventListener('webglcontextlost',respaldo,{once:true});
   function prepara(){
     if(!promesa){
       window.addEventListener('scroll',scroll,{capture:true,passive:true});

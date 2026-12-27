@@ -1,10 +1,20 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const raiz = document.documentElement, calma = matchMedia('(prefers-reduced-motion: reduce)');
 const anima = () => raiz.classList.contains('anima');
-const RUTAS = {"OASIS_imagotipo-gradient-white.svg":"/inicio/OASIS_imagotipo-gradient-white.svg?v=1503d9c701","OASIS_isotipo-gradient-17.svg":"/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a","agentes.svg":"/inicio/agentes.svg?v=584e18874b","arismendy-store-simbolo.png":"/inicio/arismendy-store-simbolo.png?v=bb72324b28","canaima.webp":"/inicio/canaima.webp?v=49440066ca","codigo.svg":"/inicio/codigo.svg?v=393d79918b","colivri-celular.webp":"/inicio/colivri-celular.webp?v=6aee09118f","colivri.webp":"/inicio/colivri.webp?v=8196185a5b","creditop-capas.webp":"/inicio/creditop-capas.webp?v=a209559cf1","creditop-componentes.webp":"/inicio/creditop-componentes.webp?v=43b02dcc3a","creditop-isotipo.svg":"/inicio/creditop-isotipo.svg?v=5fd78ad6d2","creditop-telefono.webp":"/inicio/creditop-telefono.webp?v=f58e2778c9","dinero.svg":"/inicio/dinero.svg?v=bdefd25ed6","edificio.webp":"/inicio/edificio.webp?v=9621a0afa3","gpu.webp":"/inicio/gpu.webp?v=63a0608d35","imagine-favicon.ico":"/inicio/imagine-favicon.ico?v=cde12f64d0","inter-latin-opsz.woff2":"/inicio/inter-latin-opsz.woff2?v=bedb874fcb","pepper.svg":"/inicio/pepper.svg?v=2c18d09177","redes-barrido.webp":"/inicio/redes-barrido.webp?v=1045c5d079","redes-vertical.webp":"/inicio/redes-vertical.webp?v=d07ef724d9","robot-real.webp":"/inicio/robot-real.webp?v=df0c7ce77f","samsam-icon.png":"/inicio/samsam-icon.png?v=4572ac0ee7","samsam.webp":"/inicio/samsam.webp?v=bce3688cf3","simbolo.webp":"/inicio/simbolo.webp?v=adc7faa221","uniandes-escudo.svg":"/inicio/uniandes-escudo.svg?v=ce837067f9","m-redes":"/inicio/datos-redes.js?v=62ea39f4d6","m-colivri":"/inicio/datos-colivri.js?v=100ced89b9","m-real":"/inicio/datos-real.js?v=5b22ccbcb0","m-nuestro":"/inicio/datos-nuestro.js?v=76cd16632c","canaima3d":"/inicio/canaima3d.js?v=26b3cf5dbb","simbolo3d":"/inicio/simbolo3d.js?v=ae8304d38a","samsam3d":"/inicio/samsam3d.js?v=a4a94e1afd","edificio3d":"/inicio/edificio3d.js?v=eb00e82e98","gpu3d":"/inicio/gpu3d.js?v=435d06fa61","creditop3d":"/inicio/creditop3d.js?v=d5aace1152","lab3d":"/inicio/lab3d.js?v=270c7a5039","redes3d":"/inicio/redes3d.js?v=0e76461f6a","robot3d":"/inicio/robot3d.js?v=51c9ba846b","apps":"/inicio/apps.js?v=08c8f2017d"}, cargas = {};
-const carga = n => cargas[n] || (cargas[n] = !RUTAS ? Promise.resolve() : !RUTAS[n] ? Promise.reject(new Error('sin archivo: ' + n)) : new Promise((si, no) => { const s = document.createElement('script'); s.src = RUTAS[n]; s.onload = () => si(); s.onerror = () => no(new Error('no llegó ' + n)); document.head.appendChild(s); }));
+const RUTAS = {"OASIS_imagotipo-gradient-white.svg":"/inicio/OASIS_imagotipo-gradient-white.svg?v=1503d9c701","OASIS_isotipo-gradient-17.svg":"/inicio/OASIS_isotipo-gradient-17.svg?v=27c51bad6a","agentes.svg":"/inicio/agentes.svg?v=584e18874b","arismendy-store-simbolo.png":"/inicio/arismendy-store-simbolo.png?v=bb72324b28","canaima.webp":"/inicio/canaima.webp?v=49440066ca","codigo.svg":"/inicio/codigo.svg?v=393d79918b","colivri-celular.webp":"/inicio/colivri-celular.webp?v=6aee09118f","colivri.webp":"/inicio/colivri.webp?v=8196185a5b","creditop-capas.webp":"/inicio/creditop-capas.webp?v=a209559cf1","creditop-componentes.webp":"/inicio/creditop-componentes.webp?v=43b02dcc3a","creditop-isotipo.svg":"/inicio/creditop-isotipo.svg?v=5fd78ad6d2","creditop-telefono.webp":"/inicio/creditop-telefono.webp?v=f58e2778c9","dinero.svg":"/inicio/dinero.svg?v=bdefd25ed6","edificio.webp":"/inicio/edificio.webp?v=9621a0afa3","gpu.webp":"/inicio/gpu.webp?v=63a0608d35","imagine-favicon.ico":"/inicio/imagine-favicon.ico?v=cde12f64d0","inter-latin-opsz.woff2":"/inicio/inter-latin-opsz.woff2?v=bedb874fcb","pepper.svg":"/inicio/pepper.svg?v=2c18d09177","redes-barrido.webp":"/inicio/redes-barrido.webp?v=1045c5d079","redes-vertical.webp":"/inicio/redes-vertical.webp?v=d07ef724d9","robot-real.webp":"/inicio/robot-real.webp?v=df0c7ce77f","samsam-icon.png":"/inicio/samsam-icon.png?v=4572ac0ee7","samsam.webp":"/inicio/samsam.webp?v=bce3688cf3","simbolo.webp":"/inicio/simbolo.webp?v=adc7faa221","uniandes-escudo.svg":"/inicio/uniandes-escudo.svg?v=ce837067f9","m-redes":"/inicio/datos-redes.js?v=62ea39f4d6","m-colivri":"/inicio/datos-colivri.js?v=100ced89b9","m-real":"/inicio/datos-real.js?v=5b22ccbcb0","m-nuestro":"/inicio/datos-nuestro.js?v=76cd16632c","canaima3d":"/inicio/canaima3d.js?v=c0aa047e2c","simbolo3d":"/inicio/simbolo3d.js?v=7b333510bc","samsam3d":"/inicio/samsam3d.js?v=f17b909732","edificio3d":"/inicio/edificio3d.js?v=fa4a7318dd","gpu3d":"/inicio/gpu3d.js?v=7c2f74926b","creditop3d":"/inicio/creditop3d.js?v=1578d4df58","lab3d":"/inicio/lab3d.js?v=7e963c39b0","redes3d":"/inicio/redes3d.js?v=71d3597d7c","robot3d":"/inicio/robot3d.js?v=e7fe972703","apps":"/inicio/apps.js?v=08c8f2017d"}, cargas = {}, fallo = {};
+const espera = (ms, deja) => new Promise(si => { const ya = red => { clearTimeout(r); removeEventListener('online', con); si(red); }, con = () => ya(true), r = setTimeout(ya, ms, false); addEventListener('online', con); if (deja) deja.then(() => ya(false)); }), tras = veces => Math.min(30000, 1000 * 2 ** veces);
+const ATASCO = 8000;
+function baja(u, veces) {
+  if (!window.fetch || !window.AbortController || !window.ReadableStream) return guion(u, veces);
+  const c = new AbortController(), T = []; let r; const sigue = () => { clearTimeout(r); r = setTimeout(() => c.abort(), ATASCO); }; sigue();
+  const lee = q => q.read().then(p => { if (p.done) return; T.push(p.value); sigue(); return lee(q); });
+  return fetch(u, { signal: c.signal, priority: 'low', cache: veces ? 'reload' : 'default' }).then(q => { if (!q.ok) throw Object.assign(new Error(q.status), { firme: q.status >= 400 && q.status < 500 && q.status !== 408 && q.status !== 429 }); return lee(q.body.getReader()); }).finally(() => clearTimeout(r))
+    .then(() => { const b = URL.createObjectURL(new Blob(T, { type: 'text/javascript;charset=utf-8' })); return guion(b).catch(() => guion(u, veces)).finally(() => URL.revokeObjectURL(b)); });
+}
+const guion = (u, veces) => new Promise((si, no) => { const s = document.createElement('script'), mal = () => { clearTimeout(r); s.remove(); no(new Error('no llegó')); }, r = setTimeout(mal, 30000); s.src = veces ? u + '&otra=' + veces : u; s.onload = () => { clearTimeout(r); si(); }; s.onerror = mal; document.head.appendChild(s); });
+const carga = n => cargas[n] || (cargas[n] = !RUTAS ? Promise.resolve() : !RUTAS[n] ? Promise.reject(new Error('sin archivo: ' + n)) : baja(RUTAS[n], fallo[n]).catch(e => { cargas[n] = null; fallo[n] = (fallo[n] || 0) + 1; throw Object.assign(new Error('no llegó ' + n), { red: !(e.firme && fallo[n] > 3) }); }));
 const rec = f => RUTAS ? RUTAS[f] || '/inicio/' + f : '/inicio/' + f;
-const cerca = (n, pantallas = 2) => { const el = RUTAS && $('[data-parte="' + n + '"]'); return !el ? Promise.resolve() : new Promise(si => { const mira = () => { if (el.getBoundingClientRect().top < innerHeight * pantallas) { removeEventListener('scroll', mira); si(); } }; addEventListener('scroll', mira, { passive: true }); mira(); }); };
+const cerca = (n, pantallas = 2, deja) => { const el = RUTAS && $('[data-parte="' + n + '"]'); return !el ? Promise.resolve() : new Promise(si => { const fin = () => { removeEventListener('scroll', mira); si(); }, mira = () => { if (el.getBoundingClientRect().top < innerHeight * pantallas) fin(); }; addEventListener('scroll', mira, { passive: true }); if (deja) deja.then(fin); mira(); }); };
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const sm = (a, b, x) => { x = lim((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const mix = (a, b, k) => a + (b - a) * k;
@@ -39,7 +49,7 @@ function toma(quien, estado = quien) {
   turno(MESA, estado); if (E.en === quien) return; if (!E.en && Math.abs(E.y - E.ys) < 2) llega(); E.en = quien;
   const g = MESA.g; if (g && !g.isContextLost()) { g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); }
   lienzo.style.background = ''; lienzo[VISIBLE] = null; lienzo.style.visibility = 'visible';
-  ROBOT.firma = REDES.firma = E.firma = INI.firma = SIM.f = ''; for (const k in ESCENAS) ESCENAS[k].firma = '';
+  ROBOT.firma = REDES.firma = E.firma = INI.firma = SIM.f = ''; if (SIM.mod) SIM.mod.olvida(); for (const k in ESCENAS) ESCENAS[k].firma = '';
 }
 let llegaT = 0;
 function llega() { if (!E.fija) E.bg = resp.style.background = 'none';
@@ -72,7 +82,7 @@ function comienzo(v) {
   E.ini = false; const kS = SIM.mod && SIM.lista ? Math.min(lim(v + 2), TOPE.v) : 0;
   foto(ON('portada') && kS <= 0 && v < (SIM.lista ? ENTREGA : -1.1));
   if (v < ENTREGA) {
-    if (SIM.mod && SIM.lista) { E.ini = true; toma('simbolo'); muestra(kS > 0 ? 1 : 0); const f = kS.toFixed(4) + tam; if (f !== SIM.f) { SIM.f = f; SIM.mod.pinta({ t: kS, fuerza: true }); } }
+    if (SIM.mod && SIM.lista) { E.ini = true; toma('simbolo'); muestra(kS > 0 ? 1 : 0); const f = kS.toFixed(4) + tam; if (f !== SIM.f) { SIM.f = f; SIM.mod.pinta({ t: kS }); } }
     else if (!SIM.mod && INI.mod && INI.lista && v > -1.14) { E.ini = true; toma('canaima'); muestra(sm(-1.14, -1.02, v)); const f = '0' + tam; if (f !== INI.firma) { INI.firma = f; INI.mod.pinta({ t: 0 }); } }
   } else if (v < 1.3 && INI.mod && INI.lista) { E.ini = true; toma('canaima'); muestra(1); const f = t.toFixed(4) + tam; if (f !== INI.firma) { INI.firma = f; INI.mod.pinta({ t }); } }
   if (!E.ini && (E.en === 'canaima' || E.en === 'simbolo')) calla();
@@ -205,7 +215,7 @@ function escenas(v) {
       m.mod.pinta({ t, ...(typeof e.mas === 'function' ? e.mas(m, t) : e.mas) }); e.tras && e.tras(m, t);
     }
   }
-  if (!fija && !act && anima() && F && ROBOT.mod && !ROBOT.lista && v >= HR.velo[0] && v < 5.42) fija = `${F.ancha ? RESP_ROBOT[0] : RESP_ROBOT[1]} no-repeat url("${rec('robot-real.webp')}")|2|${(1 - sm(5.3, 5.42, v)).toFixed(2)}`;
+  if (!fija && !act && anima() && F && !ROBOT.lista && (ROBOT.mod || (!E.armado && ON('robot'))) && v >= HR.velo[0] && v < 5.42) fija = `${F.ancha ? RESP_ROBOT[0] : RESP_ROBOT[1]} no-repeat url("${rec('robot-real.webp')}")|2|${(1 - sm(5.3, 5.42, v)).toFixed(2)}`;
   if (!fija && !act && anima() && F && !INI.lista && ON('canaima') && v >= -1.1 && v < .6) fija = `${F.ancha ? 'right 3vw center / auto 64vh' : 'center 78% / 88% auto'} no-repeat url("${rec('canaima.webp')}")|0|${(sm(-1.1, -1, v) * (1 - sm(.5, .6, v))).toFixed(2)}`;
   E.resLab = false;
   if (!fija && !act && anima() && F && v >= 5.42 && v < 6.8 && !(E.sam > 0)) { const pasa = E.pas > 0 && E.pas < 1;
@@ -250,8 +260,10 @@ const VISTAS = {
     grano: .7 },
 };
 const PRO = { el: $('#propios'), mod: null, s: 0, rec: 1, f: '', op: -1, lista: false };
-if (ON('apps') && raiz.classList.contains('gl')) cerca('apps')
-  .then(() => carga('apps')).then(() => { PRO.mod = AppsLuces(PRO.el, {"frase":"and for myself, I build apps that *track my money,* *show which agent needs me,* and *check my coworkers' code and mine.*","alt":["App that tracks my money","App that shows which agent needs me","App that checks my coworkers' code and mine"],"finanzas":{"que":"Logs what's clear and asks about the rest.","pregunta":"*$28 to Mateo R.* What is this?","opcion":["Shared dinner","Repayment"],"resultado":"Logged under Dining."},"agentes":{"resumen":"12 finished, 1 failed, 1 needs you.","pregunta":"Invoices agent: One screen still reads the old field. Migrate it too?","opcion":["Migrate it","Keep it"],"resultado":"Running. Updating that screen and re-running tests."},"codigo":{"que":"Three AI reviews. One often catches what two miss.","iniciales":["MR","JL","AK"],"hallazgo":["Empty dates crash the save button.","Closing the window loses the draft without warning.","Long names push the confirm button off screen."],"sola":"Only one model caught this","resultado":"Posted 2 comments."}}, { recursos: rec(''), ruta: rec }); return PRO.mod.prepara(); }).then(() => { PRO.lista = true; if (!PRO.mod.viva) PRO.el.classList.add('al-no'); remide(); }).catch(e => { PRO.el.classList.add('al-no'); remide(); console.info('sin proyectos:', e.message); });
+const debajo = () => new Promise(si => { const mira = () => { if (!PRO.el.classList.contains('al-no') || PRO.el.getBoundingClientRect().top >= innerHeight) { removeEventListener('scroll', mira); si(); } }; addEventListener('scroll', mira, { passive: true }); mira(); });
+const armaPropios = veces => carga('apps').then(debajo).then(() => { PRO.el.classList.remove('al-no'); PRO.mod = AppsLuces(PRO.el, {"frase":"and for myself, I build apps that *track my money,* *show which agent needs me,* and *check my coworkers' code and mine.*","alt":["App that tracks my money","App that shows which agent needs me","App that checks my coworkers' code and mine"],"finanzas":{"que":"Logs what's clear and asks about the rest.","pregunta":"*$28 to Mateo R.* What is this?","opcion":["Shared dinner","Repayment"],"resultado":"Logged under Dining."},"agentes":{"resumen":"12 finished, 1 failed, 1 needs you.","pregunta":"Invoices agent: One screen still reads the old field. Migrate it too?","opcion":["Migrate it","Keep it"],"resultado":"Running. Updating that screen and re-running tests."},"codigo":{"que":"Three AI reviews. One often catches what two miss.","iniciales":["MR","JL","AK"],"hallazgo":["Empty dates crash the save button.","Closing the window loses the draft without warning.","Long names push the confirm button off screen."],"sola":"Only one model caught this","resultado":"Posted 2 comments."}}, { recursos: rec(''), ruta: rec }); return PRO.mod.prepara(); }).then(() => { PRO.lista = true; if (!PRO.mod.viva) PRO.el.classList.add('al-no'); remide(); })
+  .catch(e => { PRO.el.classList.add('al-no'); remide(); console.info('sin proyectos:', e.message); if (e.red) espera(tras(veces)).then(() => armaPropios(veces + 1)); });
+if (ON('apps') && raiz.classList.contains('gl')) cerca('apps').then(() => armaPropios(0));
 else PRO.el.classList.add('al-no');
 function propios(v) {
   const m = PRO.mod; if (!m || !m.viva) return;
@@ -268,7 +280,7 @@ function cierre(v) {
   if (!dentro) { FIN.f = ''; return; }
   E.fin = true; const antes = .6 * E.vh, k = lim((E.ys - FIN.s + antes) / (FIN.rec + antes)), t = ARMA * (1 - sm(.08, .84, k)), f = t.toFixed(4) + E.vw + 'x' + E.vh;
   toma('cierre', 'simbolo'); muestra(sm(0, .14, k));
-  if (f === FIN.f) return; FIN.f = f; m.pinta({ t, fuerza: true });
+  if (f === FIN.f) return; FIN.f = f; m.pinta({ t });
 }
 let l = null, F = null;
 const hayGL = raiz.classList.contains('gl');
@@ -345,7 +357,8 @@ function dibuja(w) {
   return { L, col, cambia, V, rob, red };
 }
 function cuartos(w, S, L) {
-  if (!l || !anima() || E.esc || E.ini || E.fin) return;
+  if (!anima() || E.esc || E.ini || E.fin) return;
+  if (!l) { calla(); return; }
   const { col, cambia, V } = S, n = aN(L), nx = lim(n[0], -.92, .92), ny = lim(n[1], -.92, .92), lista = [];
   const sinRobot = !ROBOT.mod && E.armado;
   if (E.resLab) { calla(); return; }
@@ -431,48 +444,55 @@ let adelantado = false; const quietas = [];
 function adelanta() { if (adelantado || !RUTAS || (navigator.connection && navigator.connection.saveData)) return; adelantado = true;
   const alta = E.vw < E.vh, foto1 = f => new Promise(si => { const im = new Image(); im.onload = im.onerror = si; im.src = rec(f); quietas.push(im); });
   const L = ['edificio.webp', 'edificio3d', 'gpu.webp', 'gpu3d', 'robot-real.webp', 'm-colivri', 'm-nuestro', 'robot3d', 'm-real', alta ? 'redes-vertical.webp' : 'redes-barrido.webp', 'lab3d', 'm-redes', 'redes3d', 'samsam.webp', 'samsam3d', 'creditop-telefono.webp', 'creditop-capas.webp', 'creditop-componentes.webp', 'creditop3d', 'apps'];
-  const uno = () => { const n = L.shift(); if (n) (/\.webp$/.test(n) ? foto1(n) : carga(n).catch(() => {})).then(() => libre(uno)); }; libre(uno); }
+  const uno = () => { const n = L.shift(); if (n) (/\.webp$/.test(n) ? foto1(n) : carga(n).catch(() => espera(2000))).then(() => libre(uno)); }; libre(uno); }
 const QUIETA = 450, quieta = () => new Promise(si => { const mira = () => { const falta = QUIETA - (performance.now() - Math.max(E.rodo, 0)); falta <= 0 ? si() : setTimeout(mira, falta + 20); }; mira(); });
-const turnoDe = n => navigator.connection && navigator.connection.saveData ? cerca(n) : Promise.race([cerca(n, 3), quieta()]);
+const turnoDe = (n, deja) => navigator.connection && navigator.connection.saveData ? cerca(n, 2, deja) : Promise.race([cerca(n, 3, deja), quieta()]);
 const libre = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1200 }) : setTimeout(f, 80);
 const limpio = (c, f) => { const b = c.style.background; c.style.background = ''; try { return f(); } finally { c.style.background = b; } };
 let armaN = 0;
 function arma() {
   window.ESCENAS_ARMANDO = true; setTimeout(() => { window.ESCENAS_ARMANDO = false; }, 20000);
-  const D = E.D = E.D || {}, lee = id => (window.DATOS && DATOS[id]) || JSON.parse($('#' + id).textContent), avisa = e => console.info('sin dibujo:', e.message), seguro = f => () => { try { return Promise.resolve(f()).catch(avisa); } catch (e) { avisa(e); return Promise.resolve(); } };
+  const D = E.D = E.D || {}, lee = id => (window.DATOS && DATOS[id]) || JSON.parse($('#' + id).textContent), avisa = e => { console.info('sin dibujo:', e.message); return !e.red; }, seguro = f => () => { try { return Promise.resolve(f()).then(() => true, avisa); } catch (e) { return Promise.resolve(avisa(e)); } };
   const con = (quien, f) => { turno(MESA, quien); return limpio(lienzo, f); };
-  const crea = k => { const e = ESCENAS[k]; e.cayo = false; e.mod = ON(e.parte) ? con(k, e.crea) : null; };
+  const vez = ++armaN, mio = f => x => { if (vez === armaN) return f(x); };
+  const trae = (n, f) => carga(n).then(mio(f));
+  const crea = k => () => { const e = ESCENAS[k]; e.cayo = false; e.mod = ON(e.parte) ? con(k, e.crea) : null; cola = cola.then(prep(k)); };
   const fin = () => { ROBOT.firma = REDES.firma = E.firma = ''; for (const k in ESCENAS) ESCENAS[k].firma = ''; remide(); };
-  const prep = k => () => { const e = ESCENAS[k]; return e.mod ? Promise.resolve(e.mod.prepara()).then(ok => { e.lista = ok !== false; fin(); }, () => { e.cayo = true; fin(); }) : null; };
+  const prep = k => mio(() => { const e = ESCENAS[k]; return e.mod ? Promise.resolve(e.mod.prepara()).then(mio(ok => { e.lista = ok !== false; fin(); }), mio(() => { e.cayo = true; fin(); })) : null; });
+  const une = () => { if (SIM.mod && INI.mod) SIM.mod.une(INI.mod); };
   let cola = Promise.resolve();
   const pasos = [
     () => { MESA.g = lienzo.getContext('webgl2', GL); },
-    () => carga('simbolo3d').then(() => { if (ON('portada')) SIM.mod = con('simbolo', () => Simbolo3D(lienzo, { gl: MESA.g }));
-      cola = cola.then(() => SIM.mod && SIM.mod.prepara()).then(ok => { if (!ok) SIM.mod = null; else { SIM.lista = true; TOPE.meta = INI.lista ? 1 : .3; } fin(); }, () => { SIM.mod = null; fin(); }); }),
-    () => carga('canaima3d').then(() => { if (ON('canaima')) INI.mod = con('canaima', () => Canaima3D(lienzo, { transparente: true, gl: MESA.g })); if (SIM.mod && INI.mod) SIM.mod.une(INI.mod);
-      cola = cola.then(() => INI.mod && INI.mod.prepara()).then(() => { INI.lista = !!INI.mod; if (SIM.lista && INI.lista) TOPE.meta = 1; fin(); }, () => { INI.mod = null; fin(); }); }),
-    () => carga('edificio3d').then(() => { crea('edificio'); cola = cola.then(prep('edificio')); }),
-    () => carga('gpu3d').then(() => { crea('gpu'); cola = cola.then(prep('gpu')); }),
+    () => trae('simbolo3d', () => { if (ON('portada')) SIM.mod = con('simbolo', () => Simbolo3D(lienzo, { gl: MESA.g })); une();
+      cola = cola.then(mio(() => SIM.mod && SIM.mod.prepara())).then(mio(ok => { if (!ok) SIM.mod = null; else { SIM.lista = true; TOPE.meta = INI.lista ? 1 : .3; } fin(); }), mio(() => { SIM.mod = null; fin(); })); }),
+    () => trae('canaima3d', () => { if (ON('canaima')) INI.mod = con('canaima', () => Canaima3D(lienzo, { transparente: true, gl: MESA.g })); une();
+      cola = cola.then(mio(() => INI.mod && INI.mod.prepara())).then(mio(ok => { if (ok === false) INI.mod = null; INI.lista = !!INI.mod; if (SIM.lista && INI.lista) TOPE.meta = 1; fin(); }), mio(() => { INI.mod = null; fin(); })); }),
+    () => trae('edificio3d', crea('edificio')),
+    () => trae('gpu3d', crea('gpu')),
     () => carga('m-colivri').then(() => { D.colivri = D.colivri || lee('m-colivri'); }),
     () => carga('m-redes').then(() => { if (D.redes) return; D.redes = lee('m-redes'); for (const k of ['v', 't', 'e']) D.redes[k] = new Int16Array(Uint8Array.from(atob(D.redes[k]), x => x.charCodeAt(0)).buffer); }),
-    () => carga('lab3d').then(() => { l = con('lab', () => Lab3D(lienzo, [D.redes, D.colivri])); }),
+    () => trae('lab3d', () => { l = con('lab', () => Lab3D(lienzo, [D.redes, D.colivri])); }),
     () => Promise.all([carga('m-real'), carga('m-nuestro')]).then(() => { D.real = D.real || lee('m-real'); D.nuestro = D.nuestro || lee('m-nuestro'); }),
-    () => carga('robot3d').then(() => { if (ON('robot')) ROBOT.mod = con('robot', () => Robot3D(lienzo, { real: D.real, nuestro: D.nuestro, lab: D.colivri, transparente: true, gl: MESA.g })); cola = cola.then(() => ROBOT.mod && ROBOT.mod.prepara()).then(() => { ROBOT.lista = !!ROBOT.mod; }, () => {}).then(fin); }),
-    () => carga('redes3d').then(() => { if (ON('tesis')) REDES.mod = con('redes', () => Redes3D(lienzo, { datos: D.redes, transparente: true, gl: MESA.g })); cola = cola.then(() => REDES.mod && REDES.mod.prepara()).then(() => { REDES.lista = !!REDES.mod; }, () => {}).then(fin); }),
-    () => carga('samsam3d').then(() => { crea('samsam'); cola = cola.then(prep('samsam')); }),
-    () => carga('creditop3d').then(() => { crea('creditop'); cola = cola.then(prep('creditop')); }),
+    () => trae('robot3d', () => { if (ON('robot')) ROBOT.mod = con('robot', () => Robot3D(lienzo, { real: D.real, nuestro: D.nuestro, lab: D.colivri, transparente: true, gl: MESA.g })); cola = cola.then(mio(() => ROBOT.mod && ROBOT.mod.prepara())).then(mio(ok => { ROBOT.lista = !!ROBOT.mod && ok !== false; }), () => {}).then(mio(fin)); }),
+    () => trae('redes3d', () => { if (ON('tesis')) REDES.mod = con('redes', () => Redes3D(lienzo, { datos: D.redes, transparente: true, gl: MESA.g })); cola = cola.then(mio(() => REDES.mod && REDES.mod.prepara())).then(mio(ok => { REDES.lista = !!REDES.mod && ok !== false; }), () => {}).then(mio(fin)); }),
+    () => trae('samsam3d', crea('samsam')),
+    () => trae('creditop3d', crea('creditop')),
     () => { E.armado = true; window.ESCENAS_ARMANDO = false; },
   ].map(seguro);
   const GR = [{ p: 'portada', h: [-2, -1, 0, 1, 8.2, 9.5], i: [1, 2] }, { p: 'andes', h: [2.4, 4.3, 5.9], i: [3] }, { p: 'tienda', h: [3.5], i: [4] }, { p: 'robot', h: [5.3, 6.4], i: [5, 6, 7, 8, 9, 10] }, { p: 'samsam', h: [6.8], i: [11] }, { p: 'creditop', h: [7.4], i: [12] }];
   if (pasos.length !== 14) throw new Error('el orden de arma() no corresponde a sus pasos');
   const falta = g => { const v = E.v == null ? -2 : E.v; return Math.min(...g.h.map(h => h >= v - .6 ? Math.abs(h - v) : 20 + v - h)); };
-  const hace = i => pasos[i]().then(() => { if (E.en) turno(MESA, E.en); fin(); }), vez = ++armaN;
+  const hace = i => pasos[i]().then(ok => { if (vez === armaN) { if (E.en) turno(MESA, E.en); fin(); } return ok; });
+  const ahora = () => performance.now(), listos = () => GR.filter(g => !(g.no > ahora())), plazo = () => Math.max(0, Math.min(...GR.map(g => g.no > ahora() ? g.no : 1 / 0)) - ahora());
+  const vuelve = red => { if (red) for (const g of GR) g.no = 0; return true; };
   (async () => { await hace(0);
     while (GR.length) {
-      const g = GR.reduce((a, b) => falta(b) < falta(a) ? b : a), ya = g.p === 'portada';
-      if (!ya) { await turnoDe(g.p); if (GR.some(o => falta(o) < falta(g))) continue; }
-      GR.splice(GR.indexOf(g), 1);
-      for (const i of g.i) { if (!ya) await new Promise(libre); if (vez !== armaN) return; await hace(i); }
+      const L = listos();
+      if (!L.length) { window.ESCENAS_ARMANDO = false; vuelve(await espera(plazo())); if (vez !== armaN) return; window.ESCENAS_ARMANDO = true; continue; }
+      const g = L.reduce((a, b) => falta(b) < falta(a) ? b : a), ya = g.p === 'portada';
+      if (!ya) { let suelta; const deja = new Promise(si => { suelta = si; }), llega = [turnoDe(g.p, deja)]; if (L.length < GR.length) llega.push(espera(plazo(), deja).then(vuelve)); const otra = await Promise.race(llega); suelta(); if (otra || listos().some(o => falta(o) < falta(g))) continue; }
+      const quedan = []; for (const i of g.i) { if (quedan.length && !ya) { quedan.push(i); continue; } if (!ya) await new Promise(libre); if (vez !== armaN) return; if (!await hace(i)) quedan.push(i); }
+      if (quedan.length) { g.i = quedan; g.veces = (g.veces || 0) + 1; g.no = ahora() + tras(g.veces - 1); } else GR.splice(GR.indexOf(g), 1);
       await cola; adelanta(); if (vez !== armaN) return;
     }
     await hace(13); })();
@@ -480,7 +500,8 @@ function arma() {
 if (hayGL) {
   requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(arma, 0)));
   lienzo.addEventListener('webglcontextlost', e => {
-    e.preventDefault(); l = null; ROBOT.mod = REDES.mod = INI.mod = SIM.mod = null; ROBOT.lista = REDES.lista = false; INI.lista = SIM.lista = false; TOPE.v = TOPE.meta = 0; for (const k in ESCENAS) { ESCENAS[k].mod = null; ESCENAS[k].lista = false; }
+    e.preventDefault(); armaN++;
+    l = null; ROBOT.mod = REDES.mod = INI.mod = SIM.mod = null; ROBOT.lista = REDES.lista = false; INI.lista = SIM.lista = false; TOPE.v = TOPE.meta = 0; for (const k in ESCENAS) { ESCENAS[k].mod = null; ESCENAS[k].lista = false; }
     MESA.de = null; MESA.tex.clear(); E.armado = false; calla();
   });
   lienzo.addEventListener('webglcontextrestored', () => { lienzo.style.background = ''; arma(); });

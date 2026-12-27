@@ -59,7 +59,7 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
       gl.compileShader(sh);gl.attachShader(p,sh);gl.deleteShader(sh);
     }
     gl.linkProgram(p);
-    do{await descanso()}while(ext&&!gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR));
+    do{await descanso()}while(ext&&gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR)===false);
     if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
     mapa.set(clave,p);
     return p;
@@ -352,12 +352,13 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
   await descanso();
   const mueble=malla(V,M,H,T), leds=malla(new Float32Array(sensores));
   function textura(i,prof=false){
-    const t=g.createTexture();g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);
+    const t=prof?g.createTexture():copias[i]??=g.createTexture();g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);
     for(const p of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,p,g.CLAMP_TO_EDGE);
     for(const p of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,p,prof||i===0?g.LINEAR:g.NEAREST);
     return t;
   }
-  const texturas=[textura(0),textura(1),textura(2)];
+  const COPIAS=Symbol.for('abel.copias'), copias=g[COPIAS]??=[], texturas=[textura(0),textura(1),textura(2)];
+  canvas.addEventListener('webglcontextlost',()=>{delete g[COPIAS]},{once:true});
   const sombra=textura(3,true),fb=g.createFramebuffer();
   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE);
   g.texImage2D(g.TEXTURE_2D,0,g.DEPTH_COMPONENT24,1024,1536,0,g.DEPTH_COMPONENT,g.UNSIGNED_INT,null);
@@ -367,9 +368,9 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
   g.bindFramebuffer(g.FRAMEBUFFER,null);
   let w=0,h=0,luzAnterior=null;
   const u=(p,k)=>g.getUniformLocation(p,k);
-  function copia(i){
+  function copia(i,[x,y,a,b]=[0,0,w,h]){
     g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,texturas[i]);
-    g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);
+    if(a>0&&b>0)g.copyTexSubImage2D(g.TEXTURE_2D,0,x,y,x,y,a,b);
   }
   function pinta({t=0,camara:externa,transparente:alpha=transparente,...ajustes}={}){
     t=Math.max(0,Math.min(1,t));
@@ -380,11 +381,12 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
     if(canvas.width!==W||canvas.height!==L){canvas.width=W;canvas.height=L}
     g.viewport(0,0,W,L);
     [...texturas,sombra].forEach((tex,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,tex)});
-    if(W!==w||L!==h){
-      w=W;h=L;
+    w=W;h=L;
+    if(texturas.some(tex=>tex.ancho!==w||tex.alto!==h)){
       texturas.forEach((tex,i)=>{
         g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,tex);
         g.texImage2D(g.TEXTURE_2D,0,g.RGBA,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);
+        tex.ancho=w;tex.alto=h;
       });
     }
     const f=Math.min(w,h*1.6)*o.zoom;
@@ -393,6 +395,17 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
       g.uniform4f(u(p,'q'),Math.cos(o.az),Math.sin(o.az),Math.cos(o.el),Math.sin(o.el));
       g.uniform3fv(u(p,'mira'),o.mira);g.uniform2f(u(p,'esc'),f/w,f/h);g.uniform1f(u(p,'R'),R);
     }
+    const vertical=paso(1.05,.68,w/h),corte=mezcla(-.075,1.075,(t-.35)/.4), franja=alpha&&t>.35&&t<.75, ALCANCE=.1;
+    function zona(a,b,borde=0){
+      const lim=v=>Math.max(0,Math.min(1,v)), x=vertical<1?[lim((a-vertical)/(1-vertical)),lim(b/(1-vertical))]:[0,1];
+      const y=vertical>0?[lim(1-b/vertical),lim(1-(a-1+vertical)/vertical)]:[0,1];
+      const [x0,x1]=[Math.floor(x[0]*w)-borde,Math.ceil(x[1]*w)+borde].map(v=>Math.max(0,Math.min(w,v))),[y0,y1]=[Math.floor(y[0]*h)-borde,Math.ceil(y[1]*h)+borde].map(v=>Math.max(0,Math.min(h,v)));
+      return [x0,y0,x1-x0,y1-y0];
+    }
+    function recorta(z){g.enable(g.SCISSOR_TEST);g.scissor(...z)}
+    const ladoCuarto=zona(corte-ALCANCE,1), ladoLineas=zona(0,corte+ALCANCE);
+    const x0=Math.max(ladoCuarto[0],ladoLineas[0]),y0=Math.max(ladoCuarto[1],ladoLineas[1]);
+    const cruce=[x0,y0,Math.min(ladoCuarto[0]+ladoCuarto[2],ladoLineas[0]+ladoLineas[2])-x0,Math.min(ladoCuarto[1]+ladoCuarto[3],ladoLineas[1]+ladoLineas[3])-y0];
     if(t<.75){
       const grupos=datos.grupos.filter(q=>(!o.solo||o.solo(q))&&(!o.solido||o.solido(q)));
       function objetos(piso){
@@ -404,7 +417,7 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
       }
       let pasadaSombra=true;
       g.disable(g.BLEND);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.depthMask(true);g.bindVertexArray(mueble);
-      const clave=o.solo||o.solido?null:o.luz.join(',');
+      const clave=o.solo||o.solido?null:o.luz[0]+','+o.luz[2];
       if(!clave||clave!==luzAnterior){
         g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,1024,1536);g.clear(g.DEPTH_BUFFER_BIT);
         g.useProgram(profundidad);g.uniform3fv(u(profundidad,'luz'),o.luz);objetos(false);
@@ -416,21 +429,26 @@ function Redes3D(canvas,{datos,transparente=true,gl:externo=null}){
       g.uniform1f(u(material,'alcance'),o.alcance);g.uniform1f(u(material,'brillo'),o.brillo);
       g.uniform1i(u(material,'reflejo'),0);g.uniform1i(u(material,'sombras'),3);
       g.uniform2f(u(material,'px'),1/w,1/h);
+      const reflejo=franja?zona(corte-ALCANCE,1,8):[0,0,w,h];
+      if(franja)recorta(reflejo);
       g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-      g.uniform1i(u(material,'espejo'),1);objetos(false);copia(0);
+      g.uniform1i(u(material,'espejo'),1);objetos(false);copia(0,reflejo);
+      if(franja)recorta(ladoCuarto);
       g.clearColor(0,0,0,alpha?0:1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
       g.uniform1i(u(material,'espejo'),0);objetos(false);objetos(true);
       if(t<=.35)return;
-      copia(1);
+      copia(1,franja?cruce:undefined);
     }
-    const vertical=paso(1.05,.68,w/h),corte=mezcla(-.075,1.075,(t-.35)/.4);
+    if(franja)recorta(ladoLineas);
     gemelo.pinta(o);
     if(t<.75||!alpha){
-      copia(2);
+      copia(2,franja?cruce:undefined);
+      if(franja)recorta(cruce);
       g.disable(g.BLEND);g.disable(g.DEPTH_TEST);g.bindVertexArray(null);g.useProgram(barrido);
       g.uniform1i(u(barrido,'sala'),1);g.uniform1i(u(barrido,'lineas'),2);
       g.uniform1f(u(barrido,'corte'),corte);g.uniform1f(u(barrido,'vertical'),vertical);
       g.uniform1f(u(barrido,'opaco'),alpha?0:1);g.drawArrays(g.TRIANGLES,0,3);
+      g.disable(g.SCISSOR_TEST);
     }
     if(t<.82&&!o.solo){
       g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.disable(g.DEPTH_TEST);

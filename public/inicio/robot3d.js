@@ -73,7 +73,7 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
       gl.compileShader(sh);gl.attachShader(p,sh);gl.deleteShader(sh);
     }
     gl.linkProgram(p);
-    do{await descanso()}while(ext&&!gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR));
+    do{await descanso()}while(ext&&gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR)===false);
     if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
     mapa.set(clave,p);
     return p;
@@ -240,12 +240,25 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
       uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
       gl_Position=vec4(uv*2.-1.,0.,1.);
     }`;
-  const compone=await programa(quad,`
-    in vec2 uv;
-    uniform sampler2D A,B;
-    uniform float m,modo,opaco,halo;
+  const halo=`
+    uniform float halo;
     uniform vec4 suelo;
     uniform vec2 foco;
+    vec4 brillo(vec2 p){
+      float radio=length((gl_FragCoord.xy-foco)/suelo.z);
+      float c=pow(1.-clamp(radio/108.,0.,1.),2.2);
+      float d=length(p/vec2(40.,max(5.,suelo.w*42.)));
+      float sombra=1.-exp(-d*d*3.);
+      float intensidad=(.18*c+.145*exp(-d*d*.42))*sombra*halo;
+      return vec4(vec3(.66,.57,1.)*intensidad,intensidad);
+    }`;
+  const alumbra=await programa(quad,halo+`
+    out vec4 color;
+    void main(){color=brillo((gl_FragCoord.xy-suelo.xy)/suelo.z);}`);
+  const compone=await programa(quad,halo+`
+    in vec2 uv;
+    uniform sampler2D A,B;
+    uniform float m,modo,opaco;
     out vec4 color;
     void main(){
       vec4 a=texture(A,uv), b=texture(B,uv);
@@ -257,14 +270,7 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
         float luz=exp(-.055*(p.y-m)*(p.y-m));
         k.rgb+=vec3(.45,.39,.73)*luz*k.a;
       }
-      if(halo>0.){
-        float radio=length((gl_FragCoord.xy-foco)/suelo.z);
-        float c=pow(1.-clamp(radio/108.,0.,1.),2.2);
-        float d=length(p/vec2(40.,max(5.,suelo.w*42.)));
-        float sombra=1.-exp(-d*d*3.);
-        float intensidad=(.18*c+.145*exp(-d*d*.42))*sombra*halo;
-        k+=(1.-k.a)*vec4(vec3(.66,.57,1.)*intensidad,intensidad);
-      }
+      if(halo>0.)k+=(1.-k.a)*brillo(p);
       color=vec4(k.rgb,mix(k.a,1.,opaco));
     }`);
   await descanso();
@@ -285,15 +291,24 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
     const clase=nombre.startsWith('Wheel')?2:({milky_white:1,transparent:3,face_tex:4,ear_tex:5}[mat]||0);
     for(let i=ini;i<ini+n;i++) vertices[inds[i]*7+6]=clase;
   }
-  const vao=gl.createVertexArray();
-  gl.bindVertexArray(vao);
-  for(const [tipo,d] of [[gl.ARRAY_BUFFER,vertices],[gl.ELEMENT_ARRAY_BUFFER,inds]]){
-    gl.bindBuffer(tipo,gl.createBuffer()); gl.bufferData(tipo,d,gl.STATIC_DRAW);
+  const REFLEJA=26, BASE=27, bajos=[];
+  for(let i=0;i<inds.length;i+=3){
+    const v=inds.subarray(i,i+3);
+    if(Math.min(vertices[v[0]*7+1],vertices[v[1]*7+1],vertices[v[2]*7+1])<REFLEJA)bajos.push(...v);
   }
-  for(let i=0;i<3;i++){
-    gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===2?1:3,gl.FLOAT,false,28,i*12);
-  }
-  const tex=[gl.createTexture(),gl.createTexture()];
+  const bv=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,bv);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+  const [vao,vaoReflejo]=[inds,new Uint16Array(bajos)].map(lista=>{
+    const va=gl.createVertexArray();
+    gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,bv);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,lista,gl.STATIC_DRAW);
+    for(let i=0;i<3;i++){
+      gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===2?1:3,gl.FLOAT,false,28,i*12);
+    }
+    return va;
+  });
+  const COPIAS=Symbol.for('abel.copias'), copias=gl[COPIAS]??=[], tex=[1,2].map(i=>copias[i]??=gl.createTexture());
+  canvas.addEventListener('webglcontextlost',()=>{delete gl[COPIAS]},{once:true});
   let w=0,h=0;
   function tamano(){
     const dpr=densidad(), W=Math.floor(canvas.clientWidth*dpr),H=Math.floor(canvas.clientHeight*dpr);
@@ -301,22 +316,23 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
     if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
     gl.viewport(0,0,W,H);
     tex.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
-    if(w!==W||h!==H){
-      w=W;h=H;
+    w=W;h=H;
+    if(tex.some(t=>t.ancho!==w||t.alto!==h)){
       tex.forEach((t,i)=>{
         gl.activeTexture(gl.TEXTURE0+i);
         gl.bindTexture(gl.TEXTURE_2D,t);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+        t.ancho=w;t.alto=h;
       });
     }
     return true;
   }
-  function guarda(i){
+  function guarda(i,y0=0,y1=h){
     gl.activeTexture(gl.TEXTURE0+i);
     gl.bindTexture(gl.TEXTURE_2D,tex[i]);
-    gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,w,h);
+    if(y1>y0)gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,y0,0,y0,w,y1-y0);
   }
   function pinta({t=0,camara:externa,transparente:fondo=transparente,...ajustes}={}){
     if(!tamano())return;
@@ -331,7 +347,22 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
     const px=w/2-escala*(ca*mira[0]+sa*mira[2]);
     const py=h/2-escala*(ce*mira[1]-se*(ca*mira[2]-sa*mira[0]));
     let modo=0,m=0;
+    const banda=fondo&&t>.3&&t<.6, corte=mezcla(-44,150,(t-.3)/.3);
+    const fila=y=>Math.max(0,Math.min(h,Math.round(py+y*escala))), y0=banda?fila(corte-16):0, y1=banda?fila(corte+16):h;
+    function filas(a,b){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,a,w,b-a)}
+    function luces(p){
+      const u=k=>gl.getUniformLocation(p,k);
+      gl.uniform1f(u('halo'),1-paso(.56,.743,t));
+      gl.uniform4f(u('suelo'),px,py,escala,se);
+      gl.uniform2f(u('foco'),px-escala*7,py+escala*89);
+    }
+    function alumbraDebajo(){
+      gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE_MINUS_DST_ALPHA,gl.ONE);
+      gl.useProgram(alumbra);gl.bindVertexArray(null);luces(alumbra);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+    }
     if(t<.6){
+      if(banda)filas(y0,h);
       gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
       gl.useProgram(estudio);gl.bindVertexArray(vao);
@@ -342,25 +373,34 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
       gl.uniform3fv(u('luz'),localiza(o.luz));
       gl.uniform1f(u('alcance'),o.alcance);
       gl.uniform1f(u('brillo'),o.brillo);
-      for(const signo of [-1,1]){
-        gl.uniform1f(u('espejo'),signo);
-        gl.drawElements(gl.TRIANGLES,inds.length,gl.UNSIGNED_SHORT,0);
+      if(py+escala*se*BASE>0){
+        gl.uniform1f(u('espejo'),-1);gl.bindVertexArray(vaoReflejo);
+        gl.drawElements(gl.TRIANGLES,bajos.length,gl.UNSIGNED_SHORT,0);
       }
-      guarda(0);
+      gl.uniform1f(u('espejo'),1);gl.bindVertexArray(vao);
+      gl.drawElements(gl.TRIANGLES,inds.length,gl.UNSIGNED_SHORT,0);
+      if(banda||!fondo)guarda(0,y0,y1);
     }
     const labVisible=paso(.642,.699,t);
     o.sesgo=mezcla(.03,1,paso(.67,.92,t));
     if(t>.3 && labVisible<1){
+      if(banda)filas(0,y1);
       figura.pinta(o);
       if(t<.6){
-        guarda(1);modo=1;
-        m=mezcla(-44,150,(t-.3)/.3);
-      }else guarda(0);
+        guarda(1,y0,y1);modo=1;
+        m=corte;
+      }else if(labVisible>0||!fondo)guarda(0);
     }
+    if(fondo&&!modo&&!labVisible){alumbraDebajo();return}
     if(labVisible>0){
       sala.pinta(o);
       if(labVisible===1&&fondo)return;
       guarda(1); m=labVisible;
+    }
+    if(banda){
+      filas(0,y0);alumbraDebajo();
+      filas(y1,h);alumbraDebajo();
+      filas(y0,y1);
     }
     gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
     gl.useProgram(compone);gl.bindVertexArray(null);
@@ -368,10 +408,9 @@ function Robot3D(canvas, {real, nuestro, lab, transparente = true,gl:externo=nul
     gl.uniform1i(u('A'),0);gl.uniform1i(u('B'),1);
     gl.uniform1f(u('m'),m);gl.uniform1f(u('modo'),modo);
     gl.uniform1f(u('opaco'),fondo?0:1);
-    gl.uniform1f(u('halo'),1-paso(.56,.743,t));
-    gl.uniform4f(u('suelo'),px,py,escala,se);
-    gl.uniform2f(u('foco'),px-escala*7,py+escala*89);
+    luces(compone);
     gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.disable(gl.SCISSOR_TEST);
   }
   return pinta;
   }
