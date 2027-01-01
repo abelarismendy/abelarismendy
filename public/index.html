@@ -249,6 +249,43 @@ html.anima .simq { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+@media print {
+  @page { margin: 14mm; }
+  :root { --gray: #4b4b57; --third: #5b5b66; --lilac: #4a3ab5; --say: 12pt; --pad: 0px; }
+  html, body { background: #fff; color-scheme: light; }
+  .sky, .lamp, .grain, .escena, .skip, .top .js-only, #propios .al-fija { display: none !important; }
+  b, .tok, .portada h1, .final h2, .camino .n, #propios .al-q-frase b { color: #000; }
+  .sim { stroke: #000; }
+  .tok::after { content: none; }
+  .portada, .pz, .final, .final .fija, #propios { display: block; height: auto !important; margin: 0 0 9mm !important; padding: 0 !important; break-inside: avoid; }
+  .portada { margin-top: 14mm !important; }
+  .portada h1, .pega, .final .fija { position: static !important; }
+  .portada h1, .pega, .pega .dice, .pega .pie { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+  .portada h1, .final h2 { font-size: 30pt; }
+  .pega .dice, .pz.largo .dice, #propios .al-q-frase { font-size: 19pt !important; line-height: 1.12; max-width: none !important; }
+  .pz .dice, .pz .pie { text-align: left !important; margin-left: 0 !important; }
+  .pz { display: grid; grid-template-columns: 1fr 76mm; gap: 4mm 8mm; align-items: center; }
+  .pz .pega { width: auto; margin: 0; grid-row: 1 / span 2; }
+  .pies > .pie { grid-area: auto; }
+  .pz .quieto, .portada .simq { display: block !important; width: 100%; max-height: 58mm; margin: 0; padding: 3mm; object-fit: contain; background: #000; border-radius: 3mm; mix-blend-mode: normal; -webkit-mask-image: none !important; mask-image: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pz picture.quieto img { max-height: 52mm; object-fit: contain; }
+  .portada .simq { width: 34mm; margin-top: 6mm; }
+  .pz .quieto.falta { display: none !important; }
+  .lg[src*="pepper"], .escudo img { filter: brightness(0); }
+  #propios .al-papel { display: block; }
+  #propios .al-q-frase, #propios .al-q-fila p { color: var(--gray); }
+  #propios .al-q-frase { margin-bottom: 6mm; }
+  #propios .al-q-fila { grid-template-columns: repeat(3, 1fr); gap: 8mm; }
+  #propios .al-q-fila p { font-size: 11pt; }
+  #propios .al-icono { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .final .cta { margin-top: 5mm; }
+  .final .boton { min-height: 0; padding: 2mm 4mm; border: 1px solid #000; }
+  .cierre { padding: 0; break-inside: avoid; }
+  .camino li { grid-template-columns: 45mm 1fr; border-top-color: #ccc; border-image: none; }
+  .camino .c { grid-template-columns: 1fr auto; }
+  .camino time { justify-self: end; font-size: 11pt; }
+  .credito { margin-top: 6mm; font-size: 9pt; }
+}
 .al { position: relative; color: #a1a1ae; }
 .al *, .al *::before, .al *::after { box-sizing: border-box; }
 .al canvas { display: block; }
@@ -264,7 +301,8 @@ html.anima .simq { display: none; }
 .al-q-frase span { display: block; }
 .al-q-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin: 0; padding: 0; list-style: none; }
 .al-q-fila p { margin: 16px 0 0; max-width: 18em; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.3; font-weight: 600; letter-spacing: -.015em; color: #a1a1ae; }
-.al-quieta .al-icono { position: static; visibility: visible; display: block; width: clamp(64px, 7vw, 96px); height: auto; }
+.al-q-fila .al-icono { position: static; visibility: visible; display: block; width: clamp(64px, 7vw, 96px); height: auto; }
+.al-papel { display: none; }
 @media (max-width: 700px) { .al-q-fila { grid-template-columns: 1fr; } }
 ${CSS}
 ${CSS}
@@ -285,7 +323,7 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
 </style>
 <script>(function (r) { r.classList.add('js'); if (!window.WebGL2RenderingContext) return; try { if (localStorage.getItem('abel-sin-3d')) { var g = document.createElement('canvas').getContext('webgl2'); if (!g) return; localStorage.removeItem('abel-sin-3d'); var x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); } } catch (e) {} r.classList.add('gl'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('anima'); })(document.documentElement);
 (function (d, r) {
-  var CLAVE = 'abel-locale', PUNTO = 'abel-punto', l = null, GUION = {"en":"/inicio/pagina.en.js?v=ae924a30cc","es":"/inicio/pagina.es.js?v=ae924a30cc"};
+  var CLAVE = 'abel-locale', PUNTO = 'abel-punto', l = null, GUION = {"en":"/inicio/pagina.en.js?v=638daaf66f","es":"/inicio/pagina.es.js?v=638daaf66f"};
   try { l = localStorage.getItem(CLAVE); } catch (e) {}
   if (l !== 'en' && l !== 'es') l = /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
   r.lang = l; if (l !== 'en') r.classList.add('otro');
@@ -371,7 +409,7 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
 })(document, document.documentElement);
 (function (d, r) {
   function pre(u, como) { var l = d.createElement('link'); l.rel = 'preload'; l.as = como; l.href = u; if (como === 'font') l.type = 'font/woff2'; if (como !== 'script') l.crossOrigin = 'anonymous'; d.head.appendChild(l); }
-  pre({"en":"/inicio/pagina.en.js?v=ae924a30cc","es":"/inicio/pagina.es.js?v=ae924a30cc"}[r.lang], 'script'); if (r.classList.contains('anima')) pre("/inicio/simbolo3d.js?v=2ad1472194", 'fetch');
+  pre({"en":"/inicio/pagina.en.js?v=638daaf66f","es":"/inicio/pagina.es.js?v=638daaf66f"}[r.lang], 'script'); if (r.classList.contains('anima')) pre("/inicio/simbolo3d.js?v=2ad1472194", 'fetch');
   if (!/Mac|iP(hone|ad|od)/.test(navigator.platform || '')) pre("/inicio/inter-latin-opsz.woff2?v=bedb874fcb", 'font');
 })(document, document.documentElement);
 </script>
@@ -446,7 +484,8 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
 .al-q-frase span { display: block; }
 .al-q-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin: 0; padding: 0; list-style: none; }
 .al-q-fila p { margin: 16px 0 0; max-width: 18em; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.3; font-weight: 600; letter-spacing: -.015em; color: #a1a1ae; }
-.al-quieta .al-icono { position: static; visibility: visible; display: block; width: clamp(64px, 7vw, 96px); height: auto; }
+.al-q-fila .al-icono { position: static; visibility: visible; display: block; width: clamp(64px, 7vw, 96px); height: auto; }
+.al-papel { display: none; }
 @media (max-width: 700px) { .al-q-fila { grid-template-columns: 1fr; } }
 </style><h2 class="al-q-frase">and for myself, I build apps that <span><b>track my money,</b></span> <span><b>show which agent needs me,</b></span> <span>and <b>check my coworkers' code and mine.</b></span></h2><ul class="al-q-fila"><li><img class="al-icono" src="/inicio/dinero.svg?v=bdefd25ed6" alt="App that tracks my money" width="100" height="100"><p>Logs what's clear and asks about the rest.</p></li><li><img class="al-icono" src="/inicio/agentes.svg?v=584e18874b" alt="App that shows which agent needs me" width="100" height="100"><p>12 finished, 1 failed, 1 needs you.</p></li><li><img class="al-icono" src="/inicio/codigo.svg?v=393d79918b" alt="App that checks my coworkers' code and mine" width="100" height="100"><p>Three AI reviews. One often catches what two miss.</p></li></ul></section>
   <section class="final" id="cierre" data-parte="cierre" data-w="9"><div class="fija"><div class="wrap"><h2>Let's build something.</h2><div class="cta"><a class="boton" href="mailto:abel@arismendy.co?subject=Let's%20build%20something">abel@arismendy.co</a><p class="soc"><a class="tok" href="/inicio/Abel-Arismendy-CV.pdf" target="_blank" rel="noopener">CV</a> <a class="tok" href="https://www.linkedin.com/in/abelarismendy/" target="_blank" rel="noopener">LinkedIn</a> <a class="tok" href="https://github.com/abelarismendy" target="_blank" rel="noopener">GitHub</a></p></div></div></div></section>
@@ -532,7 +571,8 @@ html[lang="es"] #pz-tesis .dice { max-width: 13.5em; font-size: clamp(2.25rem, 1
 .al-q-frase span { display: block; }
 .al-q-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin: 0; padding: 0; list-style: none; }
 .al-q-fila p { margin: 16px 0 0; max-width: 18em; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.3; font-weight: 600; letter-spacing: -.015em; color: #a1a1ae; }
-.al-quieta .al-icono { position: static; visibility: visible; display: block; width: clamp(64px, 7vw, 96px); height: auto; }
+.al-q-fila .al-icono { position: static; visibility: visible; display: block; width: clamp(64px, 7vw, 96px); height: auto; }
+.al-papel { display: none; }
 @media (max-width: 700px) { .al-q-fila { grid-template-columns: 1fr; } }
 </style><h2 class="al-q-frase">y para mí hago apps que <span><b>llevan mis cuentas,</b></span> <span><b>me dicen qué agente me necesita</b></span> <span>y <b>revisan mi código y el del equipo.</b></span></h2><ul class="al-q-fila"><li><img class="al-icono" src="/inicio/dinero.svg?v=bdefd25ed6" alt="App que lleva mis cuentas" width="100" height="100"><p>Registra lo que entiende y pregunta el resto.</p></li><li><img class="al-icono" src="/inicio/agentes.svg?v=584e18874b" alt="App que me dice qué agente me necesita" width="100" height="100"><p>12 terminaron, 1 falló, 1 te necesita.</p></li><li><img class="al-icono" src="/inicio/codigo.svg?v=393d79918b" alt="App que revisa mi código y el del equipo" width="100" height="100"><p>Tres revisiones con IA. A veces solo una ve el error.</p></li></ul></section>
   <section class="final" id="cierre" data-parte="cierre" data-w="9"><div class="fija"><div class="wrap"><h2>¿Y tú en qué andas?</h2><div class="cta"><a class="boton" href="mailto:abel@arismendy.co?subject=Hola%2C%20Abel">abel@arismendy.co</a><p class="soc"><a class="tok" href="/inicio/Abel-Arismendy-CV.pdf" target="_blank" rel="noopener">CV</a> <a class="tok" href="https://www.linkedin.com/in/abelarismendy/" target="_blank" rel="noopener">LinkedIn</a> <a class="tok" href="https://github.com/abelarismendy" target="_blank" rel="noopener">GitHub</a></p></div></div></div></section>
