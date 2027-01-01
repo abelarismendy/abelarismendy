@@ -27,21 +27,23 @@ const CSS = `
 .al-q-frase span { display: block; }
 .al-q-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin: 0; padding: 0; list-style: none; }
 .al-q-fila p { margin: 16px 0 0; max-width: 18em; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.3; font-weight: 600; letter-spacing: -.015em; color: #a1a1ae; }
-.al-quieta .al-icono { position: static; visibility: visible; display: block; width: clamp(64px, 7vw, 96px); height: auto; }
+.al-q-fila .al-icono { position: static; visibility: visible; display: block; width: clamp(64px, 7vw, 96px); height: auto; }
+.al-papel { display: none; }
 @media (max-width: 700px) { .al-q-fila { grid-template-columns: 1fr; } }
 `;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const img = i => `<img class="al-icono" src="${esc(opciones && opciones.ruta ? opciones.ruta(ARCHIVOS[i]) : RECURSOS + ARCHIVOS[i])}" alt="${esc(TEXTOS.alt[i])}" width="100" height="100">`;
-function quieta() {
+function llana() {
   const lineas = [TEXTOS.finanzas.que, TEXTOS.agentes.resumen, TEXTOS.codigo.que];
-  return `<style>${CSS}</style><h2 class="al-q-frase">${esc(TEXTOS.frase).replace(/ ((?:and|y) )?\*([^*]+)\*([.,;]?)/g, ' <span>$1<b>$2$3</b></span>')}</h2><ul class="al-q-fila">${lineas.map((l, i) => `<li>${img(i)}<p>${esc(l)}</p></li>`).join('')}</ul>`;
+  return `<h2 class="al-q-frase">${esc(TEXTOS.frase).replace(/ ((?:and|y) )?\*([^*]+)\*([.,;]?)/g, ' <span>$1<b>$2$3</b></span>')}</h2><ul class="al-q-fila">${lineas.map((l, i) => `<li>${img(i)}<p>${esc(l)}</p></li>`).join('')}</ul>`;
 }
+const quieta = () => `<style>${CSS}</style>${llana()}`;
 function prepara() {
   const reducido = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, prueba = document.createElement('canvas');
   if (reducido || !prueba.getContext || !prueba.getContext('2d')) { api.viva = false; seccion.classList.remove('al-anima'); seccion.classList.add('al', 'al-quieta'); seccion.innerHTML = quieta(); return Promise.resolve(api); }
   api.viva = true; seccion.classList.remove('al-quieta'); seccion.classList.add('al', 'al-anima');
-  seccion.innerHTML = `<style>${CSS}</style><div class="al-fija"><div class="al-lamp" aria-hidden="true"></div><canvas aria-hidden="true"></canvas>${ARCHIVOS.map((a, i) => img(i)).join('')}</div>`;
-  fija = seccion.querySelector('.al-fija'); lienzo = seccion.querySelector('canvas'); lamp = seccion.querySelector('.al-lamp'); imgs = [...seccion.querySelectorAll('.al-icono')]; ctx = lienzo.getContext('2d');
+  seccion.innerHTML = `<style>${CSS}</style><div class="al-fija"><div class="al-lamp" aria-hidden="true"></div><canvas aria-hidden="true"></canvas>${ARCHIVOS.map((a, i) => img(i)).join('')}</div><div class="al-papel">${llana()}</div>`;
+  fija = seccion.querySelector('.al-fija'); lienzo = seccion.querySelector('canvas'); lamp = seccion.querySelector('.al-lamp'); imgs = [...fija.querySelectorAll('.al-icono')]; ctx = lienzo.getContext('2d');
   FUENTE = getComputedStyle(seccion).fontFamily; mide();
   return (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { mide(); return api; });
 }
